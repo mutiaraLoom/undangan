@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Undangan Digital</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="assets/generator.css?v=1.0.0">
+<script src="engine/themes.js?v=1.0.0"></script>
+<script src="engine/page-template.js?v=1.0.0"></script>
+<script src="assets/generator.js?v=1.0.0" defer></script>
+</head>
+<body>
+<!--
+  GENERATOR LOKAL — buka file ini langsung di browser (klik dua kali) dari folder repo.
+  Tidak butuh server, login, ataupun internet (kecuali font & peta di preview).
+-->
+<header class="top">
+  <div class="top__brand">
+    <strong>Generator Undangan</strong>
+    <span id="draftState">Draft tersimpan otomatis</span>
+  </div>
+  <div class="top__actions">
+    <button class="btn btn--ghost" id="btnNew" type="button">Baru</button>
+    <label class="btn btn--ghost">Buka config.js<input type="file" id="fileConfig" accept=".js,.json,text/javascript,application/json" hidden></label>
+    <select class="btn btn--ghost" id="demoSelect" aria-label="Mulai dari demo"><option value="">Mulai dari demo…</option></select>
+    <button class="btn" id="btnZip" type="button">Download ZIP Klien</button>
+  </div>
+</header>
+
+<div class="layout">
+  <section class="panel">
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="data" role="tab" type="button">Data Undangan</button>
+      <button class="tab" data-tab="guests" role="tab" type="button">Link Tamu</button>
+      <button class="tab" data-tab="export" role="tab" type="button">Export &amp; Cek</button>
+    </nav>
+
+    <div class="tabpane" id="tab-data">
+      <form id="form" autocomplete="off" onsubmit="return false"></form>
+    </div>
+
+    <div class="tabpane" id="tab-guests" hidden>
+      <div class="box">
+        <h3>Daftar tamu</h3>
+        <p class="muted">Satu nama per baris. Link personal akan menampilkan nama tamu di cover undangan.</p>
+        <textarea class="in" id="guestNames" rows="8" placeholder="Bapak Joko &amp; Keluarga&#10;Ibu Siti&#10;Andi Wijaya"></textarea>
+        <h3 style="margin-top:18px">Template pesan WhatsApp</h3>
+        <p class="muted">Gunakan <code>{nama}</code> dan <code>{link}</code>.</p>
+        <textarea class="in" id="guestTemplate" rows="9"></textarea>
+        <div class="row">
+          <button class="btn" type="button" id="btnGuests">Buat link</button>
+          <button class="btn btn--ghost" type="button" id="btnCopyAll">Salin semua link</button>
+          <button class="btn btn--ghost" type="button" id="btnCsv">Download CSV</button>
+        </div>
+      </div>
+      <div id="guestList"></div>
+    </div>
+
+    <div class="tabpane" id="tab-export" hidden>
+      <div class="box">
+        <h3>Cek sebelum export</h3>
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="box">
+        <h3>Download</h3>
+        <p class="muted">ZIP berisi folder <code id="zipFolder">slug</code>/ dengan <code>index.html</code>, <code>config.js</code>, dan semua foto/musik yang dipilih di sesi ini. Ekstrak ke folder <code>klien/</code> di repo, lalu push ke GitHub.</p>
+        <div class="row">
+          <button class="btn" type="button" id="btnZip2">Download ZIP Klien</button>
+          <button class="btn btn--ghost" type="button" id="btnConfig">config.js saja</button>
+          <button class="btn btn--ghost" type="button" id="btnIndex">index.html saja</button>
+        </div>
+        <p class="muted" style="margin-top:14px">Hanya ubah data (tanpa ganti foto)? Cukup download <b>config.js saja</b> lalu timpa file lama.</p>
+      </div>
+      <div class="box">
+        <h3>Langkah publish</h3>
+        <ol class="muted steps">
+          <li>Ekstrak ZIP ke <code>klien/</code> sehingga menjadi <code>klien/<span class="slugText">slug</span>/index.html</code>.</li>
+          <li>Buka GitHub Desktop, isi ringkasan (mis. "Tambah undangan <span class="slugText">slug</span>"), klik <b>Commit</b>, lalu <b>Push origin</b>.</li>
+          <li>Tunggu 1–2 menit, lalu buka <code id="liveUrl">…</code></li>
+          <li>Buat link tamu di tab <b>Link Tamu</b>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="stage__bar">
+      <label class="toggle"><input type="checkbox" id="optCover"> Tampilkan cover</label>
+      <div class="seg">
+        <button type="button" class="is-active" data-w="390">Mobile</button>
+        <button type="button" data-w="768">Tablet</button>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm" id="btnRefresh">Muat ulang</button>
+    </div>
+    <div class="stage__frame">
+      <div class="device" id="device"><iframe id="preview" src="preview.html" title="Preview undangan"></iframe></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

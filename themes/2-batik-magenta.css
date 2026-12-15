@@ -1,0 +1,36 @@
+/* Tema 2 — Batik Magenta: gading, magenta batik pesisiran, emas lembut */
+:root {
+  --c-outer: #3a1428;
+  --c-bg: #fbf6f1;
+  --c-surface: #f6e9ee;
+  --c-card: #ffffff;
+  --c-text: #4b3340;
+  --c-heading: #7a2552;
+  --c-muted: #93707f;
+  --c-accent: #8e2d5f;
+  --c-accent-ink: #fff;
+  --c-line: rgba(142, 45, 95, .2);
+  --c-cover-text: #fff;
+  --c-emblem: #f1d9b0;
+  --f-display: 'Playfair Display', Georgia, serif;
+  --f-script: 'Alex Brush', cursive;
+  --f-body: 'Nunito Sans', system-ui, sans-serif;
+  --w-display: 400;
+  --radius: 18px;
+  --photo-shape: 999px;
+  --shadow: 0 18px 40px -26px rgba(142, 45, 95, .5);
+  --cover-overlay: linear-gradient(180deg, rgba(58, 20, 40, .15) 0%, rgba(58, 20, 40, .5) 50%, rgba(58, 20, 40, .9) 100%);
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%238e2d5f' stroke-width='1'%3E%3Cpath d='M30 18c-4 4-4 10 0 12 4-2 4-8 0-12zM30 42c-4-4-4-10 0-12 4 2 4 8 0 12zM18 30c4-4 10-4 12 0-2 4-8 4-12 0zM42 30c-4-4-10-4-12 0 2 4 8 4 12 0z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='60' cy='0' r='4'/%3E%3Ccircle cx='0' cy='60' r='4'/%3E%3Ccircle cx='60' cy='60' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 60px;
+  --pattern-opacity: .07;
+}
+.person__photo { width: 200px; aspect-ratio: 1; padding: 8px; border: 2px solid var(--c-line); }
+.couple__amp { color: #c99a5b; }
+.sec-title { font-style: italic; }
+.sec--alt { background: linear-gradient(180deg, var(--c-surface), #fbf6f1); }
+.eyebrow { color: #c99a5b; }
+.cover .eyebrow, .hero .eyebrow { color: #f1d9b0; }
+.cover .btn { --c-cover-btn: #fff; --c-cover-btn-ink: #8e2d5f; }
+.countdown__box { background: var(--c-accent); border-color: var(--c-accent); }
+.countdown__num, .countdown__lbl { color: #fff; }
+.countdown__lbl { opacity: .8; }

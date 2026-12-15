@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview</title>
+<meta name="robots" content="noindex">
+<!-- Halaman ini hanya dipakai oleh generator.html untuk live preview. -->
+<link rel="stylesheet" href="engine/invitation.css">
+<script>window.INVITATION_MANUAL = true;</script>
+<script src="engine/themes.js"></script>
+<script src="engine/invitation.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent) return;
+    var d = e.data || {};
+    if (d.type !== 'inv:render' || !d.config) return;
+    var y = window.scrollY;
+    window.Invitation.mount(d.config, d.options || {});
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    document.documentElement.style.scrollBehavior = '';
+  });
+  window.parent.postMessage({ type: 'inv:ready' }, '*');
+})();
+</script>
+</body>
+</html>

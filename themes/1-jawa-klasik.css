@@ -1,0 +1,57 @@
+/* Tema 1 — Jawa Klasik: krem, cokelat, emas, motif kawung */
+:root {
+  --c-outer: #2b1d14;
+  --c-bg: #f5eddd;
+  --c-surface: #ece0c6;
+  --c-card: #fbf6ea;
+  --c-text: #4a3324;
+  --c-heading: #5a3b28;
+  --c-muted: #8a6f55;
+  --c-accent: #a7803f;
+  --c-accent-ink: #fffaf0;
+  --c-line: rgba(167, 128, 63, .38);
+  --c-input: #fffdf7;
+  --c-cover-text: #f8efdc;
+  --c-emblem: #e2c58b;
+  --f-display: 'Cormorant Garamond', Georgia, serif;
+  --f-script: 'Pinyon Script', cursive;
+  --f-body: 'Jost', system-ui, sans-serif;
+  --w-display: 500;
+  --radius: 4px;
+  --radius-btn: 4px;
+  --photo-shape: 999px 999px 4px 4px;
+  --shadow: 0 16px 30px -22px rgba(74, 51, 36, .55);
+  --cover-overlay: linear-gradient(180deg, rgba(43, 29, 20, .2) 0%, rgba(43, 29, 20, .55) 45%, rgba(43, 29, 20, .88) 100%);
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23a7803f' stroke-width='1'%3E%3Cellipse cx='20' cy='9' rx='5' ry='8'/%3E%3Cellipse cx='20' cy='31' rx='5' ry='8'/%3E%3Cellipse cx='9' cy='20' rx='8' ry='5'/%3E%3Cellipse cx='31' cy='20' rx='8' ry='5'/%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%23a7803f'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 40px;
+  --pattern-opacity: .1;
+}
+.sec-title { font-weight: 500; letter-spacing: .02em; }
+.card { outline: 1px solid var(--c-line); outline-offset: -7px; padding: 34px 24px; }
+.sec--alt {
+  --c-bg: #4a3324;
+  --c-text: #efe3cb;
+  --c-heading: #f8efdc;
+  --c-muted: #cdb791;
+  --c-card: #553b2a;
+  --c-input: #fbf6ea;
+  --c-line: rgba(226, 197, 139, .35);
+  --c-accent: #d0aa64;
+  --c-accent-ink: #2b1d14;
+  background: #4a3324;
+  color: var(--c-text);
+}
+.sec--alt .input { color: #4a3324; }
+.sec--alt .choice label { color: #4a3324; }
+.sec--alt .choice input:checked + label { color: var(--c-accent-ink); }
+.cover__names, .hero__names { color: #fbf1dc; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+.cover .btn { --c-cover-btn: #d0aa64; --c-cover-btn-ink: #2b1d14; }
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 26px;
+  background: var(--c-bg);
+  -webkit-mask: radial-gradient(circle at 13px 0, transparent 12px, #000 12.5px) 0 0 / 26px 26px repeat-x;
+  mask: radial-gradient(circle at 13px 0, transparent 12px, #000 12.5px) 0 0 / 26px 26px repeat-x;
+}

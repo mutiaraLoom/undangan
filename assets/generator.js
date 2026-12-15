@@ -1,0 +1,775 @@
+/*!
+ * Generator undangan — berjalan 100% di browser lokal.
+ * Menghasilkan config.js + index.html (+ foto yang sudah dikompres) dalam satu ZIP.
+ */
+(function () {
+  'use strict';
+
+  var T = window.INVITATION_THEMES;
+  var Page = window.InvitationPage;
+  var DRAFT_KEY = 'inv-generator-draft-v1';
+  var VENDOR_KEY = 'inv-generator-vendor-v1';
+  var SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+  var DEFAULT_TEMPLATE = 'Kepada Yth.\nBapak/Ibu/Saudara/i\n*{nama}*\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami.\n\nInformasi lengkap acara dapat dilihat melalui link berikut:\n{link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.';
+
+  /* ======================= Data awal ======================= */
+  function vendorDefaults() {
+    try { return JSON.parse(localStorage.getItem(VENDOR_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function saveVendorDefaults(cfg) {
+    try {
+      localStorage.setItem(VENDOR_KEY, JSON.stringify({ baseUrl: cfg.baseUrl || '', endpoint: (cfg.rsvp && cfg.rsvp.endpoint) || '', credit: cfg.credit || {} }));
+    } catch (e) { /* abaikan */ }
+  }
+  function blank() {
+    var v = vendorDefaults();
+    return {
+      theme: '1-jawa-klasik',
+      slug: '',
+      baseUrl: v.baseUrl || '',
+      locale: 'id-ID',
+      meta: { title: '', description: '' },
+      couple: {
+        groom: { nickname: '', fullName: '', childOrder: 'Putra pertama dari', father: '', mother: '', instagram: '', photo: '' },
+        bride: { nickname: '', fullName: '', childOrder: 'Putri pertama dari', father: '', mother: '', instagram: '', photo: '' }
+      },
+      events: [
+        { name: 'Akad Nikah', date: '', start: '08:00', end: '10:00', timezone: 'WIB', venue: '', address: '', mapsUrl: '' },
+        { name: 'Resepsi', date: '', start: '11:00', end: '14:00', timezone: 'WIB', venue: '', address: '', mapsUrl: '' }
+      ],
+      quote: { text: '', source: '' },
+      media: { cover: '', hero: '', closing: '', gallery: [], music: '', video: '' },
+      loveStory: [],
+      gift: { enabled: true, title: 'Wanna give us some gifts?', intro: '', accounts: [{ bank: '', number: '', holder: '' }], address: { recipient: '', phone: '', text: '' } },
+      rsvp: { enabled: true, endpoint: v.endpoint || '', maxGuests: 5 },
+      closing: { text: '', family: '' },
+      labels: {},
+      sections: {},
+      credit: v.credit && v.credit.text ? v.credit : { text: '', url: '' }
+    };
+  }
+
+  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function merge(base, src) {
+    Object.keys(src || {}).forEach(function (k) {
+      if (isObj(base[k]) && isObj(src[k])) merge(base[k], src[k]);
+      else base[k] = src[k];
+    });
+    return base;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  var state = {
+    cfg: null,
+    assets: {},       // nama file -> { blob, url }
+    openSections: { 0: true },
+    guests: { names: '', template: DEFAULT_TEMPLATE }
+  };
+
+  function loadDraft() {
+    try {
+      var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (d && d.cfg) {
+        state.cfg = merge(blank(), d.cfg);
+        if (d.guests) state.guests = d.guests;
+        return;
+      }
+    } catch (e) { /* abaikan */ }
+    state.cfg = blank();
+  }
+  var saveTimer;
+  function saveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ cfg: state.cfg, guests: state.guests }));
+        saveVendorDefaults(state.cfg);
+        $('#draftState').textContent = 'Draft tersimpan ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        $('#draftState').textContent = 'Draft gagal disimpan (penyimpanan penuh)';
+      }
+    }, 300);
+  }
+
+  /* ======================= Util ======================= */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function getPath(o, p) {
+    return p.split('.').reduce(function (a, k) { return a == null ? undefined : a[k]; }, o);
+  }
+  function setPath(o, p, v) {
+    var ks = p.split('.');
+    var last = ks.pop();
+    var cur = ks.reduce(function (a, k, i) {
+      if (a[k] == null) a[k] = /^\d+$/.test(ks[i + 1] || last) ? [] : {};
+      return a[k];
+    }, o);
+    cur[last] = v;
+  }
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('is-show'); }, 2600);
+  }
+  function download(name, blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function copy(text) {
+    if (navigator.clipboard) return navigator.clipboard.writeText(text).then(function () { toast('Tersalin'); }, function () { fallbackCopy(text); });
+    fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Tersalin'); } catch (e) { toast('Gagal menyalin'); }
+    ta.remove();
+  }
+  function slugify(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+
+  /** Ubah nama file di config menjadi URL yang bisa dibaca preview/thumbnail. */
+  function resolveMedia(name) {
+    if (!name) return '';
+    if (state.assets[name]) return state.assets[name].url;
+    if (/^(https?:|blob:|data:)/.test(name)) return name;
+    if (name.indexOf('../../') === 0) return name.slice(6); // relatif dari folder demo/klien → dari root
+    if (state.cfg.slug) return 'klien/' + state.cfg.slug + '/' + name;
+    return '';
+  }
+
+  /* ======================= Skema form ======================= */
+  var TZ_OPTS = [['WIB', 'WIB (UTC+7)'], ['WITA', 'WITA (UTC+8)'], ['WIT', 'WIT (UTC+9)']];
+  var SECTION_KEYS = [
+    ['quote', 'Kutipan / ayat'], ['couple', 'Mempelai'], ['countdown', 'Hitung mundur'], ['events', 'Detail acara'],
+    ['map', 'Peta Google Maps'], ['story', 'Love story'], ['gallery', 'Galeri'], ['video', 'Video'],
+    ['rsvp', 'Form RSVP'], ['wishes', 'Ucapan tamu'], ['gift', 'Hadiah'], ['closing', 'Penutup']
+  ];
+
+  function personFields(kind) {
+    return [
+      { p: 'nickname', label: 'Nama panggilan', ph: kind === 'groom' ? 'Dimas' : 'Sekar', half: true, req: true },
+      { p: 'fullName', label: 'Nama lengkap & gelar', ph: kind === 'groom' ? 'Dimas Prasetyo, S.Kom.' : 'Sekar Ayu Kinanti, S.E.', half: true },
+      { p: 'childOrder', label: 'Keterangan anak', ph: kind === 'groom' ? 'Putra pertama dari' : 'Putri kedua dari', half: true },
+      { p: 'instagram', label: 'Instagram (opsional)', ph: 'username', half: true },
+      { p: 'father', label: 'Nama ayah', ph: 'tanpa "Bapak"', half: true },
+      { p: 'mother', label: 'Nama ibu', ph: 'tanpa "Ibu"', half: true },
+      { p: 'photo', label: 'Foto ' + (kind === 'groom' ? 'mempelai pria' : 'mempelai wanita'), type: 'image', file: kind, max: 900 }
+    ];
+  }
+
+  var LISTS = {
+    events: {
+      label: 'Acara', add: 'Tambah acara',
+      item: function () { return { name: 'Acara', date: '', start: '08:00', end: '', timezone: 'WIB', venue: '', address: '', mapsUrl: '' }; },
+      fields: [
+        { p: 'name', label: 'Nama acara', ph: 'Akad Nikah / Resepsi', half: true },
+        { p: 'date', label: 'Tanggal', type: 'date', half: true, req: true },
+        { p: 'start', label: 'Jam mulai', type: 'time', third: true },
+        { p: 'end', label: 'Jam selesai (kosong = "Selesai")', type: 'time', third: true },
+        { p: 'timezone', label: 'Zona waktu', type: 'select', options: TZ_OPTS, third: true },
+        { p: 'venue', label: 'Nama tempat', ph: 'Gedung / Masjid / Rumah', req: true },
+        { p: 'address', label: 'Alamat lengkap', type: 'textarea', rows: 2, req: true },
+        { p: 'mapsUrl', label: 'Link Google Maps (opsional)', ph: 'https://maps.app.goo.gl/…', hint: 'Kosongkan untuk mencari otomatis dari nama tempat + alamat.' }
+      ]
+    },
+    loveStory: {
+      label: 'Cerita', add: 'Tambah cerita',
+      item: function () { return { year: '', title: '', text: '' }; },
+      fields: [
+        { p: 'year', label: 'Tahun', ph: '2020', third: true },
+        { p: 'title', label: 'Judul', ph: 'Pertama bertemu', twothird: true },
+        { p: 'text', label: 'Cerita singkat', type: 'textarea', rows: 2 }
+      ]
+    },
+    'gift.accounts': {
+      label: 'Rekening', add: 'Tambah rekening / e-wallet',
+      item: function () { return { bank: '', number: '', holder: '' }; },
+      fields: [
+        { p: 'bank', label: 'Bank / e-wallet', ph: 'BCA / DANA', third: true },
+        { p: 'number', label: 'Nomor', ph: '1234567890', third: true },
+        { p: 'holder', label: 'Atas nama', third: true }
+      ]
+    }
+  };
+
+  var SCHEMA = [
+    { title: 'Tema & Link', fields: [
+      { p: 'theme', label: 'Tema', type: 'theme' },
+      { p: 'slug', label: 'Nama folder klien (slug)', type: 'slug', req: true, hint: 'Huruf kecil, angka, dan strip. Contoh: dimas-sekar → …/klien/dimas-sekar/' },
+      { p: 'baseUrl', label: 'URL GitHub Pages', ph: 'https://username.github.io/nama-repo', hint: 'Cukup diisi sekali (tersimpan otomatis untuk klien berikutnya).' },
+      { p: 'meta.title', label: 'Judul preview WhatsApp (opsional)', ph: 'Otomatis: The Wedding of A & B', half: true },
+      { p: 'meta.description', label: 'Deskripsi preview (opsional)', ph: 'Kami mengundang Anda…', half: true }
+    ] },
+    { title: 'Mempelai Pria', prefix: 'couple.groom', fields: personFields('groom') },
+    { title: 'Mempelai Wanita', prefix: 'couple.bride', fields: personFields('bride') },
+    { title: 'Acara', lists: ['events'] },
+    { title: 'Foto, Musik & Video', fields: [
+      { p: 'media.cover', label: 'Foto cover (juga untuk preview WhatsApp)', type: 'image', file: 'cover', max: 1600 },
+      { p: 'media.hero', label: 'Foto halaman utama (opsional, default = cover)', type: 'image', file: 'hero', max: 1600 },
+      { p: 'media.closing', label: 'Foto penutup (opsional)', type: 'image', file: 'closing', max: 1000 },
+      { p: 'media.gallery', label: 'Galeri foto', type: 'gallery', max: 1400 },
+      { p: 'media.music', label: 'Musik latar (MP3, disarankan < 3 MB)', type: 'audio' },
+      { p: 'media.video', label: 'Video (opsional)', ph: 'Link YouTube atau nama file .mp4', hint: 'Video sebaiknya diunggah ke YouTube agar website tetap ringan.' }
+    ] },
+    { title: 'Kutipan & Love Story', fields: [
+      { p: 'quote.text', label: 'Kutipan / ayat', type: 'textarea', rows: 3 },
+      { p: 'quote.source', label: 'Sumber', ph: 'QS. Ar-Rum : 21' }
+    ], lists: ['loveStory'] },
+    { title: 'Hadiah', fields: [
+      { p: 'gift.enabled', label: 'Tampilkan bagian hadiah', type: 'checkbox' },
+      { p: 'gift.title', label: 'Judul', ph: 'Wanna give us some gifts?' },
+      { p: 'gift.intro', label: 'Kalimat pengantar (opsional)', type: 'textarea', rows: 2 }
+    ], lists: ['gift.accounts'], after: [
+      { p: 'gift.address.recipient', label: 'Penerima kado', half: true },
+      { p: 'gift.address.phone', label: 'No. HP penerima (opsional)', half: true },
+      { p: 'gift.address.text', label: 'Alamat kirim kado', type: 'textarea', rows: 2 }
+    ] },
+    { title: 'RSVP & Ucapan', fields: [
+      { p: 'rsvp.enabled', label: 'Aktifkan form RSVP', type: 'checkbox' },
+      { p: 'rsvp.endpoint', label: 'URL Web App Google Apps Script', type: 'endpoint', ph: 'https://script.google.com/macros/s/…/exec', hint: 'Kosong = mode demo (data hanya tersimpan di HP tamu). Satu URL bisa dipakai untuk semua klien; data dipisah per tab sheet sesuai slug.' },
+      { p: 'rsvp.maxGuests', label: 'Maksimal jumlah tamu per RSVP', type: 'number', min: 1, max: 20, half: true }
+    ] },
+    { title: 'Penutup & Lainnya', fields: [
+      { p: 'closing.text', label: 'Kalimat penutup (opsional)', type: 'textarea', rows: 3 },
+      { p: 'closing.family', label: 'Keluarga yang mengundang (opsional)', ph: 'Keluarga Besar Bpk. X & Bpk. Y' },
+      { p: 'credit.text', label: 'Kredit footer', ph: 'Made with love by XXX Invitation', half: true },
+      { p: 'credit.url', label: 'Link kredit', ph: 'https://instagram.com/…', half: true },
+      { p: 'sections', label: 'Bagian yang ditampilkan', type: 'sections' }
+    ] }
+  ];
+
+  /* ======================= Render form ======================= */
+  function cls(f) {
+    return 'f' + (f.half ? ' f--half' : '') + (f.third ? ' f--third' : '') + (f.twothird ? ' f--twothird' : '');
+  }
+  function label(f) { return '<span class="f__l">' + esc(f.label) + (f.req ? ' <i>*</i>' : '') + '</span>'; }
+  function hint(f) { return f.hint ? '<small class="f__h">' + esc(f.hint) + '</small>' : ''; }
+
+  function fieldHtml(f, prefix) {
+    var p = prefix ? prefix + '.' + f.p : f.p;
+    var v = getPath(state.cfg, p);
+    var t = f.type || 'text';
+    var ph = f.ph ? ' placeholder="' + esc(f.ph) + '"' : '';
+    switch (t) {
+      case 'textarea':
+        return '<label class="' + cls(f) + '">' + label(f) + '<textarea class="in" rows="' + (f.rows || 3) + '" data-p="' + p + '"' + ph + '>' + esc(v) + '</textarea>' + hint(f) + '</label>';
+      case 'select':
+        return '<label class="' + cls(f) + '">' + label(f) + '<select class="in" data-p="' + p + '">' +
+          f.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
+          '</select>' + hint(f) + '</label>';
+      case 'checkbox':
+        return '<label class="f f--check"><input type="checkbox" data-p="' + p + '" data-t="bool"' + (v !== false ? ' checked' : '') + '> ' + esc(f.label) + '</label>';
+      case 'number':
+        return '<label class="' + cls(f) + '">' + label(f) + '<input class="in" type="number" min="' + (f.min || 0) + '" max="' + (f.max || 999) + '" data-p="' + p + '" data-t="num" value="' + esc(v) + '">' + hint(f) + '</label>';
+      case 'date':
+      case 'time':
+        return '<label class="' + cls(f) + '">' + label(f) + '<input class="in" type="' + t + '" data-p="' + p + '" value="' + esc(v) + '">' + hint(f) + '</label>';
+      case 'slug':
+        return '<label class="' + cls(f) + '">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" data-t="slug" value="' + esc(v) + '" placeholder="dimas-sekar"><button type="button" class="btn btn--ghost btn--sm" data-act="autoslug">Dari nama</button></div>' + hint(f) + '</label>';
+      case 'endpoint':
+        return '<label class="' + cls(f) + '">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" value="' + esc(v) + '"' + ph + '><button type="button" class="btn btn--ghost btn--sm" data-act="ping">Tes</button></div><small class="f__h" id="pingResult"></small>' + hint(f) + '</label>';
+      case 'theme':
+        return '<div class="f">' + label(f) + '<div class="themes">' + T.list.map(function (th) {
+          return '<label class="th' + (th.id === v ? ' is-on' : '') + '"><input type="radio" name="theme" value="' + th.id + '" data-p="theme"' + (th.id === v ? ' checked' : '') + '>' +
+            '<span class="th__sw">' + th.swatch.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
+            '<b>' + esc(th.name) + '</b></label>';
+        }).join('') + '</div></div>';
+      case 'image':
+        var src = resolveMedia(v);
+        var info = v && state.assets[v] ? kb(state.assets[v].blob.size) + ' · siap di-ZIP' : (v ? 'Belum dimuat di sesi ini' : 'Belum ada foto');
+        return '<div class="f img">' + label(f) +
+          '<div class="img__row"><div class="img__thumb">' + (src ? '<img src="' + esc(src) + '" alt="" onerror="this.remove()">' : '') + '</div>' +
+          '<div class="img__meta"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="nama-file.webp">' +
+          '<small class="f__h">' + esc(info) + '</small><div class="row row--tight">' +
+          '<label class="btn btn--ghost btn--sm">Pilih foto<input type="file" accept="image/*" hidden data-img="' + p + '" data-file="' + f.file + '" data-max="' + f.max + '"></label>' +
+          (v ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Hapus</button>' : '') +
+          '</div></div></div></div>';
+      case 'gallery':
+        var list = Array.isArray(v) ? v : [];
+        return '<div class="f">' + label(f) + '<div class="gal">' + list.map(function (name, i) {
+          var s = resolveMedia(name);
+          return '<div class="gal__it" title="' + esc(name) + '">' + (s ? '<img src="' + esc(s) + '" alt="" onerror="this.remove()">' : '') +
+            '<span>' + esc(name.split('/').pop()) + '</span><button type="button" data-act="galdel" data-i="' + i + '" aria-label="Hapus">×</button></div>';
+        }).join('') + '<label class="gal__add">+ Tambah<input type="file" accept="image/*" multiple hidden data-gallery="' + p + '" data-max="' + f.max + '"></label></div>' +
+          '<small class="f__h">' + list.length + ' foto. Foto otomatis dikompres ke WebP.</small></div>';
+      case 'audio':
+        var a = v && state.assets[v];
+        return '<div class="f">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="music.mp3">' +
+          '<label class="btn btn--ghost btn--sm">Pilih file<input type="file" accept="audio/*" hidden data-audio="' + p + '"></label>' +
+          (v ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Hapus</button>' : '') + '</div>' +
+          '<small class="f__h">' + (a ? kb(a.blob.size) + (a.blob.size > 3 * 1048576 ? ' — terlalu besar, sebaiknya kompres dulu' : ' · siap di-ZIP') : (v ? 'Belum dimuat di sesi ini' : 'Opsional')) + '</small></div>';
+      case 'sections':
+        var s = state.cfg.sections || {};
+        return '<div class="f">' + label(f) + '<div class="checks-grid">' + SECTION_KEYS.map(function (k) {
+          return '<label class="f--check"><input type="checkbox" data-section="' + k[0] + '"' + (s[k[0]] !== false ? ' checked' : '') + '> ' + esc(k[1]) + '</label>';
+        }).join('') + '</div></div>';
+      default:
+        return '<label class="' + cls(f) + '">' + label(f) + '<input class="in" data-p="' + p + '" value="' + esc(v) + '"' + ph + '>' + hint(f) + '</label>';
+    }
+  }
+
+  function listHtml(key) {
+    var L = LISTS[key];
+    var arr = getPath(state.cfg, key) || [];
+    return '<div class="list">' + arr.map(function (it, i) {
+      return '<div class="item"><div class="item__head"><b>' + esc(L.label) + ' ' + (i + 1) + '</b><span>' +
+        '<button type="button" data-act="up" data-list="' + key + '" data-i="' + i + '" aria-label="Naik">↑</button>' +
+        '<button type="button" data-act="down" data-list="' + key + '" data-i="' + i + '" aria-label="Turun">↓</button>' +
+        '<button type="button" data-act="del" data-list="' + key + '" data-i="' + i + '" aria-label="Hapus">×</button></span></div>' +
+        '<div class="grid">' + L.fields.map(function (f) { return fieldHtml(f, key + '.' + i); }).join('') + '</div></div>';
+    }).join('') + '<button type="button" class="btn btn--ghost btn--sm add" data-act="add" data-list="' + key + '">+ ' + esc(L.add) + '</button></div>';
+  }
+
+  function renderForm() {
+    var form = $('#form');
+    var y = $('#tab-data').scrollTop;
+    form.innerHTML = SCHEMA.map(function (sec, i) {
+      var body = (sec.fields || []).map(function (f) { return fieldHtml(f, sec.prefix); }).join('') +
+        (sec.lists || []).map(listHtml).join('') +
+        (sec.after || []).map(function (f) { return fieldHtml(f, sec.prefix); }).join('');
+      return '<details class="sec" data-sec="' + i + '"' + (state.openSections[i] ? ' open' : '') + '><summary>' +
+        '<span class="sec__n">' + (i + 1) + '</span>' + esc(sec.title) + '</summary><div class="grid">' + body + '</div></details>';
+    }).join('');
+    $('#tab-data').scrollTop = y;
+  }
+
+  /* ======================= Event form ======================= */
+  function onInput(e) {
+    var el = e.target;
+    if (el.hasAttribute('data-section')) {
+      state.cfg.sections = state.cfg.sections || {};
+      if (el.checked) delete state.cfg.sections[el.getAttribute('data-section')];
+      else state.cfg.sections[el.getAttribute('data-section')] = false;
+      return changed();
+    }
+    var p = el.getAttribute('data-p');
+    if (!p) return;
+    var t = el.getAttribute('data-t');
+    var v = el.value;
+    if (t === 'bool') v = el.checked;
+    else if (t === 'num') v = parseInt(v, 10) || 1;
+    else if (t === 'slug') {
+      var clean = slugify(v.replace(/\s+/g, '-'));
+      if (e.type === 'change' && clean !== v) { el.value = clean; }
+      v = e.type === 'change' ? clean : v;
+    }
+    setPath(state.cfg, p, v);
+    if (p === 'theme') {
+      $$('.th').forEach(function (x) { x.classList.toggle('is-on', x.querySelector('input').checked); });
+    }
+    changed();
+  }
+
+  function onClick(e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var key = b.getAttribute('data-list');
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    var arr = key ? (getPath(state.cfg, key) || []) : null;
+    if (key && !getPath(state.cfg, key)) setPath(state.cfg, key, arr);
+    if (act === 'add') arr.push(LISTS[key].item());
+    else if (act === 'del') { if (!confirm('Hapus item ini?')) return; arr.splice(i, 1); }
+    else if (act === 'up' && i > 0) arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
+    else if (act === 'down' && i < arr.length - 1) arr.splice(i + 1, 0, arr.splice(i, 1)[0]);
+    else if (act === 'clear') setPath(state.cfg, b.getAttribute('data-target'), '');
+    else if (act === 'galdel') state.cfg.media.gallery.splice(i, 1);
+    else if (act === 'autoslug') {
+      var g = getPath(state.cfg, 'couple.groom.nickname'), w = getPath(state.cfg, 'couple.bride.nickname');
+      if (!g || !w) { toast('Isi nama panggilan kedua mempelai dulu'); return; }
+      state.cfg.slug = slugify(g + '-' + w);
+    } else if (act === 'ping') { return ping(); }
+    else return;
+    renderForm();
+    changed();
+  }
+
+  function ping() {
+    var url = getPath(state.cfg, 'rsvp.endpoint');
+    var out = $('#pingResult');
+    if (!/^https:\/\/script\.google\.com\//.test(url || '')) { out.textContent = 'URL harus diawali https://script.google.com/…/exec'; return; }
+    out.textContent = 'Menghubungi…';
+    fetch(url + '?action=ping&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (res) {
+      out.textContent = res && res.ok ? '✓ Terhubung. Versi script: ' + (res.version || '-') : '✗ Respons tidak dikenali';
+    }).catch(function () {
+      out.textContent = '✗ Gagal. Pastikan Web App di-deploy dengan akses "Anyone".';
+    });
+  }
+
+  /* ======================= Foto & audio ======================= */
+  function compressImage(file, max) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s);
+        c.height = Math.round(img.naturalHeight * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          if (b && b.type === 'image/webp') return resolve({ blob: b, ext: 'webp' });
+          c.toBlob(function (j) { j ? resolve({ blob: j, ext: 'jpg' }) : reject(new Error('encode')); }, 'image/jpeg', 0.85);
+        }, 'image/webp', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Gambar tidak bisa dibaca')); };
+      img.src = url;
+    });
+  }
+  function putAsset(name, blob) {
+    if (state.assets[name]) URL.revokeObjectURL(state.assets[name].url);
+    state.assets[name] = { blob: blob, url: URL.createObjectURL(blob) };
+  }
+  function nextGalleryName(ext) {
+    var used = (state.cfg.media.gallery || []).join(' ');
+    for (var n = 1; n < 500; n++) {
+      var name = 'gallery-' + String(n).padStart(2, '0') + '.' + ext;
+      if (used.indexOf(name) < 0 && !state.assets[name]) return name;
+    }
+    return 'gallery-' + Date.now() + '.' + ext;
+  }
+
+  function onFile(e) {
+    var el = e.target;
+    var files = Array.prototype.slice.call(el.files || []);
+    if (!files.length) return;
+    var max = parseInt(el.getAttribute('data-max'), 10) || 1400;
+
+    if (el.hasAttribute('data-img')) {
+      toast('Mengompres foto…');
+      compressImage(files[0], max).then(function (r) {
+        var name = el.getAttribute('data-file') + '.' + r.ext;
+        putAsset(name, r.blob);
+        setPath(state.cfg, el.getAttribute('data-img'), name);
+        toast('Foto siap: ' + name + ' (' + kb(r.blob.size) + ')');
+        renderForm(); changed();
+      }).catch(function (err) { toast(err.message); });
+    } else if (el.hasAttribute('data-gallery')) {
+      toast('Mengompres ' + files.length + ' foto…');
+      var chain = Promise.resolve();
+      files.forEach(function (f) {
+        chain = chain.then(function () {
+          return compressImage(f, max).then(function (r) {
+            var name = nextGalleryName(r.ext);
+            putAsset(name, r.blob);
+            state.cfg.media.gallery = state.cfg.media.gallery || [];
+            state.cfg.media.gallery.push(name);
+          });
+        });
+      });
+      chain.then(function () { toast('Galeri diperbarui'); renderForm(); changed(); }).catch(function (err) { toast(err.message); renderForm(); changed(); });
+    } else if (el.hasAttribute('data-audio')) {
+      var f = files[0];
+      var ext = (f.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+      var name = 'music.' + ext;
+      putAsset(name, f);
+      setPath(state.cfg, el.getAttribute('data-audio'), name);
+      toast('Musik siap: ' + name + ' (' + kb(f.size) + ')');
+      renderForm(); changed();
+    }
+    el.value = '';
+  }
+
+  /* ======================= Preview ======================= */
+  var frame, frameReady = false, previewTimer;
+  function previewConfig() {
+    var c = clone(state.cfg);
+    c.media = c.media || {};
+    ['cover', 'hero', 'closing', 'music'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
+    c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
+    if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
+    ['groom', 'bride'].forEach(function (k) {
+      var p = c.couple && c.couple[k];
+      if (p && p.photo) p.photo = resolveMedia(p.photo);
+    });
+    if (!c.slug) c.slug = 'preview';
+    return c;
+  }
+  function sendPreview() {
+    if (!frameReady) return;
+    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: !$('#optCover').checked, keepTitle: true, noMusic: true } }, '*');
+  }
+  function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 350); }
+
+  function changed() {
+    saveDraft();
+    schedulePreview();
+    updateExport();
+  }
+
+  /* ======================= Cek & export ======================= */
+  function checks() {
+    var c = state.cfg, out = [];
+    var add = function (level, text) { out.push({ level: level, text: text }); };
+    if (!c.slug) add('err', 'Slug (nama folder) belum diisi.');
+    else if (!SLUG_RE.test(c.slug)) add('err', 'Slug hanya boleh huruf kecil, angka, dan tanda strip.');
+    if (!getPath(c, 'couple.groom.nickname') || !getPath(c, 'couple.bride.nickname')) add('err', 'Nama panggilan kedua mempelai belum lengkap.');
+    if (!(c.events || []).length) add('err', 'Belum ada acara.');
+    (c.events || []).forEach(function (ev, i) {
+      if (!ev.date) add('err', 'Acara ' + (i + 1) + ': tanggal belum diisi.');
+      if (!ev.address) add('warn', 'Acara ' + (i + 1) + ': alamat belum diisi.');
+    });
+    ['father', 'mother', 'fullName'].forEach(function (k) {
+      if (!getPath(c, 'couple.groom.' + k) || !getPath(c, 'couple.bride.' + k)) add('warn', 'Data mempelai (' + k + ') belum lengkap → tampil "XXX".');
+    });
+    if (!getPath(c, 'media.cover')) add('warn', 'Foto cover belum ada.');
+    if (c.rsvp && c.rsvp.enabled !== false && !c.rsvp.endpoint) add('warn', 'URL Apps Script kosong → RSVP mode demo (tidak masuk Google Sheets).');
+    if (!c.baseUrl) add('warn', 'URL GitHub Pages kosong → preview link WhatsApp tanpa gambar & link tamu tidak bisa dibuat.');
+    mediaNames().forEach(function (n) {
+      if (!state.assets[n] && n.indexOf('/') < 0 && !/^https?:/.test(n)) add('info', '"' + n + '" tidak ada di sesi ini, jadi tidak ikut ZIP. Pastikan file sudah ada di folder klien.');
+    });
+    if (!out.length) add('ok', 'Semua data penting sudah lengkap.');
+    return out;
+  }
+  function mediaNames() {
+    var m = state.cfg.media || {}, list = [];
+    ['cover', 'hero', 'closing', 'music'].forEach(function (k) { if (m[k]) list.push(m[k]); });
+    (m.gallery || []).forEach(function (g) { list.push(g); });
+    if (m.video && !/^https?:/.test(m.video)) list.push(m.video);
+    ['groom', 'bride'].forEach(function (k) { var ph = getPath(state.cfg, 'couple.' + k + '.photo'); if (ph) list.push(ph); });
+    return list.filter(function (v, i, a) { return a.indexOf(v) === i; });
+  }
+  function liveUrl() {
+    var c = state.cfg;
+    return c.baseUrl && c.slug ? c.baseUrl.replace(/\/+$/, '') + '/klien/' + c.slug + '/' : '';
+  }
+  function updateExport() {
+    var list = checks();
+    $('#checks').innerHTML = list.map(function (x) { return '<li class="ck ck--' + x.level + '">' + esc(x.text) + '</li>'; }).join('');
+    var slug = state.cfg.slug || 'slug';
+    $('#zipFolder').textContent = slug;
+    $$('.slugText').forEach(function (el) { el.textContent = slug; });
+    $('#liveUrl').textContent = liveUrl() || '(isi URL GitHub Pages & slug)';
+  }
+  function canExport() {
+    var errs = checks().filter(function (x) { return x.level === 'err'; });
+    if (errs.length) {
+      switchTab('export');
+      toast('Perbaiki dulu: ' + errs[0].text);
+      return false;
+    }
+    return true;
+  }
+  function cleanConfig() {
+    var c = clone(state.cfg);
+    delete c.demoWishes;
+    return c;
+  }
+  function fileIndex() { return Page.buildInvitationPage(cleanConfig(), { themes: T, folder: 'klien' }); }
+  function fileConfig() { return Page.buildConfigFile(cleanConfig()); }
+
+  function exportZip() {
+    if (!canExport()) return;
+    var slug = state.cfg.slug;
+    var enc = new TextEncoder();
+    var files = [
+      { name: slug + '/index.html', data: Promise.resolve(enc.encode(fileIndex())) },
+      { name: slug + '/config.js', data: Promise.resolve(enc.encode(fileConfig())) }
+    ];
+    mediaNames().forEach(function (n) {
+      if (state.assets[n]) files.push({ name: slug + '/' + n, data: state.assets[n].blob.arrayBuffer().then(function (b) { return new Uint8Array(b); }) });
+    });
+    Promise.all(files.map(function (f) { return f.data; })).then(function (datas) {
+      var zip = makeZip(files.map(function (f, i) { return { name: f.name, data: datas[i] }; }));
+      download(slug + '.zip', zip);
+      toast('ZIP berisi ' + files.length + ' file sudah diunduh');
+    });
+  }
+
+  /* ---------- ZIP (tanpa kompresi, tanpa library) ---------- */
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    var d = new Date();
+    var dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2);
+    var dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = f.data, crc = crc32(data);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh.buffer, name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+      ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true);
+      ch.setUint32(42, offset, true);
+      central.push(ch.buffer, name);
+      offset += 30 + name.length + data.length;
+    });
+    var cSize = central.reduce(function (s, b) { return s + (b.byteLength || b.length); }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cSize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
+  }
+
+  /* ======================= Link tamu ======================= */
+  function guestRows() {
+    var base = liveUrl();
+    return state.guests.names.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).map(function (name) {
+      var link = base + '?to=' + encodeURIComponent(name);
+      var msg = state.guests.template.split('{nama}').join(name).split('{link}').join(link);
+      return { name: name, link: link, msg: msg };
+    });
+  }
+  function renderGuests() {
+    if (!liveUrl()) { $('#guestList').innerHTML = '<p class="box muted">Isi <b>URL GitHub Pages</b> dan <b>slug</b> di tab Data Undangan terlebih dahulu.</p>'; return; }
+    var rows = guestRows();
+    $('#guestList').innerHTML = rows.length ? '<div class="box"><h3>' + rows.length + ' link tamu</h3><div class="guests">' + rows.map(function (r, i) {
+      return '<div class="guest"><div><b>' + esc(r.name) + '</b><small>' + esc(r.link) + '</small></div><div class="row row--tight">' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-gcopy="' + i + '">Salin pesan</button>' +
+        '<a class="btn btn--sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(r.msg) + '">WhatsApp</a></div></div>';
+    }).join('') + '</div></div>' : '';
+    $$('[data-gcopy]').forEach(function (b) { b.addEventListener('click', function () { copy(rows[+b.getAttribute('data-gcopy')].msg); }); });
+  }
+
+  /* ======================= Muat config / demo ======================= */
+  function loadConfigObject(obj, keepSlug) {
+    state.cfg = merge(blank(), obj);
+    delete state.cfg.demoWishes;
+    if (!keepSlug) state.cfg.slug = '';
+    renderForm();
+    changed();
+  }
+  function loadDemo(id) {
+    var s = document.createElement('script');
+    var prev = window.INVITATION_CONFIG;
+    s.src = 'demo/' + id + '/config.js?_=' + Date.now();
+    s.onload = function () {
+      var cfg = window.INVITATION_CONFIG;
+      window.INVITATION_CONFIG = prev;
+      s.remove();
+      if (!cfg) return toast('Demo tidak ditemukan');
+      var v = vendorDefaults();
+      cfg.baseUrl = v.baseUrl || '';
+      cfg.rsvp = cfg.rsvp || {}; cfg.rsvp.endpoint = v.endpoint || '';
+      cfg.meta = { title: '', description: '' };
+      loadConfigObject(cfg, false);
+      toast('Demo dimuat. Ganti data & foto, lalu isi slug.');
+    };
+    s.onerror = function () { toast('Gagal memuat demo'); s.remove(); };
+    document.head.appendChild(s);
+  }
+
+  function switchTab(name) {
+    $$('.tab').forEach(function (t) { t.classList.toggle('is-active', t.getAttribute('data-tab') === name); });
+    $$('.tabpane').forEach(function (p) { p.hidden = p.id !== 'tab-' + name; });
+    if (name === 'guests') renderGuests();
+    if (name === 'export') updateExport();
+  }
+
+  /* ======================= Init ======================= */
+  function init() {
+    loadDraft();
+    renderForm();
+    updateExport();
+
+    var form = $('#form');
+    form.addEventListener('input', onInput);
+    form.addEventListener('change', function (e) {
+      if (e.target.type === 'file') return onFile(e);
+      onInput(e);
+    });
+    form.addEventListener('click', onClick);
+    form.addEventListener('toggle', function (e) {
+      var d = e.target.closest('details');
+      if (d) state.openSections[d.getAttribute('data-sec')] = d.open;
+    }, true);
+
+    $$('.tab').forEach(function (t) { t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); }); });
+
+    $('#demoSelect').innerHTML += T.list.map(function (th) { return '<option value="' + th.id + '">' + th.name + '</option>'; }).join('');
+    $('#demoSelect').addEventListener('change', function () {
+      var id = this.value; this.value = '';
+      if (id && confirm('Ganti data saat ini dengan isi demo "' + T.get(id).name + '"?')) loadDemo(id);
+    });
+    $('#btnNew').addEventListener('click', function () {
+      if (!confirm('Mulai undangan baru? Data yang sedang diisi akan dikosongkan (URL GitHub Pages & Apps Script tetap disimpan).')) return;
+      state.assets = {};
+      state.guests = { names: '', template: DEFAULT_TEMPLATE };
+      loadConfigObject(blank(), true);
+      $('#guestNames').value = ''; $('#guestTemplate').value = DEFAULT_TEMPLATE;
+    });
+    $('#fileConfig').addEventListener('change', function () {
+      var f = this.files[0]; var input = this;
+      if (!f) return;
+      f.text().then(function (txt) {
+        loadConfigObject(Page.parseConfigFile(txt), true);
+        state.assets = {};
+        toast('config.js dimuat. Foto lama dibaca dari klien/' + (state.cfg.slug || '…') + '/');
+        renderForm();
+      }).catch(function (err) { toast('Gagal membaca: ' + err.message); }).then(function () { input.value = ''; });
+    });
+
+    $('#btnZip').addEventListener('click', exportZip);
+    $('#btnZip2').addEventListener('click', exportZip);
+    $('#btnConfig').addEventListener('click', function () { if (canExport()) download('config.js', new Blob([fileConfig()], { type: 'text/javascript' })); });
+    $('#btnIndex').addEventListener('click', function () { if (canExport()) download('index.html', new Blob([fileIndex()], { type: 'text/html' })); });
+
+    // Link tamu
+    $('#guestNames').value = state.guests.names;
+    $('#guestTemplate').value = state.guests.template || DEFAULT_TEMPLATE;
+    $('#guestNames').addEventListener('input', function () { state.guests.names = this.value; saveDraft(); });
+    $('#guestTemplate').addEventListener('input', function () { state.guests.template = this.value; saveDraft(); });
+    $('#btnGuests').addEventListener('click', renderGuests);
+    $('#btnCopyAll').addEventListener('click', function () {
+      var rows = guestRows();
+      if (!liveUrl() || !rows.length) return toast('Isi daftar tamu, URL GitHub Pages, dan slug');
+      copy(rows.map(function (r) { return r.name + '\t' + r.link; }).join('\n'));
+    });
+    $('#btnCsv').addEventListener('click', function () {
+      var rows = guestRows();
+      if (!liveUrl() || !rows.length) return toast('Isi daftar tamu, URL GitHub Pages, dan slug');
+      var q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+      var csv = '﻿Nama,Link,Pesan\n' + rows.map(function (r) { return [q(r.name), q(r.link), q(r.msg)].join(','); }).join('\n');
+      download('tamu-' + state.cfg.slug + '.csv', new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    });
+
+    // Preview
+    frame = $('#preview');
+    window.addEventListener('message', function (e) {
+      if (e.source === frame.contentWindow && e.data && e.data.type === 'inv:ready') { frameReady = true; sendPreview(); }
+    });
+    $('#optCover').addEventListener('change', sendPreview);
+    $('#btnRefresh').addEventListener('click', function () { frameReady = false; frame.src = 'preview.html?_=' + Date.now(); });
+    $$('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.seg button').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        $('#device').style.width = b.getAttribute('data-w') + 'px';
+      });
+    });
+  }
+
+  init();
+})();

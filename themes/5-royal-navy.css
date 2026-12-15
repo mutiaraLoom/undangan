@@ -1,0 +1,42 @@
+/* Tema 5 — Royal Navy: navy gelap, emas, art-deco */
+:root {
+  --c-outer: #070d17;
+  --c-bg: #0f1b2d;
+  --c-surface: #13233a;
+  --c-card: #162a45;
+  --c-text: #e6dccb;
+  --c-heading: #f4ecdc;
+  --c-muted: #a8a294;
+  --c-accent: #d4b06a;
+  --c-accent-ink: #0f1b2d;
+  --c-line: rgba(212, 176, 106, .35);
+  --c-input: #0f1b2d;
+  --c-cover-text: #f4ecdc;
+  --c-emblem: #d4b06a;
+  --c-ok: #9fd3a7;
+  --c-err: #f0a0a0;
+  --f-display: 'Cinzel', Georgia, serif;
+  --f-script: 'Parisienne', cursive;
+  --f-body: 'Montserrat', system-ui, sans-serif;
+  --w-display: 500;
+  --radius: 2px;
+  --radius-btn: 2px;
+  --photo-shape: 999px 999px 0 0;
+  --shadow: 0 20px 40px -26px rgba(0, 0, 0, .8);
+  --cover-overlay: linear-gradient(180deg, rgba(15, 27, 45, .35), rgba(15, 27, 45, .92));
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23d4b06a' stroke-width='1'%3E%3Cpath d='M28 0L56 28 28 56 0 28z'/%3E%3Cpath d='M28 10L46 28 28 46 10 28z'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 56px;
+  --pattern-opacity: .06;
+  --map-filter: invert(.9) hue-rotate(180deg) saturate(.6);
+}
+.sec-title { font-size: clamp(24px, 7vw, 30px); letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow { color: var(--c-accent); }
+.card { border: 1px solid var(--c-line); outline: 1px solid var(--c-line); outline-offset: 5px; margin: 6px; }
+.sec--alt { background: var(--c-surface); }
+.person__name, .event__name, .closing__names { color: var(--c-accent); }
+.couple__amp { font-family: 'Cinzel', serif; font-size: 40px; }
+.cover__names, .hero__names { color: var(--c-accent); }
+.date-link { color: var(--c-accent); }
+.input { color: var(--c-text); }
+.input::placeholder { color: #7f8798; }
+.wish__avatar { color: var(--c-accent-ink); }
