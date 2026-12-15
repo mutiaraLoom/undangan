@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "5-royal-navy",
   "slug": "demo-5-royal-navy",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "The Wedding of Reza & Alya — Demo Royal Navy",

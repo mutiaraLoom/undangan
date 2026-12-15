@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "4-rustic-sage",
   "slug": "demo-4-rustic-sage",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "The Wedding of Galih & Ratna — Demo Rustic Sage",

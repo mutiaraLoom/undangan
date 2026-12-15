@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "7-emerald-islami",
   "slug": "demo-7-emerald-islami",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "The Wedding of Hafidz & Zahra — Demo Emerald Islami",

@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "2-batik-magenta",
   "slug": "contoh-dimas-sekar",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "",

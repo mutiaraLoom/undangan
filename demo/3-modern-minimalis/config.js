@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "3-modern-minimalis",
   "slug": "demo-3-modern-minimalis",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "The Wedding of Bima & Nadia — Demo Modern Minimalis",

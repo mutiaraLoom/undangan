@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "6-floral-blush",
   "slug": "demo-6-floral-blush",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "The Wedding of Fajar & Citra — Demo Floral Blush",

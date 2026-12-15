@@ -13,7 +13,7 @@ var Page = require('../engine/page-template.js');
 var ROOT = path.resolve(__dirname, '..');
 var M = '../../media/demo/';
 // Ganti dengan URL GitHub Pages Anda agar preview link (og:image) muncul di WhatsApp.
-var BASE_URL = process.env.BASE_URL || '';
+var BASE_URL = process.env.BASE_URL || 'https://mutiaraloom.github.io/undangan';
 
 var couples = [
   ['Arya', 'Raden Arya Wicaksana, S.T.', 'Laras', 'Larasati Ayu Pramesti, S.Pd.'],

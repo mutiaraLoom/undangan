@@ -5,7 +5,7 @@
 window.INVITATION_CONFIG = {
   "theme": "1-jawa-klasik",
   "slug": "demo-1-jawa-klasik",
-  "baseUrl": "",
+  "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
     "title": "The Wedding of Arya & Laras — Demo Jawa Klasik",
