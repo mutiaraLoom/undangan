@@ -88,11 +88,4 @@ THEMES.list.forEach(function (theme, i) {
   write('demo/' + theme.id + '/index.html', Page.buildInvitationPage(cfg, { themes: THEMES, folder: 'demo' }));
 });
 
-// Contoh folder klien (boleh dihapus). Placeholder XXX sesuai brief.
-var sample = demoConfig(THEMES.list[1], 1);
-sample.slug = 'contoh-dimas-sekar';
-sample.meta = { title: '', description: '' };
-delete sample.demoWishes;
-write('klien/contoh-dimas-sekar/config.js', Page.buildConfigFile(sample));
-write('klien/contoh-dimas-sekar/index.html', Page.buildInvitationPage(sample, { themes: THEMES, folder: 'klien' }));
 console.log('Selesai.');
