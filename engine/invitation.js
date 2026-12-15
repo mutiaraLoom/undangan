@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -17,6 +17,9 @@
     coverTo: 'Kepada Yth. Bapak/Ibu/Saudara/i',
     coverNote: 'Mohon maaf apabila ada kesalahan penulisan nama/gelar',
     openButton: 'Buka Undangan',
+    introJawa: 'Sugeng Rawuh',
+    introSunda: 'Wilujeng Sumping',
+    introSkip: 'Ketuk untuk lewati',
     heroEyebrow: 'We are getting married',
     coupleEyebrow: 'Mempelai',
     coupleTitle: 'Bride & Groom',
@@ -450,12 +453,97 @@
     if (!cover) { document.body.classList.remove('is-locked'); return; }
     document.body.classList.add('is-locked');
     app.querySelector('#openBtn').addEventListener('click', function () {
-      cover.classList.add('is-open');
+      if (!opts.noMusic) startMusic();
+      var style = introStyle(state.cfg);
+      if (style === 'none' || reducedMotion()) {
+        cover.classList.add('is-open');
+        document.body.classList.remove('is-locked');
+        window.scrollTo(0, 0);
+        setTimeout(function () { cover.hidden = true; }, 1200);
+        return;
+      }
+      playIntro(app, cover, style);
+    });
+  }
+
+  /* ---------- Animasi intro (pintu gebyok, gunungan, siger, tirai) ---------- */
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function themeOf(cfg) { return THEMES ? THEMES.get(cfg.theme) : {}; }
+  function introStyle(cfg) {
+    var v = cfg.intro && cfg.intro !== 'auto' ? cfg.intro : themeOf(cfg).intro;
+    return /^(gebyok|gunungan|siger|tirai)$/.test(v || '') ? v : 'none';
+  }
+  function petalStyle(cfg) {
+    var v = cfg.petals && cfg.petals !== 'auto' ? cfg.petals : themeOf(cfg).petals;
+    return /^(melati|kelopak|daun)$/.test(v || '') ? v : 'none';
+  }
+  function introText(cfg, style) {
+    if (cfg.introText) return cfg.introText === '-' ? '' : cfg.introText;
+    if (style === 'gebyok' || style === 'gunungan') return t('introJawa');
+    if (style === 'siger') return t('introSunda');
+    return '';
+  }
+  function doorHtml(side) {
+    var motif = svg('batik');
+    return '<div class="intro__half intro__half--' + side + '"><div class="door">' +
+      '<div class="door__panel door__panel--top">' + motif + '</div>' +
+      '<div class="door__panel door__panel--mid"></div>' +
+      '<div class="door__panel door__panel--bot">' + motif + '</div>' +
+      '<span class="door__ring"></span></div></div>';
+  }
+  function playIntro(app, cover, style) {
+    var cfg = state.cfg;
+    var center = style === 'gunungan' ? svg('gununganBig') : style === 'siger' ? svg('siger') : style === 'gebyok' ? svg('gunungan') : emblem(cfg, themeOf(cfg));
+    var text = introText(cfg, style);
+    var el = document.createElement('div');
+    el.className = 'intro intro--' + style;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = (style === 'gebyok' ? doorHtml('l') + doorHtml('r') : '<div class="intro__half intro__half--l"></div><div class="intro__half intro__half--r"></div>') +
+      '<div class="intro__center"><div class="intro__art">' + center + '</div>' +
+      (text ? '<p class="intro__text">' + esc(text) + '</p>' : '') + '</div>' +
+      '<span class="intro__skip">' + esc(t('introSkip')) + '</span>';
+    app.appendChild(el);
+    var timers = [];
+    var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    var finished = false;
+    var finish = function () {
+      if (finished) return;
+      finished = true;
+      timers.forEach(clearTimeout);
+      el.classList.add('is-open');
+      setTimeout(function () { el.remove(); }, 1500);
+    };
+    void el.offsetWidth;
+    el.classList.add('is-in');
+    later(450, function () {
+      cover.hidden = true;
       document.body.classList.remove('is-locked');
       window.scrollTo(0, 0);
-      if (!opts.noMusic) startMusic();
-      setTimeout(function () { cover.hidden = true; }, 1200);
+      el.classList.add('is-play');
     });
+    later(style === 'gebyok' ? 2300 : 2700, finish);
+    el.addEventListener('click', function () { if (el.classList.contains('is-play')) finish(); });
+  }
+
+  /* ---------- Efek bunga / daun berjatuhan ---------- */
+  function setupPetals(app, cfg) {
+    var kind = petalStyle(cfg);
+    if (kind === 'none' || reducedMotion()) return;
+    var box = document.createElement('div');
+    box.className = 'petals petals--' + kind;
+    box.setAttribute('aria-hidden', 'true');
+    var art = svg(kind), html = '';
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    for (var i = 0; i < 14; i++) {
+      var dur = rnd(9, 17);
+      html += '<span class="petal" style="left:' + rnd(-4, 96).toFixed(1) + '%;width:' + rnd(10, 19).toFixed(0) + 'px;' +
+        'animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + rnd(0, dur).toFixed(1) + 's;opacity:' + rnd(.55, .95).toFixed(2) + '">' +
+        '<i style="animation-duration:' + rnd(2.6, 4.6).toFixed(1) + 's">' + art + '</i></span>';
+    }
+    box.innerHTML = html;
+    app.appendChild(box);
   }
 
   function setupCountdown(app, cfg) {
@@ -692,6 +780,7 @@
     setupMusic(app);
     setupCover(app, opts);
     if (opts.skipCover) startMusicButtonOnly();
+    setupPetals(app, cfg);
     setupCountdown(app, cfg);
     setupReveal(app);
     setupLightbox(app);

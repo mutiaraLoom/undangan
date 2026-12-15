@@ -35,12 +35,39 @@
     star:
       '<svg viewBox="0 0 200 24" aria-hidden="true"><path d="M20 12h66M114 12h66" stroke="currentColor" stroke-width="1"/><g fill="none" stroke="currentColor" stroke-width="1.1"><rect x="91" y="3" width="18" height="18"/><rect x="91" y="3" width="18" height="18" transform="rotate(45 100 12)"/></g><circle cx="100" cy="12" r="2.2" fill="currentColor"/></svg>',
     arch:
-      '<svg viewBox="0 0 80 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1"><path d="M6 98V44C6 22 22 6 40 2c18 4 34 20 34 42v54"/><path d="M14 98V46c0-17 12-30 26-34 14 4 26 17 26 34v52" stroke-width=".7"/><rect x="31" y="38" width="18" height="18"/><rect x="31" y="38" width="18" height="18" transform="rotate(45 40 47)"/></g></svg>'
+      '<svg viewBox="0 0 80 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1"><path d="M6 98V44C6 22 22 6 40 2c18 4 34 20 34 42v54"/><path d="M14 98V46c0-17 12-30 26-34 14 4 26 17 26 34v52" stroke-width=".7"/><rect x="31" y="38" width="18" height="18"/><rect x="31" y="38" width="18" height="18" transform="rotate(45 40 47)"/></g></svg>',
+    // ---- Ornamen animasi intro & efek (buatan sendiri) ----
+    gununganBig:
+      '<svg viewBox="0 0 120 170" aria-hidden="true"><g class="draw" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path pathLength="1" d="M60 4C78 30 104 58 108 92c3 28-10 50-30 58H42c-20-8-33-30-30-58C16 58 42 30 60 4z"/>' +
+      '<path pathLength="1" stroke-width=".9" d="M60 18C74 40 94 62 97 92c2 22-8 40-24 46H47c-16-6-26-24-24-46C26 62 46 40 60 18z"/>' +
+      '<path pathLength="1" d="M60 26v96"/>' +
+      '<path pathLength="1" d="M60 44c-8 2-14 8-16 16M60 44c8 2 14 8 16 16M60 62c-12 2-22 10-26 22M60 62c12 2 22 10 26 22M60 80c-10 2-18 8-22 18M60 80c10 2 18 8 22 18"/>' +
+      '<path pathLength="1" d="M40 150v-24h40v24M47 150v-17h26v17M60 133v17M34 126h52M42 120h36l-5-6H47z"/>' +
+      '<path pathLength="1" d="M22 156h76M30 162h60"/></g>' +
+      '<g class="dots" fill="currentColor"><circle cx="60" cy="22" r="3"/><circle cx="44" cy="60" r="2.4"/><circle cx="76" cy="60" r="2.4"/><circle cx="34" cy="84" r="2.4"/><circle cx="86" cy="84" r="2.4"/><circle cx="38" cy="98" r="2"/><circle cx="82" cy="98" r="2"/></g></svg>',
+    siger:
+      '<svg viewBox="0 0 160 96" aria-hidden="true"><g class="draw" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path pathLength="1" d="M8 82C30 62 52 34 80 12c28 22 50 50 72 70"/>' +
+      '<path pathLength="1" d="M24 76C42 58 60 40 80 26c20 14 38 32 56 50"/>' +
+      '<path pathLength="1" d="M42 70C54 58 66 48 80 40c14 8 26 18 38 30"/>' +
+      '<path pathLength="1" d="M8 82Q80 68 152 82M16 90Q80 76 144 90"/>' +
+      '<path pathLength="1" d="M80 46l7 8-7 8-7-8z"/></g>' +
+      '<g class="dots" fill="currentColor"><circle cx="80" cy="54" r="2"/><circle cx="80" cy="7" r="3.4"/><circle cx="60" cy="22" r="2.6"/><circle cx="100" cy="22" r="2.6"/><circle cx="42" cy="38" r="2.2"/><circle cx="118" cy="38" r="2.2"/><circle cx="28" cy="54" r="1.8"/><circle cx="132" cy="54" r="1.8"/>' +
+      '<circle cx="34" cy="80" r="1.4"/><circle cx="52" cy="77" r="1.4"/><circle cx="70" cy="76" r="1.4"/><circle cx="90" cy="76" r="1.4"/><circle cx="108" cy="77" r="1.4"/><circle cx="126" cy="80" r="1.4"/></g></svg>',
+    melati:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fffdf6"><ellipse cx="12" cy="6" rx="3.2" ry="5.2"/><ellipse cx="12" cy="6" rx="3.2" ry="5.2" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6" rx="3.2" ry="5.2" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6" rx="3.2" ry="5.2" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6" rx="3.2" ry="5.2" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="2.2" fill="#f1d27a"/></svg>',
+    kelopak:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C18 6 20 13 12 22 4 13 6 6 12 2z" fill="currentColor"/><path d="M12 5v14" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/></svg>',
+    daun:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C3 10 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M4 20L17 7" stroke="#fff" stroke-opacity=".35" stroke-width=".9"/></svg>'
   };
 
   var THEMES = [
     {
       id: '1-jawa-klasik',
+      intro: 'gebyok',
+      petals: 'melati',
       name: 'Jawa Klasik',
       tagline: 'Krem, cokelat & emas dengan ornamen gunungan dan motif kawung.',
       fonts: 'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Jost:wght@300;400;500',
@@ -51,6 +78,8 @@
     },
     {
       id: '2-batik-magenta',
+      intro: 'siger',
+      petals: 'kelopak',
       name: 'Batik Magenta',
       tagline: 'Gading lembut dengan aksen magenta batik pesisiran.',
       fonts: 'Playfair+Display:ital,wght@0,400;0,500;1,400&family=Alex+Brush&family=Nunito+Sans:wght@300;400;600',
@@ -61,6 +90,8 @@
     },
     {
       id: '3-modern-minimalis',
+      intro: 'tirai',
+      petals: 'none',
       name: 'Modern Minimalis',
       tagline: 'Hitam-putih bersih, tipografi tegas, tanpa banyak ornamen.',
       fonts: 'Italiana&family=Manrope:wght@300;400;500;600',
@@ -72,6 +103,8 @@
     },
     {
       id: '4-rustic-sage',
+      intro: 'tirai',
+      petals: 'daun',
       name: 'Rustic Sage',
       tagline: 'Hijau sage dan kertas kraft dengan dedaunan yang tenang.',
       fonts: 'Libre+Baskerville:ital@0;1&family=Sacramento&family=Karla:wght@300;400;500',
@@ -83,6 +116,8 @@
     },
     {
       id: '5-royal-navy',
+      intro: 'gunungan',
+      petals: 'none',
       name: 'Royal Navy',
       tagline: 'Biru navy gelap dan emas ala art-deco yang megah.',
       fonts: 'Cinzel:wght@400;500;600&family=Parisienne&family=Montserrat:wght@300;400;500',
@@ -94,6 +129,8 @@
     },
     {
       id: '6-floral-blush',
+      intro: 'tirai',
+      petals: 'kelopak',
       name: 'Floral Blush',
       tagline: 'Merah muda pastel, bunga lembut, dan nuansa romantis.',
       fonts: 'Marcellus&family=Allura&family=Quicksand:wght@400;500;600',
@@ -104,6 +141,8 @@
     },
     {
       id: '7-emerald-islami',
+      intro: 'tirai',
+      petals: 'melati',
       name: 'Emerald Islami',
       tagline: 'Hijau zamrud dan champagne dengan bingkai lengkung khas masjid.',
       fonts: 'Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500',
@@ -123,7 +162,22 @@
     return 'https://fonts.googleapis.com/css2?family=' + theme.fonts + '&display=swap';
   }
 
-  var api = { list: THEMES, svg: SVG, get: getTheme, fontsUrl: fontsUrl };
+  // Pilihan animasi (dipakai generator & engine).
+  var INTROS = [
+    { id: 'gebyok', name: 'Pintu gebyok Jawa terbuka (3D)' },
+    { id: 'gunungan', name: 'Gunungan wayang' },
+    { id: 'siger', name: 'Siger Sunda + tirai' },
+    { id: 'tirai', name: 'Tirai terbuka (netral)' },
+    { id: 'none', name: 'Tanpa animasi intro' }
+  ];
+  var PETALS = [
+    { id: 'melati', name: 'Bunga melati' },
+    { id: 'kelopak', name: 'Kelopak bunga' },
+    { id: 'daun', name: 'Daun' },
+    { id: 'none', name: 'Tanpa efek' }
+  ];
+
+  var api = { list: THEMES, intros: INTROS, petals: PETALS, svg: SVG, get: getTheme, fontsUrl: fontsUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.INVITATION_THEMES = api;
 })(typeof self !== 'undefined' ? self : this);

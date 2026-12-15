@@ -106,6 +106,11 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 ## 4. Fitur setiap undangan
 
 - **Cover pembuka**: nama tamu dari `?to=`, tombol *Buka Undangan*, dan musik mulai berputar.
+- **Animasi intro** saat *Buka Undangan* (dibuat dari kode, tanpa video, jadi tetap ringan):
+  pintu gebyok Jawa yang berayun terbuka (3D), gunungan wayang, siger Sunda dengan tirai, atau tirai netral.
+  Teks bawaan "Sugeng Rawuh" / "Wilujeng Sumping" bisa diganti. Tamu bisa mengetuk layar untuk melewati.
+- **Efek berjatuhan**: bunga melati, kelopak bunga, atau daun.
+  Setiap tema punya pilihan bawaan, dan bisa diganti per klien di generator (bagian *Tema & Link*).
 - **Mempelai**: foto, nama lengkap, orang tua, dan Instagram.
 - **Hitung mundur**: hari, jam, menit, dan detik ke acara pertama.
 - **Save the Date**: tanggal bisa diklik dan membuka Google Calendar yang sudah terisi judul, waktu, lokasi, dan deskripsi.

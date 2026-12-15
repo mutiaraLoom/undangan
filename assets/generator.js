@@ -209,6 +209,9 @@
   var SCHEMA = [
     { title: 'Tema & Link', fields: [
       { p: 'theme', label: 'Tema', type: 'theme' },
+      { p: 'intro', label: 'Animasi saat buka undangan', type: 'select', half: true, options: [['auto', 'Ikuti tema']].concat(T.intros.map(function (o) { return [o.id, o.name]; })) },
+      { p: 'petals', label: 'Efek berjatuhan', type: 'select', half: true, options: [['auto', 'Ikuti tema']].concat(T.petals.map(function (o) { return [o.id, o.name]; })) },
+      { p: 'introText', label: 'Teks intro (opsional)', ph: 'Otomatis: Sugeng Rawuh / Wilujeng Sumping', hint: 'Isi tanda - (strip) untuk menyembunyikan teks. Centang "Tampilkan cover" di preview lalu klik Buka Undangan untuk melihat animasi.' },
       { p: 'slug', label: 'Nama folder klien (slug)', type: 'slug', req: true, hint: 'Huruf kecil, angka, dan strip. Contoh: dimas-sekar → …/klien/dimas-sekar/' },
       { p: 'baseUrl', label: 'URL GitHub Pages', ph: 'https://username.github.io/nama-repo', hint: 'Cukup diisi sekali (tersimpan otomatis untuk klien berikutnya).' },
       { p: 'meta.title', label: 'Judul preview WhatsApp (opsional)', ph: 'Otomatis: The Wedding of A & B', half: true },
