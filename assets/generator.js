@@ -226,6 +226,8 @@
       { p: 'media.closing', label: 'Foto penutup (opsional)', type: 'image', file: 'closing', max: 1000 },
       { p: 'media.gallery', label: 'Galeri foto', type: 'gallery', max: 1400 },
       { p: 'media.music', label: 'Musik latar (MP3, disarankan < 3 MB)', type: 'audio' },
+      { p: 'media.openingVideo', label: 'Video pembuka (MP4 vertikal 9:16, opsional)', type: 'openvideo', hint: 'Diputar layar penuh setelah tamu klik Buka Undangan, lalu nama mempelai muncul. Video tema bersama: tulis ../../media/intro/nama-file.mp4' },
+      { p: 'media.openingLoop', label: 'Ulangi video pembuka terus-menerus (default: berhenti di frame terakhir)', type: 'checkbox', off: true },
       { p: 'media.video', label: 'Video (opsional)', ph: 'Link YouTube atau nama file .mp4', hint: 'Video sebaiknya diunggah ke YouTube agar website tetap ringan.' }
     ] },
     { title: 'Kutipan & Love Story', fields: [
@@ -275,7 +277,7 @@
           f.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
           '</select>' + hint(f) + '</label>';
       case 'checkbox':
-        return '<label class="f f--check"><input type="checkbox" data-p="' + p + '" data-t="bool"' + (v !== false ? ' checked' : '') + '> ' + esc(f.label) + '</label>';
+        return '<label class="f f--check"><input type="checkbox" data-p="' + p + '" data-t="bool"' + ((f.off ? v === true : v !== false) ? ' checked' : '') + '> ' + esc(f.label) + '</label>';
       case 'number':
         return '<label class="' + cls(f) + '">' + label(f) + '<input class="in" type="number" min="' + (f.min || 0) + '" max="' + (f.max || 999) + '" data-p="' + p + '" data-t="num" value="' + esc(v) + '">' + hint(f) + '</label>';
       case 'date':
@@ -309,6 +311,12 @@
             '<span>' + esc(name.split('/').pop()) + '</span><button type="button" data-act="galdel" data-i="' + i + '" aria-label="Hapus">×</button></div>';
         }).join('') + '<label class="gal__add">+ Tambah<input type="file" accept="image/*" multiple hidden data-gallery="' + p + '" data-max="' + f.max + '"></label></div>' +
           '<small class="f__h">' + list.length + ' foto. Foto otomatis dikompres ke WebP.</small></div>';
+      case 'openvideo':
+        var ov = v && state.assets[v];
+        return '<div class="f">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="opening.mp4">' +
+          '<label class="btn btn--ghost btn--sm">Pilih file<input type="file" accept="video/mp4,video/webm" hidden data-openvideo="' + p + '"></label>' +
+          (v ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Hapus</button>' : '') + '</div>' +
+          '<small class="f__h">' + (ov ? kb(ov.blob.size) + (ov.blob.size > 6 * 1048576 ? ' — terlalu besar, kompres dulu (lihat README) agar tamu tidak menunggu lama' : ' · siap di-ZIP') : esc(f.hint || '')) + '</small></div>';
       case 'audio':
         var a = v && state.assets[v];
         return '<div class="f">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="music.mp3">' +
@@ -476,6 +484,14 @@
         });
       });
       chain.then(function () { toast('Galeri diperbarui'); renderForm(); changed(); }).catch(function (err) { toast(err.message); renderForm(); changed(); });
+    } else if (el.hasAttribute('data-openvideo')) {
+      var fv = files[0];
+      var vext = /webm$/i.test(fv.name) ? 'webm' : 'mp4';
+      var vname = 'opening.' + vext;
+      putAsset(vname, fv);
+      setPath(state.cfg, el.getAttribute('data-openvideo'), vname);
+      toast('Video pembuka siap: ' + vname + ' (' + kb(fv.size) + ')');
+      renderForm(); changed();
     } else if (el.hasAttribute('data-audio')) {
       var f = files[0];
       var ext = (f.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
@@ -493,7 +509,7 @@
   function previewConfig() {
     var c = clone(state.cfg);
     c.media = c.media || {};
-    ['cover', 'hero', 'closing', 'music'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
+    ['cover', 'hero', 'closing', 'music', 'openingVideo'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
     c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
     if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
     ['groom', 'bride'].forEach(function (k) {
@@ -542,7 +558,7 @@
   }
   function mediaNames() {
     var m = state.cfg.media || {}, list = [];
-    ['cover', 'hero', 'closing', 'music'].forEach(function (k) { if (m[k]) list.push(m[k]); });
+    ['cover', 'hero', 'closing', 'music', 'openingVideo'].forEach(function (k) { if (m[k]) list.push(m[k]); });
     (m.gallery || []).forEach(function (g) { list.push(g); });
     if (m.video && !/^https?:/.test(m.video)) list.push(m.video);
     ['groom', 'bride'].forEach(function (k) { var ph = getPath(state.cfg, 'couple.' + k + '.photo'); if (ph) list.push(ph); });

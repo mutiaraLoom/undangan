@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -198,8 +198,14 @@
 
   function renderHero(cfg) {
     var ev = (cfg.events || [])[0] || {};
-    return '<section class="hero" id="home">' +
-      '<div class="hero__bg" style="background-image:' + cssUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover')) + '"></div><div class="hero__shade"></div>' +
+    var vid = safeUrl(get(cfg, 'media.openingVideo'));
+    var poster = safeUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover'));
+    return '<section class="hero' + (vid ? ' hero--video' : '') + '" id="home">' +
+      '<div class="hero__bg" style="background-image:' + cssUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover')) + '"></div>' +
+      (vid ? '<video class="hero__video" id="openingVideo" muted playsinline webkit-playsinline preload="auto"' +
+        (get(cfg, 'media.openingLoop') ? ' loop' : '') + (poster ? ' poster="' + esc(poster) + '"' : '') +
+        ' src="' + esc(vid) + '"></video>' : '') +
+      '<div class="hero__shade"></div>' +
       '<div class="hero__inner"><p class="eyebrow">' + esc(t('heroEyebrow')) + '</p>' +
       '<h2 class="hero__names script">' + esc(coupleText(cfg)) + '</h2>' +
       '<p class="hero__date">' + esc(fmtDay(ev, cfg)) + '</p></div><span class="scroll-hint" aria-hidden="true"></span></section>';
@@ -454,6 +460,7 @@
     document.body.classList.add('is-locked');
     app.querySelector('#openBtn').addEventListener('click', function () {
       if (!opts.noMusic) startMusic();
+      playOpeningVideo();
       var style = introStyle(state.cfg);
       if (style === 'none' || reducedMotion()) {
         cover.classList.add('is-open');
@@ -472,6 +479,8 @@
   }
   function themeOf(cfg) { return THEMES ? THEMES.get(cfg.theme) : {}; }
   function introStyle(cfg) {
+    // Kalau ada video pembuka, video itulah pembukanya: animasi intro tema tidak dipakai kecuali dipilih manual.
+    if ((!cfg.intro || cfg.intro === 'auto') && get(cfg, 'media.openingVideo')) return 'none';
     var v = cfg.intro && cfg.intro !== 'auto' ? cfg.intro : themeOf(cfg).intro;
     return /^(gebyok|gunungan|siger|tirai)$/.test(v || '') ? v : 'none';
   }
@@ -525,6 +534,34 @@
     });
     later(style === 'gebyok' ? 2300 : 2700, finish);
     el.addEventListener('click', function () { if (el.classList.contains('is-play')) finish(); });
+  }
+
+  /* ---------- Video pembuka (MP4 vertikal di halaman utama) ---------- */
+  function setupOpeningVideo(app) {
+    var v = app.querySelector('#openingVideo');
+    state.video = v;
+    state.videoFallback = null;
+    if (!v) return;
+    var hero = v.closest('.hero');
+    var reveal = function () { hero.classList.add('is-text'); };
+    hero.classList.add('is-wait');
+    v.addEventListener('error', function () { v.remove(); state.video = null; reveal(); });
+    // Nama mempelai muncul menjelang akhir video (atau saat selesai).
+    v.addEventListener('timeupdate', function () {
+      if (v.duration && v.currentTime >= Math.max(1.5, Math.min(v.duration * 0.6, v.duration - 2.5))) reveal();
+    });
+    v.addEventListener('ended', function () { reveal(); hero.classList.add('is-ended'); });
+    if (reducedMotion()) { reveal(); return; }
+    // Jaga-jaga bila video gagal diputar otomatis (mode hemat data, dsb.).
+    state.videoFallback = function () { setTimeout(function () { if (v.paused || v.currentTime < .2) reveal(); }, 4000); };
+  }
+  function playOpeningVideo() {
+    var v = state.video;
+    if (!v || reducedMotion()) return;
+    try { v.currentTime = 0; } catch (e) {}
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+    if (state.videoFallback) state.videoFallback();
   }
 
   /* ---------- Efek bunga / daun berjatuhan ---------- */
@@ -778,8 +815,9 @@
     if (!opts.keepTitle) document.title = (cfg.meta && cfg.meta.title) || ('The Wedding of ' + coupleText(cfg));
 
     setupMusic(app);
+    setupOpeningVideo(app);
     setupCover(app, opts);
-    if (opts.skipCover) startMusicButtonOnly();
+    if (opts.skipCover || !app.querySelector('#cover')) { startMusicButtonOnly(); playOpeningVideo(); }
     setupPetals(app, cfg);
     setupCountdown(app, cfg);
     setupReveal(app);

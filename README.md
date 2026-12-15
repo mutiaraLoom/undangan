@@ -109,6 +109,8 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 - **Animasi intro** saat *Buka Undangan* (dibuat dari kode, tanpa video, jadi tetap ringan):
   pintu gebyok Jawa yang berayun terbuka (3D), gunungan wayang, siger Sunda dengan tirai, atau tirai netral.
   Teks bawaan "Sugeng Rawuh" / "Wilujeng Sumping" bisa diganti. Tamu bisa mengetuk layar untuk melewati.
+- **Video pembuka** (opsional): video MP4 vertikal diputar layar penuh setelah tamu klik *Buka Undangan*,
+  lalu nama mempelai muncul menjelang akhir video. Lihat bagian 4a.
 - **Efek berjatuhan**: bunga melati, kelopak bunga, atau daun.
   Setiap tema punya pilihan bawaan, dan bisa diganti per klien di generator (bagian *Tema & Link*).
 - **Mempelai**: foto, nama lengkap, orang tua, dan Instagram.
@@ -125,6 +127,37 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 
 Teks bawaan berbahasa Indonesia. Untuk mengganti label tertentu, isi objek `labels` di `config.js`
 (daftar kunci ada di bagian `LABELS` pada `engine/invitation.js`).
+
+### 4a. Video pembuka
+
+Ini fitur seperti undangan "3D" yang sedang viral: setelah *Buka Undangan*, video sinematik diputar
+(misalnya gapura keraton, pendopo, atau taman), lalu nama mempelai muncul di atasnya.
+
+**Spesifikasi video:**
+- Vertikal 9:16 (720×1280 sudah cukup tajam di HP), durasi 8–20 detik, **tanpa suara** (musik latar tetap dari MP3).
+- Format MP4 (H.264). Usahakan **di bawah 5 MB** agar cepat dimuat lewat data seluler.
+- Bagian tengah-bawah video sebaiknya tidak terlalu ramai, karena nama mempelai tampil di sana.
+
+**Mengecilkan video dengan ffmpeg** (gratis):
+
+```
+ffmpeg -i video-asli.mp4 -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30" -c:v libx264 -crf 27 -preset slow -an -movflags +faststart opening.mp4
+```
+
+Naikkan `-crf` (misalnya 30) kalau file masih terlalu besar.
+
+**Dua cara memakai video:**
+1. **Per klien:** di generator, bagian *Foto, Musik & Video* → *Video pembuka* → *Pilih file*. Video ikut masuk ZIP sebagai `opening.mp4`.
+2. **Satu video untuk banyak klien (lebih hemat):** simpan video tema di `media/intro/`, misalnya
+   `media/intro/jawa-gapura.mp4`, lalu push. Di generator, isi *Video pembuka* dengan `../../media/intro/jawa-gapura.mp4`.
+
+**Sumber video:**
+- Buat sendiri dengan tool video AI (image-to-video), Canva, After Effects, atau Blender.
+- Beli dari situs stok dengan lisensi yang mengizinkan pemakaian komersial.
+- Jangan mengambil video dari undangan vendor lain, karena itu karya berhak cipta mereka.
+
+Kalau video pembuka diisi, animasi intro tema (gebyok/gunungan/siger) otomatis tidak dipakai,
+kecuali dipilih manual di *Animasi saat buka undangan*.
 
 ---
 
