@@ -518,10 +518,11 @@
     var add = function (level, text) { out.push({ level: level, text: text }); };
     if (!c.slug) add('err', 'Slug (nama folder) belum diisi.');
     else if (!SLUG_RE.test(c.slug)) add('err', 'Slug hanya boleh huruf kecil, angka, dan tanda strip.');
-    if (!getPath(c, 'couple.groom.nickname') || !getPath(c, 'couple.bride.nickname')) add('err', 'Nama panggilan kedua mempelai belum lengkap.');
-    if (!(c.events || []).length) add('err', 'Belum ada acara.');
+    // Hanya slug yang wajib (nama folder). Data lain boleh kosong → tampil "XXX" dan bisa dilengkapi nanti.
+    if (!getPath(c, 'couple.groom.nickname') || !getPath(c, 'couple.bride.nickname')) add('warn', 'Nama panggilan mempelai belum lengkap → tampil "XXX".');
+    if (!(c.events || []).length) add('warn', 'Belum ada acara.');
     (c.events || []).forEach(function (ev, i) {
-      if (!ev.date) add('err', 'Acara ' + (i + 1) + ': tanggal belum diisi.');
+      if (!ev.date) add('warn', 'Acara ' + (i + 1) + ': tanggal belum diisi → hitung mundur & Save the Date tidak tampil.');
       if (!ev.address) add('warn', 'Acara ' + (i + 1) + ': alamat belum diisi.');
     });
     ['father', 'mother', 'fullName'].forEach(function (k) {
