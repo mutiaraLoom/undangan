@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -200,8 +200,13 @@
     var ev = (cfg.events || [])[0] || {};
     var vid = safeUrl(get(cfg, 'media.openingVideo'));
     var poster = safeUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover'));
-    return '<section class="hero' + (vid ? ' hero--video' : '') + '" id="home">' +
+    var sBg = !vid && safeUrl(get(cfg, 'media.sceneBg'));
+    var sFg = sBg && safeUrl(get(cfg, 'media.sceneFg'));
+    return '<section class="hero' + (vid ? ' hero--video' : sBg ? ' hero--scene' : '') + '" id="home">' +
       '<div class="hero__bg" style="background-image:' + cssUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover')) + '"></div>' +
+      (sBg ? '<div class="scene" id="scene"><div class="scene__bg" style="background-image:' + cssUrl(sBg) + '"></div>' +
+        '<div class="scene__glow"></div>' +
+        (sFg ? '<div class="scene__fg" style="background-image:' + cssUrl(sFg) + '"></div>' : '') + '</div>' : '') +
       (vid ? '<video class="hero__video" id="openingVideo" muted playsinline webkit-playsinline preload="auto"' +
         (get(cfg, 'media.openingLoop') ? ' loop' : '') + (poster ? ' poster="' + esc(poster) + '"' : '') +
         ' src="' + esc(vid) + '"></video>' : '') +
@@ -480,7 +485,7 @@
   function themeOf(cfg) { return THEMES ? THEMES.get(cfg.theme) : {}; }
   function introStyle(cfg) {
     // Kalau ada video pembuka, video itulah pembukanya: animasi intro tema tidak dipakai kecuali dipilih manual.
-    if ((!cfg.intro || cfg.intro === 'auto') && get(cfg, 'media.openingVideo')) return 'none';
+    if ((!cfg.intro || cfg.intro === 'auto') && (get(cfg, 'media.openingVideo') || get(cfg, 'media.sceneBg'))) return 'none';
     var v = cfg.intro && cfg.intro !== 'auto' ? cfg.intro : themeOf(cfg).intro;
     return /^(gebyok|gunungan|siger|tirai)$/.test(v || '') ? v : 'none';
   }
@@ -555,7 +560,25 @@
     // Jaga-jaga bila video gagal diputar otomatis (mode hemat data, dsb.).
     state.videoFallback = function () { setTimeout(function () { if (v.paused || v.currentTime < .2) reveal(); }, 4000); };
   }
+  /* ---------- Adegan 2.5D: latar + bingkai depan, kamera seolah masuk melewati gerbang ---------- */
+  function setupScene(app) {
+    var sc = app.querySelector('#scene');
+    state.scene = sc;
+    if (!sc) return;
+    var hero = sc.closest('.hero');
+    hero.classList.add('is-wait');
+    if (reducedMotion()) { hero.classList.add('is-text'); sc.classList.add('is-done'); }
+  }
+  function playScene() {
+    var sc = state.scene;
+    if (!sc || reducedMotion() || sc.classList.contains('is-play')) return;
+    var hero = sc.closest('.hero');
+    void sc.offsetWidth;
+    sc.classList.add('is-play');
+    setTimeout(function () { hero.classList.add('is-text'); }, 2900);
+  }
   function playOpeningVideo() {
+    playScene();
     var v = state.video;
     if (!v || reducedMotion()) return;
     try { v.currentTime = 0; } catch (e) {}
@@ -816,6 +839,7 @@
 
     setupMusic(app);
     setupOpeningVideo(app);
+    setupScene(app);
     setupCover(app, opts);
     if (opts.skipCover || !app.querySelector('#cover')) { startMusicButtonOnly(); playOpeningVideo(); }
     setupPetals(app, cfg);

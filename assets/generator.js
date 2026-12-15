@@ -226,6 +226,8 @@
       { p: 'media.closing', label: 'Foto penutup (opsional)', type: 'image', file: 'closing', max: 1000 },
       { p: 'media.gallery', label: 'Galeri foto', type: 'gallery', max: 1400 },
       { p: 'media.music', label: 'Musik latar (MP3, disarankan < 3 MB)', type: 'audio' },
+      { p: 'media.sceneBg', label: 'Adegan 2.5D: gambar latar (vertikal 9:16, opsional)', type: 'image', file: 'scene-bg', max: 1400 },
+      { p: 'media.sceneFg', label: 'Adegan 2.5D: bingkai depan / gapura (PNG transparan di tengah)', type: 'image', file: 'scene-fg', max: 1400 },
       { p: 'media.openingVideo', label: 'Video pembuka (MP4 vertikal 9:16, opsional)', type: 'openvideo', hint: 'Diputar layar penuh setelah tamu klik Buka Undangan, lalu nama mempelai muncul. Video tema bersama: tulis ../../media/intro/nama-file.mp4' },
       { p: 'media.openingLoop', label: 'Ulangi video pembuka terus-menerus (default: berhenti di frame terakhir)', type: 'checkbox', off: true },
       { p: 'media.video', label: 'Video (opsional)', ph: 'Link YouTube atau nama file .mp4', hint: 'Video sebaiknya diunggah ke YouTube agar website tetap ringan.' }
@@ -509,7 +511,7 @@
   function previewConfig() {
     var c = clone(state.cfg);
     c.media = c.media || {};
-    ['cover', 'hero', 'closing', 'music', 'openingVideo'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
+    ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
     c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
     if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
     ['groom', 'bride'].forEach(function (k) {
@@ -558,7 +560,7 @@
   }
   function mediaNames() {
     var m = state.cfg.media || {}, list = [];
-    ['cover', 'hero', 'closing', 'music', 'openingVideo'].forEach(function (k) { if (m[k]) list.push(m[k]); });
+    ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg'].forEach(function (k) { if (m[k]) list.push(m[k]); });
     (m.gallery || []).forEach(function (g) { list.push(g); });
     if (m.video && !/^https?:/.test(m.video)) list.push(m.video);
     ['groom', 'bride'].forEach(function (k) { var ph = getPath(state.cfg, 'couple.' + k + '.photo'); if (ph) list.push(ph); });

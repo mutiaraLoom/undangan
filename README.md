@@ -128,7 +128,26 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 Teks bawaan berbahasa Indonesia. Untuk mengganti label tertentu, isi objek `labels` di `config.js`
 (daftar kunci ada di bagian `LABELS` pada `engine/invitation.js`).
 
-### 4a. Video pembuka
+### 4a. Adegan 2.5D (gratis, tanpa video)
+
+Alternatif hemat untuk video pembuka. Cukup 2 gambar vertikal 9:16:
+- **Latar** (`scene-bg`): suasana tempat, misalnya pendopo, taman keraton, atau rumah adat.
+- **Bingkai depan** (`scene-fg`): gapura, pintu gebyok, atau lengkungan bunga, dengan **bagian tengah transparan** (PNG).
+
+Setelah *Buka Undangan*, bingkai depan membesar melewati "kamera", latar ikut maju lebih pelan, cahaya hangat
+muncul, lalu nama mempelai tampil. Hasilnya terasa seperti kamera masuk melewati gerbang.
+
+Pakai per klien lewat generator (*Foto, Musik & Video* → *Adegan 2.5D*), atau simpan sekali di `media/scene/`
+lalu isi kolomnya dengan `../../media/scene/nama-file.webp` untuk semua klien bertema sama.
+
+Kalau generator gambar AI tidak bisa membuat PNG transparan, minta bagian tengah bingkai diisi **hijau polos (#00FF00)**,
+lalu buang warnanya dengan ffmpeg:
+
+```
+ffmpeg -i bingkai.png -vf "colorkey=0x00FF00:0.3:0.1,scale=1080:1920" -c:v libwebp -lossless 0 -q:v 85 scene-fg.webp
+```
+
+### 4b. Video pembuka
 
 Ini fitur seperti undangan "3D" yang sedang viral: setelah *Buka Undangan*, video sinematik diputar
 (misalnya gapura keraton, pendopo, atau taman), lalu nama mempelai muncul di atasnya.
