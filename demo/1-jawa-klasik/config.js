@@ -69,7 +69,9 @@ window.INVITATION_CONFIG = {
       "../../media/demo/bride.webp"
     ],
     "music": "../../media/demo/music.mp3",
-    "video": ""
+    "video": "",
+    "sceneBg": "../../media/scene/jawa-pendopo-bg.webp",
+    "sceneFg": "../../media/scene/jawa-pendopo-fg.webp"
   },
   "loveStory": [
     {

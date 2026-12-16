@@ -82,8 +82,16 @@ function write(rel, content) {
 }
 
 console.log('Membuat demo…');
+var SCENES = {
+  '1-jawa-klasik': 'jawa-pendopo'
+};
+
 THEMES.list.forEach(function (theme, i) {
   var cfg = demoConfig(theme, i);
+  if (SCENES[theme.id]) {
+    cfg.media.sceneBg = '../../media/scene/' + SCENES[theme.id] + '-bg.webp';
+    cfg.media.sceneFg = '../../media/scene/' + SCENES[theme.id] + '-fg.webp';
+  }
   write('demo/' + theme.id + '/config.js', Page.buildConfigFile(cfg));
   write('demo/' + theme.id + '/index.html', Page.buildInvitationPage(cfg, { themes: THEMES, folder: 'demo' }));
 });
