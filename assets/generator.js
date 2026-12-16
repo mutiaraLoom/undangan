@@ -743,6 +743,7 @@
     $('#zipFolder').textContent = slug;
     $$('.slugText').forEach(function (el) { el.textContent = slug; });
     $('#liveUrl').textContent = liveUrl() || '(isi URL GitHub Pages & slug)';
+    renderGhBox();
   }
   function canExport() {
     var errs = checks().filter(function (x) { return x.level === 'err'; });
@@ -777,6 +778,192 @@
       download(slug + '.zip', zip);
       toast('ZIP berisi ' + files.length + ' file sudah diunduh');
     });
+  }
+
+  /* ======================= Terbitkan langsung ke GitHub (bisa dari HP) =======================
+     Memakai GitHub API dengan kunci (fine-grained token) milik vendor yang disimpan HANYA di browser ini.
+     Semua file dikirim dalam SATU commit ke klien/<slug>/. File lama yang tidak diganti tetap ada. */
+  var GH_KEY = 'inv-generator-github-v1';
+  function ghSettings() { try { return JSON.parse(localStorage.getItem(GH_KEY) || '{}'); } catch (e) { return {}; } }
+  function ghRepoGuess() {
+    var m = /^https?:\/\/([\w-]+)\.github\.io\/([\w.-]+)/i.exec(state.cfg.baseUrl || '');
+    return m ? m[1] + '/' + m[2] : '';
+  }
+  function ghApi(method, path, token, body) {
+    return fetch('https://api.github.com' + path, {
+      method: method,
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* bukan JSON */ }
+        if (!r.ok) {
+          var e = new Error((j && j.message) || ('HTTP ' + r.status)); e.status = r.status; throw e;
+        }
+        return j;
+      });
+    });
+  }
+  function ghErr(e) {
+    if (e.status === 401) return 'Kunci GitHub salah atau sudah kedaluwarsa. Buat kunci baru lalu simpan ulang.';
+    if (e.status === 403) return 'Kunci tidak punya izin menulis. Pastikan izin "Contents: Read and write" untuk repo ini.';
+    if (e.status === 404) return 'Repo tidak ditemukan atau kunci tidak diberi akses ke repo ini. Cek nama repo (contoh: mutiaraLoom/undangan).';
+    if (e.status === 409 || e.status === 422) return 'Repo sedang berubah (mungkin ada push lain). Coba tekan Terbitkan sekali lagi.';
+    if (/Failed to fetch|NetworkError/i.test(e.message)) return 'Tidak ada koneksi internet / GitHub tidak bisa dihubungi.';
+    return 'Gagal: ' + e.message;
+  }
+  function b64(u8) {
+    var s = '', CH = 0x8000;
+    for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+    return btoa(s);
+  }
+  function ghStatus(html, cls) {
+    var el = $('#ghStatus');
+    if (el) { el.className = 'gh__status' + (cls ? ' gh__status--' + cls : ''); el.innerHTML = html; }
+  }
+  function renderGhBox() {
+    var g = ghSettings();
+    var repo = $('#ghRepo'); if (!repo) return;
+    if (document.activeElement !== repo) repo.value = g.repo || ghRepoGuess();
+    $('#ghToken').placeholder = g.token ? 'Kunci tersimpan (••••' + g.token.slice(-4) + ')' : 'github_pat_…';
+    $('#ghForget').hidden = !g.token;
+    $('#ghTarget').textContent = 'klien/' + (state.cfg.slug || 'slug') + '/';
+  }
+  function ghSave() {
+    var g = ghSettings();
+    var repo = $('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '').replace(/\/+$/, '');
+    var tok = $('#ghToken').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { ghStatus('Nama repo harus seperti <b>akun/nama-repo</b>, contoh: mutiaraLoom/undangan', 'err'); return Promise.reject(); }
+    if (tok) g.token = tok;
+    if (!g.token) { ghStatus('Tempel kunci GitHub dulu.', 'err'); return Promise.reject(); }
+    g.repo = repo;
+    ghStatus('Mengecek kunci…');
+    return ghApi('GET', '/repos/' + repo, g.token).then(function (info) {
+      if (info.permissions && !info.permissions.push) throw Object.assign(new Error('no push'), { status: 403 });
+      g.branch = info.default_branch || 'main';
+      localStorage.setItem(GH_KEY, JSON.stringify(g));
+      $('#ghToken').value = '';
+      renderGhBox();
+      ghStatus('Kunci valid ✓ Repo <b>' + esc(info.full_name) + '</b>, cabang <b>' + esc(g.branch) + '</b>.', 'ok');
+      return g;
+    }).catch(function (e) { ghStatus(esc(ghErr(e)), 'err'); throw e; });
+  }
+  function ghForget() {
+    if (!confirm('Hapus kunci GitHub dari browser ini?')) return;
+    var g = ghSettings(); delete g.token;
+    localStorage.setItem(GH_KEY, JSON.stringify(g));
+    renderGhBox();
+    ghStatus('Kunci sudah dihapus dari browser ini.');
+  }
+  /* Buka undangan klien yang sudah terbit (untuk revisi dari HP, tanpa file config.js) */
+  function ghOpen() {
+    var g = ghSettings();
+    var slug = ($('#ghOpenSlug').value || '').trim().toLowerCase();
+    if (!SLUG_RE.test(slug)) { ghStatus('Isi slug klien yang mau dibuka, contoh: budi-sari', 'err'); return; }
+    if (!g.token || !g.repo) { ghStatus('Simpan kunci GitHub dulu.', 'err'); return; }
+    ghStatus('Membuka klien/' + esc(slug) + '/config.js…');
+    ghApi('GET', '/repos/' + g.repo + '/contents/klien/' + slug + '/config.js?ref=' + encodeURIComponent(g.branch || 'main'), g.token).then(function (f) {
+      var bin = atob((f.content || '').replace(/\s/g, ''));
+      var u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var obj = Page.parseConfigFile(new TextDecoder().decode(u8));
+      obj.slug = obj.slug || slug;
+      state.assets = {};
+      loadConfigObject(obj, true);
+      switchTab('data');
+      toast('Undangan ' + slug + ' dibuka. Ubah lalu tekan Terbitkan.');
+      ghStatus('Undangan <b>' + esc(slug) + '</b> dibuka untuk revisi. Foto lama tetap dipakai kecuali Anda ganti.', 'ok');
+    }).catch(function (e) {
+      ghStatus(e.status === 404 ? 'Undangan klien/' + esc(slug) + '/ tidak ditemukan di repo.' : esc(ghErr(e)), 'err');
+    });
+  }
+  var ghBusy = false;
+  function publishGithub() {
+    if (ghBusy || !canExport()) return;
+    switchTab('export');
+    var g = ghSettings();
+    if (!g.token || !g.repo || $('#ghToken').value.trim()) {
+      ghSave().then(function () { publishGithub(); }).catch(function () {});
+      return;
+    }
+    var slug = state.cfg.slug, dir = 'klien/' + slug + '/', repo = g.repo, br = g.branch || 'main', tok = g.token;
+    var enc = new TextEncoder();
+    var cfgText = fileConfig();
+    var files = [
+      { path: dir + 'index.html', data: Promise.resolve(enc.encode(fileIndex())) },
+      { path: dir + 'config.js', data: Promise.resolve(enc.encode(cfgText)) }
+    ];
+    mediaNames().forEach(function (n) {
+      if (state.assets[n]) files.push({ path: dir + n, data: state.assets[n].blob.arrayBuffer().then(function (b) { return new Uint8Array(b); }) });
+    });
+    ghBusy = true;
+    $$('[data-gh-publish]').forEach(function (b) { b.disabled = true; });
+    var done = function () { ghBusy = false; $$('[data-gh-publish]').forEach(function (b) { b.disabled = false; }); };
+    ghStatus('Memeriksa folder klien…');
+    ghApi('GET', '/repos/' + repo + '/contents/klien/' + encodeURIComponent(slug) + '?ref=' + encodeURIComponent(br), tok)
+      .then(function () { return true; }, function (e) { if (e.status === 404) return false; throw e; })
+      .then(function (exists) {
+        if (exists && !state.loadedSlug && !confirm('Folder klien/' + slug + '/ sudah ada di GitHub.\n\nTimpa dengan data ini? (Foto lama yang tidak diganti tetap ada.)')) {
+          throw Object.assign(new Error('Dibatalkan.'), { cancel: true });
+        }
+        var head;
+        return ghApi('GET', '/repos/' + repo + '/git/ref/heads/' + br, tok).then(function (ref) {
+          head = ref.object.sha;
+          return ghApi('GET', '/repos/' + repo + '/git/commits/' + head, tok);
+        }).then(function (commit) {
+          var n = 0;
+          return Promise.all(files.map(function (f) { return f.data; })).then(function (datas) {
+            // unggah satu per satu supaya tidak kena batas GitHub & progres terlihat
+            var blobs = [], chain = Promise.resolve();
+            datas.forEach(function (d, i) {
+              chain = chain.then(function () {
+                ghStatus('Mengunggah file ' + (++n) + ' dari ' + files.length + '…');
+                return ghApi('POST', '/repos/' + repo + '/git/blobs', tok, { content: b64(d), encoding: 'base64' }).then(function (b) {
+                  blobs.push({ path: files[i].path, mode: '100644', type: 'blob', sha: b.sha });
+                });
+              });
+            });
+            return chain.then(function () { return blobs; });
+          }).then(function (tree) {
+            ghStatus('Menyimpan perubahan…');
+            return ghApi('POST', '/repos/' + repo + '/git/trees', tok, { base_tree: commit.tree.sha, tree: tree });
+          }).then(function (tree) {
+            var who = [getPath(state.cfg, 'couple.groom.nickname'), getPath(state.cfg, 'couple.bride.nickname')].filter(Boolean).join(' & ');
+            return ghApi('POST', '/repos/' + repo + '/git/commits', tok, {
+              message: (exists ? 'Perbarui' : 'Tambah') + ' undangan ' + slug + (who ? ' (' + who + ')' : '') + ' dari generator',
+              tree: tree.sha, parents: [head]
+            });
+          }).then(function (c) {
+            return ghApi('PATCH', '/repos/' + repo + '/git/refs/heads/' + br, tok, { sha: c.sha });
+          });
+        });
+      })
+      .then(function () {
+        state.loadedSlug = slug;
+        var url = liveUrl();
+        ghStatus('Terkirim ke GitHub ✓ (' + files.length + ' file). Menunggu situs diperbarui, biasanya 1–2 menit…', 'ok');
+        toast('Undangan terkirim ke GitHub');
+        if (url) waitLive(url + 'config.js', cfgText, url);
+        done();
+      })
+      .catch(function (e) {
+        done();
+        if (e && e.cancel) { ghStatus('Dibatalkan.'); return; }
+        ghStatus(esc(ghErr(e)), 'err');
+      });
+  }
+  function waitLive(cfgUrl, expect, url) {
+    var tries = 0;
+    var tick = function () {
+      tries++;
+      fetch(cfgUrl + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (t) {
+        if (t && t.trim() === expect.trim()) {
+          ghStatus('Sudah live ✓ <a href="' + esc(url) + '" target="_blank" rel="noopener">Buka undangan</a> · lanjut ke tab <b>Link Tamu</b> untuk kirim ke tamu.', 'ok');
+        } else if (tries < 24) setTimeout(tick, 10000);
+        else ghStatus('Terkirim, tapi situs belum terlihat berubah setelah 4 menit. Coba buka <a href="' + esc(url) + '" target="_blank" rel="noopener">undangan</a> beberapa saat lagi.', 'warn');
+      });
+    };
+    setTimeout(tick, 15000);
   }
 
   /* ---------- ZIP (tanpa kompresi, tanpa library) ---------- */
@@ -847,6 +1034,7 @@
     state.cfg = merge(blank(), obj);
     delete state.cfg.demoWishes;
     if (!keepSlug) state.cfg.slug = '';
+    state.loadedSlug = keepSlug ? state.cfg.slug : null;
     renderForm();
     changed();
   }
@@ -922,6 +1110,10 @@
     });
 
     $('#btnZip').addEventListener('click', exportZip);
+    $$('[data-gh-publish]').forEach(function (b) { b.addEventListener('click', publishGithub); });
+    $('#ghSave').addEventListener('click', function () { ghSave().catch(function () {}); });
+    $('#ghForget').addEventListener('click', ghForget);
+    $('#ghOpen').addEventListener('click', ghOpen);
     $('#btnZip2').addEventListener('click', exportZip);
     $('#btnConfig').addEventListener('click', function () { if (canExport()) download('config.js', new Blob([fileConfig()], { type: 'text/javascript' })); });
     $('#btnIndex').addEventListener('click', function () { if (canExport()) download('index.html', new Blob([fileIndex()], { type: 'text/html' })); });

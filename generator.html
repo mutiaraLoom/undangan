@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generator Undangan Digital</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="assets/generator.css?v=2.4.6">
-<script src="engine/themes.js?v=2.4.6"></script>
-<script src="engine/page-template.js?v=2.4.6"></script>
-<script src="assets/generator.js?v=2.4.6" defer></script>
+<link rel="stylesheet" href="assets/generator.css?v=2.4.7">
+<script src="engine/themes.js?v=2.4.7"></script>
+<script src="engine/page-template.js?v=2.4.7"></script>
+<script src="assets/generator.js?v=2.4.7" defer></script>
 </head>
 <body>
 <!--
@@ -24,7 +24,8 @@
     <button class="btn btn--ghost" id="btnNew" type="button">Baru</button>
     <label class="btn btn--ghost">Buka config.js<input type="file" id="fileConfig" accept=".js,.json,text/javascript,application/json" hidden></label>
     <select class="btn btn--ghost" id="demoSelect" aria-label="Mulai dari demo"><option value="">Mulai dari demo…</option></select>
-    <button class="btn" id="btnZip" type="button">Download ZIP Klien</button>
+    <button class="btn btn--gh" type="button" data-gh-publish>Terbitkan</button>
+    <button class="btn btn--ghost" id="btnZip" type="button">Download ZIP</button>
   </div>
 </header>
 
@@ -62,8 +63,39 @@
         <h3>Cek sebelum export</h3>
         <ul class="checks" id="checks"></ul>
       </div>
+      <div class="box gh" id="ghBox">
+        <h3>Terbitkan langsung (bisa dari HP)</h3>
+        <p class="muted">Undangan dikirim langsung ke <code id="ghTarget">klien/slug/</code> di GitHub, tanpa ZIP dan tanpa GitHub Desktop.
+          Situs biasanya sudah berubah 1–2 menit kemudian.</p>
+        <div class="grid">
+          <label class="f f--half"><span class="f__l">Repo GitHub</span><input class="in" id="ghRepo" placeholder="mutiaraLoom/undangan" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label class="f f--half"><span class="f__l">Kunci GitHub (token)</span><input class="in" id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        </div>
+        <div class="row">
+          <button class="btn btn--ghost btn--sm" type="button" id="ghSave">Simpan &amp; cek kunci</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="ghForget" hidden>Hapus kunci</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn--gh" type="button" data-gh-publish>Terbitkan ke GitHub</button>
+        </div>
+        <p class="gh__status" id="ghStatus" role="status"></p>
+        <div class="gh__open">
+          <b>Revisi klien yang sudah terbit</b>
+          <div class="in-row"><input class="in" id="ghOpenSlug" placeholder="slug klien, mis. budi-sari" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn btn--ghost btn--sm" type="button" id="ghOpen">Buka</button></div>
+        </div>
+        <details class="gh__help"><summary>Cara membuat kunci GitHub (sekali saja)</summary>
+          <ol class="muted steps">
+            <li>Login GitHub, buka <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+            <li>Nama bebas (mis. "Generator HP"), masa berlaku mis. 1 tahun.</li>
+            <li><b>Repository access</b>: pilih <b>Only select repositories</b> → repo undangan saja.</li>
+            <li><b>Permissions → Repository permissions → Contents</b>: pilih <b>Read and write</b>. Izin lain biarkan.</li>
+            <li>Klik <b>Generate token</b>, salin, tempel di kolom <b>Kunci GitHub</b> di atas, lalu <b>Simpan &amp; cek kunci</b>.</li>
+          </ol>
+          <p class="muted">Kunci hanya tersimpan di browser perangkat ini. Kunci layar HP Anda. Jika HP hilang, hapus kunci di halaman GitHub yang sama.</p>
+        </details>
+      </div>
       <div class="box">
-        <h3>Download</h3>
+        <h3>Download (cara lama, lewat laptop)</h3>
         <p class="muted">ZIP berisi folder <code id="zipFolder">slug</code>/ dengan <code>index.html</code>, <code>config.js</code>, dan semua foto/musik yang dipilih di sesi ini. Ekstrak ke folder <code>klien/</code> di repo, lalu push ke GitHub.</p>
         <div class="row">
           <button class="btn" type="button" id="btnZip2">Download ZIP Klien</button>
@@ -94,7 +126,7 @@
       <button type="button" class="btn btn--ghost btn--sm" id="btnRefresh">Muat ulang</button>
     </div>
     <div class="stage__frame">
-      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.4.6" title="Preview undangan"></iframe></div>
+      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.4.7" title="Preview undangan"></iframe></div>
     </div>
   </section>
 </div>

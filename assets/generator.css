@@ -156,3 +156,23 @@ textarea.in { resize: vertical; }
 .archp__rng input { width: 100%; }
 .in-row .in--color, .in--color { width: 48px; height: 34px; padding: 2px; flex: none; }
 @media (max-width: 520px) { .archp__row { flex-direction: column; align-items: center; } .archp__ctl { width: 100%; } }
+
+/* Terbitkan ke GitHub */
+.btn--gh { background: #1f6f43; border-color: #1f6f43; color: #fff; }
+.btn--gh:disabled { opacity: .55; cursor: progress; }
+.gh .grid { margin: 10px 0; }
+.gh__status { margin: 10px 0 0; font-size: 13px; line-height: 1.5; min-height: 1em; }
+.gh__status--ok { color: #1f6f43; }
+.gh__status--err { color: #b3261e; }
+.gh__status--warn { color: #8a5a00; }
+.gh__open { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); display: grid; gap: 6px; font-size: 13px; }
+.gh__help { margin-top: 12px; font-size: 13px; }
+.gh__help summary { cursor: pointer; font-weight: 600; }
+/* HP: kolom slug + tombol tidak terpotong */
+.in-row { min-width: 0; }
+.in-row .in { min-width: 0; }
+@media (max-width: 520px) {
+  .top__actions { flex-wrap: wrap; gap: 6px; }
+  .top__actions .btn { padding-left: 12px; padding-right: 12px; }
+}
+.gh [hidden] { display: none !important; }

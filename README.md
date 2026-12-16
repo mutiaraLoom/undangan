@@ -112,6 +112,26 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 > Musik mulai saat tamu menekan **Buka Undangan**. Kalau masih diam, pastikan file musik sudah dipilih
 > dan HP tidak dalam mode senyap. Tamu juga bisa menekan ikon piringan di pojok kanan bawah.
 
+### Kerja dari HP (tanpa laptop)
+
+Generator bisa dibuka langsung dari browser HP: **https://mutiaraloom.github.io/undangan/generator.html**.
+Isi data, unggah foto/musik, lalu terbitkan langsung, tanpa ZIP dan tanpa GitHub Desktop.
+
+**Sekali saja: buat kunci GitHub**
+1. Di GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Nama bebas (mis. "Generator HP"), masa berlaku mis. 1 tahun.
+3. **Repository access → Only select repositories** → pilih repo `undangan` saja.
+4. **Repository permissions → Contents → Read and write**. Izin lain biarkan.
+5. **Generate token**, salin, lalu di generator buka tab **Export & Cek** → tempel di **Kunci GitHub** → **Simpan & cek kunci**.
+
+Kunci hanya tersimpan di browser HP itu. Kunci layar HP Anda; kalau HP hilang, hapus kunci di halaman GitHub yang sama.
+
+**Setiap klien:** isi data → tombol hijau **Terbitkan** → tunggu tulisan "Sudah live ✓" (1–2 menit) → tab **Link Tamu**.
+
+**Revisi dari HP:** tab **Export & Cek** → **Revisi klien yang sudah terbit** → ketik slug → **Buka** → ubah → **Terbitkan**. Foto lama tetap dipakai kecuali diganti.
+
+> Draf di HP dan di laptop terpisah. Kalau pernah menerbitkan dari HP lalu mau lanjut di laptop, lakukan **git pull** (GitHub Desktop: **Fetch origin → Pull**) dulu sebelum mengubah apa pun.
+
 ### Revisi data klien
 1. Buka `generator.html`, klik **Buka config.js**, lalu pilih `klien/<slug>/config.js`.
    Foto lama tetap terbaca dari folder klien.
