@@ -10,6 +10,8 @@
   var DRAFT_KEY = 'inv-generator-draft-v1';
   var VENDOR_KEY = 'inv-generator-vendor-v1';
   var SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  // URL Apps Script (RSVP) milik vendor: otomatis terisi di perangkat mana pun. Tidak rahasia (tercantum di setiap undangan).
+  var DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyu6g3mydTpAUrtNkEMcm70yleeQHVjju7Tffknzhjkft0UAn89mlw0cvhZFFCTp4rXJA/exec';
 
   var DEFAULT_TEMPLATE = 'Kepada Yth.\nBapak/Ibu/Saudara/i\n*{nama}*\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami.\n\nInformasi lengkap acara dapat dilihat melalui link berikut:\n{link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.';
 
@@ -54,7 +56,7 @@
         { year: '2026', title: 'Lamaran', text: 'Dengan restu kedua keluarga, kami resmi bertunangan dan bersiap menuju hari bahagia.' }
       ],
       gift: { enabled: true, title: 'Wanna give us some gifts?', intro: 'Doa restu Anda sudah lebih dari cukup. Namun jika ingin memberi tanda kasih, Anda dapat mengirimkannya melalui:', accounts: [{ bank: '', number: '', holder: '' }], address: { recipient: '', phone: '', text: '' } },
-      rsvp: { enabled: true, endpoint: v.endpoint || '', maxGuests: 5 },
+      rsvp: { enabled: true, endpoint: v.endpoint || DEFAULT_ENDPOINT, maxGuests: 5 },
       closing: { text: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Atas kehadiran dan doa restunya, kami ucapkan terima kasih.', family: 'Keluarga Besar Kedua Mempelai' },
       labels: {},
       sections: {},
@@ -877,7 +879,7 @@
   var RV_KEY = 'inv-generator-rsvp-v1';
   var rvData = null;
   function rvSettings() { try { return JSON.parse(localStorage.getItem(RV_KEY) || '{}'); } catch (e) { return {}; } }
-  function rvEndpoint() { return (getPath(state.cfg, 'rsvp.endpoint') || vendorDefaults().endpoint || '').trim(); }
+  function rvEndpoint() { return (getPath(state.cfg, 'rsvp.endpoint') || vendorDefaults().endpoint || DEFAULT_ENDPOINT || '').trim(); }
   function rvSheetId(u) { var m = /\/spreadsheets\/d\/([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; }
   function rvMsg(id, html, cls) { var el = $('#' + id); el.className = 'rv__msg' + (cls ? ' gh__status--' + cls : ''); el.innerHTML = html; }
   function renderRsvpTab() {
@@ -1259,6 +1261,7 @@
   function init() {
     loadDraft();
     if (!state.cfg.baseUrl && siteUrl()) state.cfg.baseUrl = siteUrl();
+    if (state.cfg.rsvp && state.cfg.rsvp.enabled !== false && !state.cfg.rsvp.endpoint) state.cfg.rsvp.endpoint = DEFAULT_ENDPOINT;
     renderForm();
     updateExport();
 

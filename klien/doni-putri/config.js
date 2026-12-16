@@ -120,7 +120,7 @@ window.INVITATION_CONFIG = {
   },
   "rsvp": {
     "enabled": true,
-    "endpoint": "",
+    "endpoint": "https://script.google.com/macros/s/AKfycbyu6g3mydTpAUrtNkEMcm70yleeQHVjju7Tffknzhjkft0UAn89mlw0cvhZFFCTp4rXJA/exec",
     "maxGuests": 5
   },
   "closing": {
