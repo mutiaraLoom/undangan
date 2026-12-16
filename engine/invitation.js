@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.0.0';
+  var VERSION = '2.1.0';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -182,7 +182,7 @@
   function divider(theme) { return '<span class="divider reveal">' + svg(theme.divider) + '</span>'; }
   /** Ornamen sudut: SVG bawaan (sprite) atau PNG ornamen kustom dari klien. */
   function orn(pos) {
-    if (state.ornImg) return '<img class="orn orn--' + pos + '" src="' + esc(state.ornImg) + '" alt="" aria-hidden="true">';
+    if (state.ornImg) return '<span class="orn orn--img orn--' + pos + '" aria-hidden="true"><img src="' + esc(state.ornImg) + '" alt="" decoding="async"></span>';
     if (!state.orn) return '';
     return '<svg class="orn orn--' + pos + '" viewBox="0 0 200 200" aria-hidden="true"><use href="#o-corner"/></svg>';
   }
@@ -192,7 +192,7 @@
     return '<div class="crown reveal reveal--zoom" aria-hidden="true">' + THEMES.ornament(state.orn, 'crown') + '</div>';
   }
   function garland() {
-    var g = state.orn && THEMES.ornament(state.orn, 'garland');
+    var g = state.orn && !state.ornImg && THEMES.ornament(state.orn, 'garland');
     return g ? '<div class="garland" aria-hidden="true">' + g + '</div>' : '';
   }
   function panel(inner, opt) {
@@ -218,7 +218,14 @@
   function photos(cfg) {
     return [get(cfg, 'media.hero'), get(cfg, 'media.cover')].concat(get(cfg, 'media.gallery') || []).map(safeUrl).filter(function (u, i, a) { return u && a.indexOf(u) === i; });
   }
-  function illustration(cfg) { return safeUrl(get(cfg, 'media.backdrop') || get(cfg, 'media.sceneBg')); }
+  /** Paket gambar bawaan tema (ornamen, latar, bunga jatuh) di folder media/. */
+  function themeArt(cfg, key) {
+    var a = themeOf(cfg).art || {}, v = a[key];
+    if (!v) return key === 'petals' ? [] : '';
+    var base = cfg.mediaBase || '../../media/';
+    return Array.isArray(v) ? v.map(function (x) { return base + x; }) : base + v;
+  }
+  function illustration(cfg) { return safeUrl(get(cfg, 'media.backdrop') || themeArt(cfg, 'backdrop') || get(cfg, 'media.sceneBg')); }
 
   /* ---------- Latar tetap di belakang seluruh undangan ---------- */
   function renderStage(cfg) {
@@ -685,16 +692,21 @@
   function setupPetals(app, cfg) {
     var kind = petalStyle(cfg);
     if (kind === 'none' || reducedMotion()) return;
+    var auto = !cfg.petals || cfg.petals === 'auto';
+    var pics = (get(cfg, 'media.petals') || (auto ? themeArt(cfg, 'petals') : [])).map(safeUrl).filter(Boolean);
     var box = document.createElement('div');
-    box.className = 'petals petals--' + kind;
+    box.className = 'petals petals--' + (pics.length ? 'img' : kind);
     box.setAttribute('aria-hidden', 'true');
     var art = svg(kind), html = '';
     var rnd = function (a, b) { return a + Math.random() * (b - a); };
-    for (var i = 0; i < 14; i++) {
-      var dur = rnd(9, 17);
-      html += '<span class="petal" style="left:' + rnd(-4, 96).toFixed(1) + '%;width:' + rnd(10, 19).toFixed(0) + 'px;' +
-        'animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + rnd(0, dur).toFixed(1) + 's;opacity:' + rnd(.55, .95).toFixed(2) + '">' +
-        '<i style="animation-duration:' + rnd(2.6, 4.6).toFixed(1) + 's">' + art + '</i></span>';
+    var n = pics.length ? 11 : 12;
+    for (var i = 0; i < n; i++) {
+      var dur = rnd(11, 19), size = pics.length ? rnd(18, 34) : rnd(11, 18);
+      var inner = pics.length ? '<img src="' + esc(pics[i % pics.length]) + '" alt="" decoding="async">' : art;
+      html += '<span class="petal" style="left:' + rnd(-2, 94).toFixed(1) + '%;width:' + size.toFixed(0) + 'px;' +
+        '--dx:' + rnd(-40, 70).toFixed(0) + 'px;--r:' + rnd(160, 420).toFixed(0) + 'deg;' +
+        'animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + rnd(0, dur).toFixed(1) + 's;opacity:' + rnd(.75, 1).toFixed(2) + '">' +
+        '<i style="animation-duration:' + rnd(2.4, 4.2).toFixed(1) + 's;animation-delay:-' + rnd(0, 3).toFixed(1) + 's">' + inner + '</i></span>';
     }
     box.innerHTML = html;
     app.appendChild(box);
@@ -919,7 +931,10 @@
     root.style.setProperty('--f-quote', S.font.q || S.font.display);
     root.style.setProperty('--w-display', String(S.font.w || 500));
     state.orn = S.ornament === 'none' ? '' : S.ornament;
-    state.ornImg = state.orn ? safeUrl(get(cfg, 'media.ornament')) : '';
+    var ownOrn = safeUrl(get(cfg, 'media.ornament'));
+    var autoOrn = !(cfg.style && cfg.style.ornament) || cfg.style.ornament === 'auto';
+    state.ornImg = state.orn ? (ownOrn || (autoOrn ? safeUrl(themeArt(cfg, 'ornament')) : '')) : '';
+    root.setAttribute('data-orn-img', state.ornImg ? '1' : '0');
     var meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.content = S.colors.dark;
   }

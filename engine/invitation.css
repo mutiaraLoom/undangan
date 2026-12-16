@@ -218,7 +218,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .orn--tr { top: -22px; right: -16px; transform: scaleX(-1); }
 .orn--bl { bottom: -22px; left: -16px; transform: scaleY(-1); }
 .orn--br { bottom: -22px; right: -16px; transform: scale(-1, -1); }
-.orn use, img.orn { transform-origin: 0 0; animation: sway 7s ease-in-out infinite alternate; }
+.orn use, .orn--img img { transform-origin: 0 0; animation: sway 7s ease-in-out infinite alternate; }
+/* Ornamen gambar (PNG/WebP): lebih besar, tanpa bayangan kotak */
+.orn--img { width: 168px; height: 168px; filter: drop-shadow(0 6px 10px rgba(40, 20, 5, .22)); }
+.orn--img img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 0 0; }
+.orn--img.orn--tl { top: -26px; left: -22px; }
+.orn--img.orn--tr { top: -26px; right: -22px; }
+.orn--img.orn--bl { bottom: -26px; left: -22px; }
+.orn--img.orn--br { bottom: -26px; right: -22px; }
+.cover .orn--img { width: 230px; height: 230px; }
+.frame .orn--img { width: 170px; height: 170px; }
 @keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 .crown {
   position: absolute;
@@ -300,13 +309,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background-position: center 30%;
   animation: slowzoom 18s ease-out both;
 }
-.cover__art, .hero__art { position: absolute; left: 50%; bottom: 30%; width: 78%; max-width: 360px; transform: translateX(-50%); animation: rise 1.4s .3s ease both; }
+.cover__art, .hero__art {
+  position: absolute; left: 0; right: 0; margin: 0 auto; z-index: 2;
+  bottom: calc(196px + env(safe-area-inset-bottom)); height: clamp(200px, calc(100svh - 515px), 440px); width: auto; max-width: 92%; object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(30, 15, 5, .35));
+  animation: rise 1.4s .3s ease both;
+}
+.cover--art .cover__shade { background: linear-gradient(180deg, rgba(20, 10, 4, .55) 0%, rgba(20, 10, 4, .05) 32%, rgba(20, 10, 4, 0) 60%, rgba(20, 10, 4, .6) 100%); }
 .cover--art .cover__inner { padding-top: 0; }
 .cover__shade, .hero__shade { position: absolute; inset: 0; background: var(--cover-overlay); }
 .cover .orn { width: 170px; height: 170px; }
 .cover .orn--tl { top: -14px; left: -14px; }
 .cover .orn--br { bottom: -14px; right: -14px; }
 .cover .garland ~ .orn--tl { display: none; }
+[data-orn-img="1"] .cover__inner { padding-top: 150px; }
 .cover__inner {
   position: absolute;
   inset: 0;
@@ -848,18 +864,24 @@ textarea.input { min-height: 110px; resize: vertical; }
   pointer-events: none;
   color: var(--c-petal, var(--c-accent));
 }
-.petal { position: absolute; top: -40px; animation: petal-fall linear infinite; will-change: transform; }
-.petal i { display: block; animation: petal-sway ease-in-out infinite alternate; }
-.petal svg { width: 100%; height: auto; display: block; }
+.petal { position: absolute; top: -50px; animation: petal-fall linear infinite; will-change: transform; }
+.petal i { display: block; animation: petal-flutter ease-in-out infinite alternate; transform-style: preserve-3d; }
+.petal svg, .petal img { width: 100%; height: auto; display: block; }
 .petals--melati .petal svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+.petals--img .petal img { filter: drop-shadow(0 3px 4px rgba(50, 25, 5, .28)); }
 @keyframes petal-fall {
-  from { transform: translate3d(0, -5vh, 0) rotate(0deg); }
-  to { transform: translate3d(36px, 112vh, 0) rotate(330deg); }
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+  35% { transform: translate3d(calc(var(--dx, 30px) * .6), 34vh, 0) rotate(calc(var(--r, 300deg) * .35)); }
+  70% { transform: translate3d(calc(var(--dx, 30px) * -.2), 72vh, 0) rotate(calc(var(--r, 300deg) * .7)); }
+  100% { transform: translate3d(var(--dx, 30px), 112vh, 0) rotate(var(--r, 300deg)); }
 }
-@keyframes petal-sway {
-  from { transform: translateX(-14px) rotate(-22deg); }
-  to { transform: translateX(14px) rotate(26deg); }
+/* Kelopak berputar 3D seperti bunga sungguhan yang melayang */
+@keyframes petal-flutter {
+  0% { transform: translateX(-16px) rotateX(55deg) rotateY(-30deg) rotate(-18deg); }
+  50% { transform: translateX(0) rotateX(0deg) rotateY(10deg) rotate(6deg); }
+  100% { transform: translateX(16px) rotateX(-50deg) rotateY(35deg) rotate(22deg); }
 }
+.petals { perspective: 600px; }
 .cover .emblem { animation: emblem-float 6s ease-in-out infinite; }
 @keyframes emblem-float { 50% { transform: translateY(-6px); } }
 

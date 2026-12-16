@@ -19,7 +19,7 @@ window.INVITATION_CONFIG = {
       "father": "XXX",
       "mother": "XXX",
       "instagram": "",
-      "photo": "../../media/demo/groom.webp"
+      "photo": "../../media/theme/jawa/groom.webp"
     },
     "bride": {
       "nickname": "Laras",
@@ -28,7 +28,7 @@ window.INVITATION_CONFIG = {
       "father": "XXX",
       "mother": "XXX",
       "instagram": "",
-      "photo": "../../media/demo/bride.webp"
+      "photo": "../../media/theme/jawa/bride.webp"
     }
   },
   "events": [
@@ -58,20 +58,22 @@ window.INVITATION_CONFIG = {
     "source": "QS. Ar-Rum : 21"
   },
   "media": {
-    "cover": "../../media/demo/couple-1.webp",
-    "hero": "../../media/demo/couple-2.webp",
-    "closing": "../../media/demo/couple-3.webp",
+    "cover": "",
+    "hero": "",
+    "closing": "../../media/theme/jawa/backdrop.webp",
     "gallery": [
-      "../../media/demo/couple-1.webp",
-      "../../media/demo/couple-2.webp",
-      "../../media/demo/couple-3.webp",
-      "../../media/demo/groom.webp",
-      "../../media/demo/bride.webp"
+      "../../media/theme/jawa/couple.webp",
+      "../../media/theme/jawa/groom.webp",
+      "../../media/theme/jawa/bride.webp",
+      "../../media/scene/jawa-joglo-bg.webp",
+      "../../media/theme/jawa/backdrop.webp"
     ],
     "music": "../../media/demo/music.mp3",
     "video": "",
-    "sceneBg": "../../media/scene/jawa-pendopo-bg.webp",
-    "sceneFg": "../../media/scene/jawa-pendopo-fg.webp"
+    "sceneBg": "../../media/scene/jawa-joglo-bg.webp",
+    "sceneFg": "../../media/scene/jawa-joglo-fg.webp",
+    "coupleArt": "../../media/theme/jawa/couple.webp",
+    "countdown": "../../media/scene/jawa-joglo-bg.webp"
   },
   "loveStory": [
     {

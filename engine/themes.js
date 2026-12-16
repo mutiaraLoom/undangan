@@ -289,6 +289,12 @@
       palette: 'cokelat-emas', font: 'klasik', ornament: 'jawa', backdrop: 'ilustrasi',
       intro: 'gebyok', petals: 'melati', emblem: 'gunungan', divider: 'diamond',
       pattern: 'kawung',
+      // Paket gambar tema (relatif ke folder media/). Dipakai otomatis bila Tampilan = "ikut tema".
+      art: {
+        ornament: 'theme/jawa/ornament.webp',
+        backdrop: 'theme/jawa/backdrop.webp',
+        petals: ['theme/jawa/petal-1.webp', 'theme/jawa/petal-2.webp', 'theme/jawa/petal-3.webp']
+      },
       thumb: 'media/demo/couple-1.webp'
     },
     {

@@ -82,7 +82,11 @@ function write(rel, content) {
 console.log('Membuat demo…');
 fs.rmSync(path.join(ROOT, 'demo'), { recursive: true, force: true });
 var SCENES = {
-  '1-jawa': 'jawa-pendopo'
+  '1-jawa': 'jawa-joglo'
+};
+// Demo tema yang memakai karakter 2D (tanpa foto pribadi).
+var ART = {
+  '1-jawa': 'theme/jawa/'
 };
 
 THEMES.list.forEach(function (theme, i) {
@@ -90,6 +94,17 @@ THEMES.list.forEach(function (theme, i) {
   if (SCENES[theme.id]) {
     cfg.media.sceneBg = '../../media/scene/' + SCENES[theme.id] + '-bg.webp';
     cfg.media.sceneFg = '../../media/scene/' + SCENES[theme.id] + '-fg.webp';
+  }
+  if (ART[theme.id]) {
+    var A = '../../media/' + ART[theme.id];
+    cfg.media.cover = '';
+    cfg.media.hero = '';
+    cfg.media.coupleArt = A + 'couple.webp';
+    cfg.media.closing = A + 'backdrop.webp';
+    cfg.media.countdown = cfg.media.sceneBg;
+    cfg.media.gallery = [A + 'couple.webp', A + 'groom.webp', A + 'bride.webp', cfg.media.sceneBg, A + 'backdrop.webp'];
+    cfg.couple.groom.photo = A + 'groom.webp';
+    cfg.couple.bride.photo = A + 'bride.webp';
   }
   write('demo/' + theme.id + '/config.js', Page.buildConfigFile(cfg));
   write('demo/' + theme.id + '/index.html', Page.buildInvitationPage(cfg, { themes: THEMES, folder: 'demo' }));

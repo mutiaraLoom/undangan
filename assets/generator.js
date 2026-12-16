@@ -576,6 +576,7 @@
       if (p && p.photo) p.photo = resolveMedia(p.photo);
     });
     if (!c.slug) c.slug = 'preview';
+    c.mediaBase = 'media/'; // pratinjau dibuka dari root, bukan dari folder klien
     return c;
   }
   function sendPreview() {
