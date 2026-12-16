@@ -7,13 +7,16 @@
  * Endpoint:
  *   GET  ?action=ping                    → cek koneksi
  *   GET  ?action=wishes&slug=<slug>      → daftar ucapan (terbaru dulu)
+ *   GET  ?action=summary&slug=<slug>&key=<ID spreadsheet>
+ *                                        → rekap RSVP untuk admin (tab RSVP di generator).
+ *                                          "key" = ID Google Sheets ini, jadi hanya pemilik sheet yang bisa melihat.
  *   POST body JSON {slug,name,attendance,guests,message,website}
  *                                        → simpan RSVP sebagai baris baru
  *
  * Cara pasang: lihat README.md bagian "Google Sheets & Apps Script".
  */
 
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var HEADERS = ['Waktu', 'Nama', 'Kehadiran', 'Jumlah Tamu', 'Ucapan', 'Tampilkan', 'Halaman'];
 var MAX_WISHES = 300;
 var SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -25,6 +28,7 @@ function doGet(e) {
   try {
     if (p.action === 'ping') return json({ ok: true, version: VERSION });
     if (p.action === 'wishes') return json({ ok: true, wishes: readWishes(cleanSlug(p.slug)) });
+    if (p.action === 'summary') return json(summary(cleanSlug(p.slug), p.key));
     return json({ ok: false, error: 'unknown_action' });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
@@ -73,6 +77,28 @@ function readWishes(slug) {
       attendance: r[2],
       message: unsafe(r[4]),
       time: r[0] instanceof Date ? r[0].toISOString() : String(r[0])
+    });
+  }
+  return out;
+}
+
+/** Rekap lengkap satu klien, khusus admin (butuh ID spreadsheet sebagai kunci). */
+function summary(slug, key) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (String(key || '') !== ss.getId()) return { ok: false, error: 'bad_key' };
+  var sheet = ss.getSheetByName(slug);
+  var out = { ok: true, slug: slug, hadir: 0, tidak: 0, orang: 0, rows: [] };
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    var hadir = r[2] !== 'Tidak Hadir';
+    if (hadir) { out.hadir++; out.orang += parseInt(r[3], 10) || 1; } else out.tidak++;
+    out.rows.push({
+      time: r[0] instanceof Date ? r[0].toISOString() : String(r[0]),
+      name: unsafe(r[1]), attendance: hadir ? 'Hadir' : 'Tidak Hadir', guests: hadir ? (parseInt(r[3], 10) || 1) : 0,
+      message: unsafe(r[4]), shown: !(r[5] === false || String(r[5]).toUpperCase() === 'FALSE')
     });
   }
   return out;

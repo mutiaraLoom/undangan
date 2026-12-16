@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generator Undangan Digital</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="assets/generator.css?v=2.4.8">
-<script src="engine/themes.js?v=2.4.8"></script>
-<script src="engine/page-template.js?v=2.4.8"></script>
-<script src="assets/generator.js?v=2.4.8" defer></script>
+<link rel="stylesheet" href="assets/generator.css?v=2.5.1">
+<script src="engine/themes.js?v=2.5.1"></script>
+<script src="engine/page-template.js?v=2.5.1"></script>
+<script src="assets/generator.js?v=2.5.1" defer></script>
 </head>
 <body>
 <!--
@@ -34,6 +34,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab is-active" data-tab="data" role="tab" type="button">Data Undangan</button>
       <button class="tab" data-tab="guests" role="tab" type="button">Link Tamu</button>
+      <button class="tab" data-tab="rsvp" role="tab" type="button">RSVP</button>
       <button class="tab" data-tab="export" role="tab" type="button">Export &amp; Cek</button>
     </nav>
 
@@ -56,6 +57,57 @@
         </div>
       </div>
       <div id="guestList"></div>
+    </div>
+
+    <div class="tabpane" id="tab-rsvp" hidden>
+      <div class="box">
+        <h3>Cara kerja RSVP</h3>
+        <ol class="rv__flow">
+          <li><b>Tamu</b> membuka undangan, mengisi nama, hadir/tidak, jumlah orang, dan ucapan, lalu tekan Kirim.</li>
+          <li>Jawaban <b>otomatis masuk ke Google Sheets</b> Anda. Setiap klien punya tab sendiri sesuai nama foldernya (slug).</li>
+          <li><b>Anda</b> cukup buka tab ini: lihat rekap, lalu <b>kirim rekap ke klien</b> lewat WhatsApp. Tidak perlu membuka sheet.</li>
+        </ol>
+        <p class="muted">Ucapan tamu juga langsung tampil di undangan. Untuk menyembunyikan ucapan yang tidak pantas, hilangkan centang <b>Tampilkan</b> di Google Sheets.</p>
+      </div>
+      <div class="box">
+        <h3>Rekap tamu</h3>
+        <div class="in-row"><input class="in" id="rvSlug" placeholder="slug klien, mis. budi-sari" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn btn--sm" type="button" id="rvLoad">Lihat rekap</button></div>
+        <p class="rv__msg" id="rvMsg" role="status"></p>
+        <div id="rvOut" hidden>
+          <div class="rv__stats">
+            <div><b id="rvHadir">0</b><span>Hadir</span></div>
+            <div><b id="rvOrang">0</b><span>Total orang</span></div>
+            <div><b id="rvTidak">0</b><span>Tidak hadir</span></div>
+          </div>
+          <div class="row">
+            <button class="btn btn--gh btn--sm" type="button" id="rvWa">Kirim rekap ke klien (WhatsApp)</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="rvCopy">Salin rekap</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="rvCsv">Unduh Excel (CSV)</button>
+          </div>
+          <ul class="rv__list" id="rvList"></ul>
+        </div>
+      </div>
+      <div class="box">
+        <h3>Pengaturan (sekali saja)</h3>
+        <label class="f"><span class="f__l">Link Google Sheets RSVP</span><input class="in" id="rvSheet" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <small class="f__h">Buka Google Sheets RSVP Anda, salin alamat dari browser, tempel di sini. Link ini juga menjadi kunci agar hanya Anda yang bisa melihat rekap.</small></label>
+        <label class="f"><span class="f__l">URL Apps Script</span><input class="in" id="rvEndpoint" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <small class="f__h">Sama dengan kolom di bagian RSVP &amp; Ucapan. Cukup diisi sekali di setiap perangkat.</small></label>
+        <div class="row">
+          <button class="btn btn--ghost btn--sm" type="button" id="rvSave">Simpan &amp; tes</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="rvOpen">Buka Google Sheets</button>
+        </div>
+        <p class="rv__msg" id="rvSetMsg" role="status"></p>
+        <details class="gh__help" id="rvUpdate"><summary>Perbarui Apps Script (wajib sekali agar rekap bisa tampil)</summary>
+          <ol class="muted steps">
+            <li>Tekan <button class="btn btn--ghost btn--sm" type="button" id="rvCode">Salin kode Apps Script</button></li>
+            <li>Buka Google Sheets RSVP → menu <b>Ekstensi → Apps Script</b>.</li>
+            <li>Di file <b>Code.gs</b>: pilih semua teks, hapus, lalu tempel. Tekan ikon <b>Simpan</b>.</li>
+            <li>Tekan <b>Terapkan (Deploy) → Kelola deployment</b> → ikon pensil ✎ → <b>Versi: Versi baru</b> → <b>Terapkan</b>. URL tetap sama.</li>
+            <li>Kembali ke sini, tekan <b>Simpan &amp; tes</b>. Harus muncul versi 1.1.0.</li>
+          </ol>
+        </details>
+      </div>
     </div>
 
     <div class="tabpane" id="tab-export" hidden>
@@ -132,7 +184,7 @@
       <button type="button" class="btn btn--ghost btn--sm" id="btnRefresh">Muat ulang</button>
     </div>
     <div class="stage__frame">
-      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.4.8" title="Preview undangan"></iframe></div>
+      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.5.1" title="Preview undangan"></iframe></div>
     </div>
   </section>
 </div>

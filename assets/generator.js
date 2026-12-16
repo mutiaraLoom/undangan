@@ -44,13 +44,18 @@
         { name: 'Akad Nikah', date: '', start: '08:00', end: '10:00', timezone: 'WIB', venue: '', address: '', mapsUrl: '' },
         { name: 'Resepsi', date: '', start: '11:00', end: '14:00', timezone: 'WIB', venue: '', address: '', mapsUrl: '' }
       ],
-      quote: { text: '', source: '' },
+      // Teks bawaan: sudah terisi supaya tidak perlu mengetik ulang. Hapus/ubah bila klien minta lain.
+      quote: { text: 'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.', source: 'QS. Ar-Rum : 21' },
       media: { cover: '', hero: '', closing: '', gallery: [], music: '', video: '' },
       style: {},
-      loveStory: [],
-      gift: { enabled: true, title: 'Wanna give us some gifts?', intro: '', accounts: [{ bank: '', number: '', holder: '' }], address: { recipient: '', phone: '', text: '' } },
+      loveStory: [
+        { year: '2020', title: 'Pertama Bertemu', text: 'Kami dipertemukan dalam sebuah momen sederhana yang tak pernah kami duga akan menjadi awal perjalanan bersama.' },
+        { year: '2023', title: 'Menjalin Komitmen', text: 'Seiring waktu, kami saling mengenal lebih dalam dan memutuskan untuk melangkah ke jenjang yang lebih serius.' },
+        { year: '2026', title: 'Lamaran', text: 'Dengan restu kedua keluarga, kami resmi bertunangan dan bersiap menuju hari bahagia.' }
+      ],
+      gift: { enabled: true, title: 'Wanna give us some gifts?', intro: 'Doa restu Anda sudah lebih dari cukup. Namun jika ingin memberi tanda kasih, Anda dapat mengirimkannya melalui:', accounts: [{ bank: '', number: '', holder: '' }], address: { recipient: '', phone: '', text: '' } },
       rsvp: { enabled: true, endpoint: v.endpoint || '', maxGuests: 5 },
-      closing: { text: '', family: '' },
+      closing: { text: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Atas kehadiran dan doa restunya, kami ucapkan terima kasih.', family: 'Keluarga Besar Kedua Mempelai' },
       labels: {},
       sections: {},
       credit: v.credit && v.credit.text ? v.credit : { text: '', url: '' }
@@ -253,9 +258,9 @@
       { p: 'media.openingLoop', label: 'Ulangi video pembuka terus-menerus (default: berhenti di frame terakhir)', type: 'checkbox', off: true },
       { p: 'media.video', label: 'Video (opsional)', ph: 'Link YouTube atau nama file .mp4', hint: 'Video sebaiknya diunggah ke YouTube agar website tetap ringan.' }
     ] },
-    { title: 'Sampul — Bingkai Lengkung', fields: [
-      { p: 'media.cover', label: 'Foto pengantin di bingkai lengkung (juga untuk preview WhatsApp)', type: 'archphoto', file: 'cover', max: 1600 },
-      { p: 'cover.layout', label: 'Tata letak sampul', type: 'select', half: true, options: [['', 'Bingkai lengkung'], ['classic', 'Klasik (foto penuh)']] },
+    { title: 'Sampul (teks saja / bingkai lengkung)', fields: [
+      { p: 'media.cover', label: 'Foto pengantin (dipakai bila tata letak = Bingkai lengkung; juga gambar preview WhatsApp)', type: 'archphoto', file: 'cover', max: 1600 },
+      { p: 'cover.layout', label: 'Tata letak sampul', type: 'select', half: true, options: [['', 'Teks saja (tanpa foto)'], ['arch', 'Bingkai lengkung + foto']] },
       { p: 'media.bg.cover', label: 'Latar sampul (di belakang lengkung)', type: 'bg', file: 'bg-cover', max: 1400, hint: 'Kosong = gambar latar tema.' },
       { p: 'cover.eyebrow', label: 'Teks di atas foto', ph: 'THE WEDDING OF', half: true, hint: 'Isi - (strip) untuk menyembunyikan.' },
       { p: 'arch.frame', label: 'Warna bingkai lengkung', type: 'color', def: '#b8925a', half: true },
@@ -272,13 +277,13 @@
       { p: 'media.bg.gift', label: 'Latar hadiah', type: 'bg', file: 'bg-gift', max: 1400, hint: 'Semua latar boleh foto (otomatis dikompres) atau video MP4 pendek. Kosong = otomatis pakai foto galeri. Isi - (strip) untuk tanpa latar.' }
     ] },
     { title: 'Kutipan & Love Story', fields: [
-      { p: 'quote.text', label: 'Kutipan / ayat', type: 'textarea', rows: 3 },
+      { p: 'quote.text', label: 'Kutipan / ayat', type: 'textarea', rows: 3, hint: 'Sudah terisi contoh. Ubah atau hapus bila klien minta lain.' },
       { p: 'quote.source', label: 'Sumber', ph: 'QS. Ar-Rum : 21' }
     ], lists: ['loveStory'] },
     { title: 'Hadiah', fields: [
       { p: 'gift.enabled', label: 'Tampilkan bagian hadiah', type: 'checkbox' },
       { p: 'gift.title', label: 'Judul', ph: 'Wanna give us some gifts?' },
-      { p: 'gift.intro', label: 'Kalimat pengantar (opsional)', type: 'textarea', rows: 2 }
+      { p: 'gift.intro', label: 'Kalimat pengantar', type: 'textarea', rows: 2, hint: 'Sudah terisi contoh, boleh diubah.' }
     ], lists: ['gift.accounts'], after: [
       { p: 'gift.address.recipient', label: 'Penerima kado', half: true },
       { p: 'gift.address.phone', label: 'No. HP penerima (opsional)', half: true },
@@ -290,7 +295,7 @@
       { p: 'rsvp.maxGuests', label: 'Maksimal jumlah tamu per RSVP', type: 'number', min: 1, max: 20, half: true }
     ] },
     { title: 'Penutup & Lainnya', fields: [
-      { p: 'closing.text', label: 'Kalimat penutup (opsional)', type: 'textarea', rows: 3 },
+      { p: 'closing.text', label: 'Kalimat penutup', type: 'textarea', rows: 3, hint: 'Sudah terisi contoh. Ubah atau hapus bila klien minta lain.' },
       { p: 'closing.family', label: 'Keluarga yang mengundang (opsional)', ph: 'Keluarga Besar Bpk. X & Bpk. Y' },
       { p: 'credit.text', label: 'Kredit footer', ph: 'Made with love by XXX Invitation', half: true },
       { p: 'credit.url', label: 'Link kredit', ph: 'https://instagram.com/…', half: true },
@@ -397,12 +402,15 @@
           '</div></div></div>';
       case 'gallery':
         var list = Array.isArray(v) ? v : [];
+        if (state.galEdit != null && !list[state.galEdit]) state.galEdit = null;
         return '<div class="f">' + label(f) + '<div class="gal">' + list.map(function (name, i) {
           var s = resolveMedia(name);
-          return '<div class="gal__it" title="' + esc(name) + '">' + (s ? '<img src="' + esc(s) + '" alt="" onerror="this.remove()">' : '') +
-            '<span>' + esc(name.split('/').pop()) + '</span><button type="button" data-act="galdel" data-i="' + i + '" aria-label="Hapus">×</button></div>';
+          return '<div class="gal__it' + (state.galEdit === i ? ' is-on' : '') + '" title="' + esc(name) + '">' +
+            (s ? '<button type="button" class="gal__pick" data-act="galedit" data-i="' + i + '" aria-label="Atur posisi foto ' + (i + 1) + '"><img src="' + esc(s) + '" alt="" draggable="false" style="' + galStyle(name) + '" onerror="this.remove()"></button>' : '') +
+            '<span>' + (i + 1) + (i % 3 === 0 ? ' · lebar' : ' · tegak') + '</span><button type="button" data-act="galdel" data-i="' + i + '" aria-label="Hapus">×</button></div>';
         }).join('') + '<label class="gal__add">+ Tambah<input type="file" accept="image/*" multiple hidden data-gallery="' + p + '" data-max="' + f.max + '"></label></div>' +
-          '<small class="f__h">' + list.length + ' foto. Foto otomatis dikompres ke WebP.</small></div>';
+          (state.galEdit != null ? galEditor(list[state.galEdit], state.galEdit) : '') +
+          '<small class="f__h">' + list.length + ' foto. <b>Ketuk foto</b> untuk mengatur posisi/zoom agar tidak terpotong. Foto otomatis dikompres ke WebP.</small></div>';
       case 'openvideo':
         var ov = v && state.assets[v];
         return '<div class="f">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="opening.mp4">' +
@@ -438,6 +446,38 @@
     }).join('') + '<button type="button" class="btn btn--ghost btn--sm add" data-act="add" data-list="' + key + '">+ ' + esc(L.add) + '</button></div>';
   }
 
+  /* ---------- Posisi foto galeri (per foto, disimpan di media.galleryCrop[nama]) ---------- */
+  function galCrop(name) { return (getPath(state.cfg, 'media.galleryCrop') || {})[name] || {}; }
+  function galStyle(name) {
+    var c = galCrop(name);
+    if (c.fit === 'contain') return 'object-fit:contain';
+    var n = function (v, d) { v = parseFloat(v); return isFinite(v) ? v : d; };
+    var x = n(c.x, 50), y = n(c.y, 50), z = n(c.z, 1);
+    return 'object-position:' + x + '% ' + y + '%;transform:scale(' + z + ');transform-origin:' + x + '% ' + y + '%';
+  }
+  function galSet(name, patch) {
+    var all = getPath(state.cfg, 'media.galleryCrop') || {};
+    var c = all[name] || {};
+    Object.keys(patch).forEach(function (k) { if (patch[k] == null) delete c[k]; else c[k] = patch[k]; });
+    if (Object.keys(c).length) all[name] = c; else delete all[name];
+    setPath(state.cfg, 'media.galleryCrop', all);
+    var st = galStyle(name);
+    $$('[data-galimg]').forEach(function (im) { if (im.getAttribute('data-galimg') === name) im.setAttribute('style', st); });
+    var it = $('.gal__it.is-on img'); if (it) it.setAttribute('style', st);
+  }
+  function galEditor(name, i) {
+    var c = galCrop(name), src = resolveMedia(name), wide = i % 3 === 0;
+    var rng = function (k, lab, min, max, step, d) {
+      return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" data-gcrop="' + k + '" value="' + esc(c[k] != null ? c[k] : d) + '"' + (c.fit === 'contain' ? ' disabled' : '') + '></label>';
+    };
+    return '<div class="galed"><div class="galed__frame' + (wide ? ' galed__frame--wide' : '') + '" data-galdrag="' + esc(name) + '" title="Seret untuk menggeser foto">' +
+      '<img src="' + esc(src) + '" alt="" draggable="false" data-galimg="' + esc(name) + '" style="' + galStyle(name) + '"></div>' +
+      '<div class="archp__ctl"><b>Foto ' + (i + 1) + '</b><small class="f__h">Bingkai ini sama dengan kotak ' + (wide ? 'lebar' : 'tegak') + ' di undangan. Seret foto untuk menggeser.</small>' +
+      rng('z', 'Zoom', 1, 3, 0.01, 1) + rng('x', 'Kiri ↔ kanan', 0, 100, 1, 50) + rng('y', 'Atas ↕ bawah', 0, 100, 1, 50) +
+      '<label class="f--check"><input type="checkbox" data-gfit' + (c.fit === 'contain' ? ' checked' : '') + '> Tampilkan foto utuh (tidak terpotong sama sekali)</label>' +
+      '<div class="row row--tight"><button type="button" class="btn btn--ghost btn--sm" data-act="galreset" data-i="' + i + '">Reset</button><button type="button" class="btn btn--sm" data-act="galdone">Selesai</button></div>' +
+      '</div></div>';
+  }
   function cropStyle(c) {
     c = c || {};
     var n = function (v, d) { v = parseFloat(v); return isFinite(v) ? v : d; };
@@ -455,6 +495,32 @@
     changed();
   }
   function bindArchDrag(form) {
+    var gdrag = null;
+    form.addEventListener('pointerdown', function (e) {
+      var fr = e.target.closest('[data-galdrag]');
+      if (!fr) return;
+      var name = fr.getAttribute('data-galdrag'), c = galCrop(name);
+      if (c.fit === 'contain') return;
+      gdrag = { fr: fr, name: name, sx: e.clientX, sy: e.clientY, x: c.x != null ? +c.x : 50, y: c.y != null ? +c.y : 50, z: +c.z || 1 };
+      fr.setPointerCapture(e.pointerId); fr.classList.add('is-drag'); e.preventDefault();
+    });
+    form.addEventListener('pointermove', function (e) {
+      if (!gdrag) return;
+      var r = gdrag.fr.getBoundingClientRect(), k = 160 / gdrag.z;
+      galSet(gdrag.name, {
+        x: Math.round(Math.max(0, Math.min(100, gdrag.x - (e.clientX - gdrag.sx) / r.width * k))),
+        y: Math.round(Math.max(0, Math.min(100, gdrag.y - (e.clientY - gdrag.sy) / r.height * k)))
+      });
+    });
+    var gend = function () {
+      if (!gdrag) return;
+      gdrag.fr.classList.remove('is-drag');
+      var c = galCrop(gdrag.name); gdrag = null;
+      ['x', 'y'].forEach(function (k) { var r = $('[data-gcrop="' + k + '"]'); if (r) r.value = c[k]; });
+      changed();
+    };
+    form.addEventListener('pointerup', gend);
+    form.addEventListener('pointercancel', gend);
     var drag = null;
     form.addEventListener('pointerdown', function (e) {
       var fr = e.target.closest('[data-archdrag]');
@@ -513,6 +579,15 @@
       return changed();
     }
     if (el.hasAttribute('data-crop')) return setCrop(el.getAttribute('data-crop'), parseFloat(el.value));
+    if (el.hasAttribute('data-gcrop') && state.galEdit != null) {
+      var gp = {}; gp[el.getAttribute('data-gcrop')] = Math.round(parseFloat(el.value) * 100) / 100;
+      galSet(state.cfg.media.gallery[state.galEdit], gp); return changed();
+    }
+    if (el.hasAttribute('data-gfit') && state.galEdit != null) {
+      galSet(state.cfg.media.gallery[state.galEdit], { fit: el.checked ? 'contain' : null });
+      $$('[data-gcrop]').forEach(function (r) { r.disabled = el.checked; });
+      return changed();
+    }
     if (el.hasAttribute('data-color')) {
       var stc = state.cfg.style = state.cfg.style || {};
       stc.colors = Object.assign({}, T.resolveStyle(state.cfg).colors, stc.colors || {});
@@ -569,7 +644,14 @@
       all.push({ name: nm.slice(0, 40), c: T.resolveStyle(state.cfg).colors });
       try { localStorage.setItem(MY_PAL_KEY, JSON.stringify(all)); toast('Preset "' + nm + '" tersimpan'); } catch (err) { toast('Gagal menyimpan preset'); }
     }
-    else if (act === 'galdel') state.cfg.media.gallery.splice(i, 1);
+    else if (act === 'galdel') {
+      var gone = state.cfg.media.gallery.splice(i, 1)[0];
+      if (state.cfg.media.galleryCrop && state.cfg.media.gallery.indexOf(gone) < 0) delete state.cfg.media.galleryCrop[gone];
+      state.galEdit = null;
+    }
+    else if (act === 'galedit') state.galEdit = state.galEdit === i ? null : i;
+    else if (act === 'galdone') state.galEdit = null;
+    else if (act === 'galreset') { if (state.cfg.media.galleryCrop) delete state.cfg.media.galleryCrop[state.cfg.media.gallery[i]]; }
     else if (act === 'autoslug') {
       var g = getPath(state.cfg, 'couple.groom.nickname'), w = getPath(state.cfg, 'couple.bride.nickname');
       if (!g || !w) { toast('Isi nama panggilan kedua mempelai dulu'); return; }
@@ -681,6 +763,11 @@
     var c = clone(state.cfg);
     c.media = c.media || {};
     ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg', 'backdrop', 'ornament', 'coupleArt', 'countdown'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
+    if (c.media.galleryCrop) {
+      var gc = {};
+      Object.keys(c.media.galleryCrop).forEach(function (k) { var u = resolveMedia(k); if (u) gc[u] = c.media.galleryCrop[k]; });
+      c.media.galleryCrop = gc;
+    }
     c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
     if (c.media.bg) Object.keys(c.media.bg).forEach(function (k) { if (c.media.bg[k] && c.media.bg[k] !== '-') c.media.bg[k] = resolveMedia(c.media.bg[k]); });
     if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
@@ -783,6 +870,94 @@
       var zip = makeZip(files.map(function (f, i) { return { name: f.name, data: datas[i] }; }));
       download(slug + '.zip', zip);
       toast('ZIP berisi ' + files.length + ' file sudah diunduh');
+    });
+  }
+
+  /* ======================= Tab RSVP (rekap untuk admin) ======================= */
+  var RV_KEY = 'inv-generator-rsvp-v1';
+  var rvData = null;
+  function rvSettings() { try { return JSON.parse(localStorage.getItem(RV_KEY) || '{}'); } catch (e) { return {}; } }
+  function rvEndpoint() { return (getPath(state.cfg, 'rsvp.endpoint') || vendorDefaults().endpoint || '').trim(); }
+  function rvSheetId(u) { var m = /\/spreadsheets\/d\/([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; }
+  function rvMsg(id, html, cls) { var el = $('#' + id); el.className = 'rv__msg' + (cls ? ' gh__status--' + cls : ''); el.innerHTML = html; }
+  function renderRsvpTab() {
+    if (document.activeElement !== $('#rvSlug') && !$('#rvSlug').value) $('#rvSlug').value = state.cfg.slug || '';
+    if (document.activeElement !== $('#rvEndpoint')) $('#rvEndpoint').value = rvEndpoint();
+    if (document.activeElement !== $('#rvSheet')) $('#rvSheet').value = rvSettings().sheet || '';
+    if (!rvSettings().sheet || !rvEndpoint()) rvMsg('rvMsg', 'Isi dulu <b>Pengaturan (sekali saja)</b> di bawah.', 'warn');
+  }
+  function rvGet(params) {
+    var ep = rvEndpoint();
+    return fetch(ep + (ep.indexOf('?') > -1 ? '&' : '?') + params + '&_=' + Date.now(), { redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  function rvSave() {
+    var ep = $('#rvEndpoint').value.trim(), sh = $('#rvSheet').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(ep)) { rvMsg('rvSetMsg', 'URL Apps Script harus seperti https://script.google.com/macros/s/…/exec', 'err'); return; }
+    if (sh && !rvSheetId(sh)) { rvMsg('rvSetMsg', 'Link Google Sheets tidak dikenali. Salin dari alamat browser saat sheet terbuka.', 'err'); return; }
+    state.cfg.rsvp = state.cfg.rsvp || {}; state.cfg.rsvp.endpoint = ep;
+    var st = rvSettings(); st.sheet = sh; localStorage.setItem(RV_KEY, JSON.stringify(st));
+    changed();
+    rvMsg('rvSetMsg', 'Mengetes…');
+    rvGet('action=ping').then(function (res) {
+      if (!res || !res.ok) throw new Error('bad');
+      var v = String(res.version || '0');
+      if (v < '1.1.0') {
+        $('#rvUpdate').open = true;
+        rvMsg('rvSetMsg', 'Terhubung ✓, tapi script masih versi ' + esc(v) + '. Ikuti langkah <b>Perbarui Apps Script</b> di bawah agar rekap bisa tampil.', 'warn');
+      } else rvMsg('rvSetMsg', 'Tersimpan &amp; terhubung ✓ (versi ' + esc(v) + ').' + (sh ? '' : ' Isi juga link Google Sheets.'), sh ? 'ok' : 'warn');
+    }).catch(function () { rvMsg('rvSetMsg', 'Tidak bisa terhubung. Cek URL, dan pastikan deployment Apps Script aksesnya "Siapa saja" (Anyone).', 'err'); });
+  }
+  function rvLoad() {
+    var slug = ($('#rvSlug').value || '').trim().toLowerCase(), key = rvSheetId(rvSettings().sheet);
+    $('#rvOut').hidden = true;
+    if (!SLUG_RE.test(slug)) { rvMsg('rvMsg', 'Isi slug klien, contoh: budi-sari', 'err'); return; }
+    if (!rvEndpoint() || !key) { rvMsg('rvMsg', 'Isi dulu <b>Pengaturan (sekali saja)</b> di bawah.', 'err'); return; }
+    rvMsg('rvMsg', 'Memuat rekap…');
+    rvGet('action=summary&slug=' + encodeURIComponent(slug) + '&key=' + encodeURIComponent(key)).then(function (res) {
+      if (res && res.error === 'unknown_action') { $('#rvUpdate').open = true; rvMsg('rvMsg', 'Apps Script perlu diperbarui sekali. Ikuti langkah <b>Perbarui Apps Script</b> di bawah.', 'warn'); return; }
+      if (res && res.error === 'bad_key') { rvMsg('rvMsg', 'Link Google Sheets tidak cocok dengan Apps Script ini. Pastikan sheet yang sama.', 'err'); return; }
+      if (!res || !res.ok) throw new Error('bad');
+      rvData = res;
+      $('#rvHadir').textContent = res.hadir; $('#rvOrang').textContent = res.orang; $('#rvTidak').textContent = res.tidak;
+      $('#rvList').innerHTML = res.rows.length ? res.rows.map(function (r) {
+        var d = new Date(r.time);
+        return '<li class="rv__row' + (r.attendance === 'Hadir' ? '' : ' is-no') + '"><div><b>' + esc(r.name) + '</b><span class="rv__tag">' + (r.attendance === 'Hadir' ? 'Hadir · ' + r.guests + ' orang' : 'Tidak hadir') + '</span></div>' +
+          (r.message ? '<p' + (r.shown ? '' : ' class="rv__hidden" title="Disembunyikan dari undangan"') + '>' + esc(r.message) + '</p>' : '') +
+          '<small>' + (isNaN(d) ? '' : d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</small></li>';
+      }).join('') : '<li class="muted">Belum ada tamu yang mengisi RSVP.</li>';
+      $('#rvOut').hidden = false;
+      rvMsg('rvMsg', res.rows.length + ' tamu sudah mengisi.', 'ok');
+    }).catch(function () { rvMsg('rvMsg', 'Gagal memuat. Cek koneksi internet atau tekan Simpan &amp; tes di Pengaturan.', 'err'); });
+  }
+  function rvText() {
+    var r = rvData; if (!r) return '';
+    var who = [getPath(state.cfg, 'couple.groom.nickname'), getPath(state.cfg, 'couple.bride.nickname')].filter(Boolean).join(' & ');
+    var lines = ['*Rekap RSVP' + (who && state.cfg.slug === r.slug ? ' ' + who : ' ' + r.slug) + '*', 'Per ' + new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }), '',
+      '✅ Hadir: ' + r.hadir + ' tamu (' + r.orang + ' orang)', '❌ Tidak hadir: ' + r.tidak + ' tamu', ''];
+    var h = r.rows.filter(function (x) { return x.attendance === 'Hadir'; }), n = r.rows.filter(function (x) { return x.attendance !== 'Hadir'; });
+    if (h.length) { lines.push('*Hadir*'); h.forEach(function (x, i) { lines.push((i + 1) + '. ' + x.name + ' (' + x.guests + ' orang)'); }); lines.push(''); }
+    if (n.length) { lines.push('*Tidak hadir*'); n.forEach(function (x, i) { lines.push((i + 1) + '. ' + x.name); }); }
+    return lines.join('\n').trim();
+  }
+  function rvCsv() {
+    var r = rvData; if (!r) return;
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var rows = [['Waktu', 'Nama', 'Kehadiran', 'Jumlah Orang', 'Ucapan']].concat(r.rows.map(function (x) { return [new Date(x.time).toLocaleString('id-ID'), x.name, x.attendance, x.guests, x.message]; }));
+    download('rsvp-' + r.slug + '.csv', new Blob(['\ufeff' + rows.map(function (a) { return a.map(q).join(';'); }).join('\r\n')], { type: 'text/csv' }));
+  }
+  function bindRsvpTab() {
+    $('#rvLoad').addEventListener('click', rvLoad);
+    $('#rvSlug').addEventListener('keydown', function (e) { if (e.key === 'Enter') rvLoad(); });
+    $('#rvSave').addEventListener('click', rvSave);
+    $('#rvOpen').addEventListener('click', function () { var u = rvSettings().sheet || $('#rvSheet').value.trim(); if (u) window.open(u, '_blank', 'noopener'); else rvMsg('rvSetMsg', 'Isi link Google Sheets dulu.', 'err'); });
+    $('#rvCopy').addEventListener('click', function () { navigator.clipboard.writeText(rvText()).then(function () { toast('Rekap disalin'); }); });
+    $('#rvWa').addEventListener('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(rvText()), '_blank', 'noopener'); });
+    $('#rvCsv').addEventListener('click', rvCsv);
+    $('#rvCode').addEventListener('click', function () {
+      fetch('apps-script/Code.gs?_=' + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (t) { return navigator.clipboard.writeText(t); })
+        .then(function () { toast('Kode Apps Script disalin. Tempel di Code.gs'); })
+        .catch(function () { window.open('apps-script/Code.gs', '_blank', 'noopener'); });
     });
   }
 
@@ -1077,6 +1252,7 @@
     $$('.tabpane').forEach(function (p) { p.hidden = p.id !== 'tab-' + name; });
     if (name === 'guests') renderGuests();
     if (name === 'export') updateExport();
+    if (name === 'rsvp') renderRsvpTab();
   }
 
   /* ======================= Init ======================= */
@@ -1129,6 +1305,7 @@
     $('#ghSave').addEventListener('click', function () { ghSave().catch(function () {}); });
     $('#ghForget').addEventListener('click', ghForget);
     $('#ghOpen').addEventListener('click', ghOpen);
+    bindRsvpTab();
     $('#ghMake').addEventListener('click', function () { window.open(ghTokenLink(), '_blank', 'noopener'); });
     $('#btnZip2').addEventListener('click', exportZip);
     $('#btnConfig').addEventListener('click', function () { if (canExport()) download('config.js', new Blob([fileConfig()], { type: 'text/javascript' })); });

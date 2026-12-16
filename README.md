@@ -72,6 +72,17 @@ Perbaikan di engine otomatis berlaku untuk semua klien.
 - **Export**: *File → Download → Excel/CSV*, atau bagikan tab tersebut ke klien.
 - **Kalau Code.gs diubah**: *Deploy → Manage deployments → ✎ → Version: New version → Deploy*. URL tetap sama.
 
+### 2d. Memakai RSVP sehari-hari (admin)
+
+**Cara kerjanya:** tamu mengisi form RSVP di undangan → jawaban otomatis masuk ke Google Sheets Anda (satu tab per klien, nama tab = slug) → Anda melihat rekapnya di generator.
+
+1. Buka generator → tab **RSVP**.
+2. Sekali saja: isi **Link Google Sheets RSVP** (salin dari alamat browser saat sheet terbuka) dan **URL Apps Script**, lalu **Simpan & tes**.
+3. Ketik slug klien → **Lihat rekap**. Tampil jumlah hadir, total orang, tidak hadir, dan daftar tamu beserta ucapannya.
+4. **Kirim rekap ke klien (WhatsApp)**, **Salin rekap**, atau **Unduh Excel (CSV)**.
+
+**Perbarui Apps Script (sekali, untuk fitur rekap):** di tab RSVP buka *Perbarui Apps Script* → **Salin kode Apps Script** → di Google Sheets: **Ekstensi → Apps Script** → hapus isi `Code.gs`, tempel → Simpan → **Terapkan → Kelola deployment → ✎ → Versi baru → Terapkan**. URL tidak berubah.
+
 ### 2c. Katalog
 Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga paket, link Google Form, dan Instagram.
 

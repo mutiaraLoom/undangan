@@ -295,6 +295,8 @@
       art: {
         ornament: 'theme/jawa/ornament.webp',
         backdrop: 'theme/jawa/backdrop.webp',
+        // Untaian bunga di atas sampul (kiri → kanan): [sudut, rangkaian atas, ronce gantung, bunga tengah]
+        coverTop: ['theme/jawa/ornament.webp', 'ornamen/jawa/bunga-bawah.webp', 'ornamen/jawa/untaian.webp', 'ornamen/jawa/magnolia.webp'],
         emblem: 'ornamen/jawa/gunungan-emblem.webp',
         petals: ['theme/jawa/petal-1.webp', 'theme/jawa/petal-2.webp', 'theme/jawa/petal-3.webp', 'ornamen/jawa/kelopak.webp'],
         // Pembuka berlapis: kepingan muncul satu per satu (urutan = urutan muncul), lalu bergoyang & ikut kemiringan HP.

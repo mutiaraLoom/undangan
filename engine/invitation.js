@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.4.8';
+  var VERSION = '2.5.1';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -205,7 +205,8 @@
   function panel(inner, opt) {
     opt = opt || {};
     return '<div class="panel' + (opt.arch ? ' panel--arch' : '') + (opt.crown && state.orn ? ' panel--crown' : '') + (opt.cls ? ' ' + opt.cls : '') + ' reveal' + (opt.anim ? ' reveal--' + opt.anim : '') + '">' +
-      (opt.corners === false ? '' : corners(opt.corners || 'tl br')) + (opt.crown ? crown() : '') +
+      // Bunga sudut hanya untuk bingkai KOTAK; bingkai lengkung dibiarkan bersih.
+      (opt.corners === false || opt.arch ? '' : corners(opt.corners || 'tl br')) + (opt.crown ? crown() : '') +
       '<div class="panel__in">' + inner + '</div></div>';
   }
   function sprite() {
@@ -265,11 +266,11 @@
       '<div class="frame cover__frame' + (hexOr(a.frame) ? ' cover__frame--c' : '') + '"><div class="frame__arch"><span class="cover__ph">' +
       (photo ? '<img src="' + esc(photo) + '" alt="Foto ' + esc(g + ' & ' + b) + '" decoding="async" style="' + archPhotoStyle(cfg) + '">'
         : '<span class="frame__mono script">' + esc(g.charAt(0) + b.charAt(0)) + '</span>') +
-      '</span></div>' + corners('bl tr') + '</div>' +
+      '</span></div></div>' +
       '<div class="cover__top"><h1 class="cover__names script">' + esc(g) + '<span class="amp">&amp;</span>' + esc(b) + '</h1>' +
       '<p class="cover__date">' + esc(fmtDay(ev, cfg)) + '</p></div>' +
       '<div class="cover__bottom"><div class="cover__guest"><span>' + esc(t('coverTo')) + '</span><strong>' + esc(guest || 'Tamu Undangan') + '</strong>' + (guest ? '<small>' + esc(t('coverNote')) + '</small>' : '') + '</div>' +
-      '<button type="button" class="btn btn--glow" id="openBtn">' + ICON.mail + esc(t('openButton')) + '</button></div></div>';
+      '<button type="button" class="btn btn--glow btn--open" id="openBtn">' + esc(t('openButton')) + '</button></div></div>';
   }
   function renderLayers(layers) {
     var over = layers.some(function (l) { return l.role === 'overture'; });
@@ -318,27 +319,39 @@
 
   function renderCover(cfg, theme, guest) {
     var ev = (cfg.events || [])[0] || {};
-    if (get(cfg, 'cover.layout') !== 'classic') {
+    if (get(cfg, 'cover.layout') === 'arch') {
       var cp = safeUrl(get(cfg, 'media.cover') || get(cfg, 'media.coupleArt'));
       var cb = get(cfg, 'media.bg.cover');
       cb = cb === '-' ? '' : safeUrl(cb || illustration(cfg) || photos(cfg)[0] || '');
       return '<section class="cover cover--arch" id="cover" aria-label="Sampul undangan">' +
         '<div class="cover__bg"></div>' + bgMedia(cb) + coverArch(cfg, cp, guest) + '</section>';
     }
-    var photo = safeUrl(get(cfg, 'media.cover'));
-    var art = safeUrl(get(cfg, 'media.coupleArt'));
-    var bg = photo || illustration(cfg) || photos(cfg)[0] || '';
-    var gl = garland();
-    return '<section class="cover' + (photo ? '' : ' cover--art') + (gl ? ' cover--garland' : '') + '" id="cover" aria-label="Sampul undangan">' +
-      '<div class="cover__bg" style="background-image:' + cssUrl(bg) + '"></div>' +
-      (!photo && art ? '<img class="cover__art" src="' + esc(art) + '" alt="">' : '') +
-      '<div class="cover__shade"></div>' + gl + corners('tl br') +
+    // Sampul klasik = TEKS SAJA di atas latar ilustrasi tema (tanpa foto/karakter pengantin).
+    var own = get(cfg, 'media.bg.cover');
+    var bg = own === '-' ? '' : safeUrl(own || illustration(cfg));
+    var wd = (function () {
+      if (!ev.date) return '';
+      var d = new Date(ev.date + 'T12:00:00Z');
+      return isNaN(d) ? '' : new Intl.DateTimeFormat(cfg.locale || 'id-ID', { weekday: 'long', timeZone: 'UTC' }).format(d);
+    })();
+    var ct = state.orn ? themeArt(cfg, 'coverTop') : [];
+    var top = ct.length ? '<div class="ctop" aria-hidden="true">' +
+      '<img class="ctop__m" src="' + esc(safeUrl(ct[1])) + '" alt="">' +
+      '<img class="ctop__l" src="' + esc(safeUrl(ct[0])) + '" alt="">' +
+      '<img class="ctop__r" src="' + esc(safeUrl(ct[0])) + '" alt="">' +
+      (ct[2] ? '<img class="ctop__h" src="' + esc(safeUrl(ct[2])) + '" alt="">' : '') +
+      (ct[3] ? '<img class="ctop__c" src="' + esc(safeUrl(ct[3])) + '" alt="">' : '') + '</div>' : '';
+    var gl = top ? '' : garland();
+    return '<section class="cover cover--text' + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + '" id="cover" aria-label="Sampul undangan">' +
+      '<div class="cover__bg"' + (bg ? ' style="background-image:' + cssUrl(bg) + '"' : '') + '></div>' +
+      '<div class="cover__shade"></div>' + gl + top + corners(top ? 'bl br' : 'tl br') +
       '<div class="cover__inner"><div class="cover__top">' +
       '<p class="eyebrow">' + esc(t('coverEyebrow')) + '</p>' +
-      '<h1 class="cover__names script">' + esc(get(cfg, 'couple.groom.nickname', 'XXX')) + '<span class="amp">&amp;</span>' + esc(get(cfg, 'couple.bride.nickname', 'XXX')) + '</h1>' +
-      '<p class="cover__date">' + esc(fmtShort(ev)) + '</p></div><div class="cover__bottom">' +
+      '<h1 class="cover__names script"><span class="cover__n">' + esc(get(cfg, 'couple.groom.nickname', 'XXX')) + '</span><span class="amp">&amp;</span><span class="cover__n">' + esc(get(cfg, 'couple.bride.nickname', 'XXX')) + '</span></h1>' +
+      '<div class="cover__rule" aria-hidden="true"><i></i><b></b><i></i></div>' +
+      '<p class="cover__date">' + (wd ? '<span>' + esc(wd) + '</span>' : '') + esc(fmtShort(ev)) + '</p></div><div class="cover__bottom">' +
       '<div class="cover__guest"><span>' + esc(t('coverTo')) + '</span><strong>' + esc(guest || 'Tamu Undangan') + '</strong>' + (guest ? '<small>' + esc(t('coverNote')) + '</small>' : '') + '</div>' +
-      '<button type="button" class="btn btn--glow" id="openBtn">' + ICON.mail + esc(t('openButton')) + '</button>' +
+      '<button type="button" class="btn btn--glow btn--open" id="openBtn">' + esc(t('openButton')) + '</button>' +
       '</div></div></section>';
   }
 
@@ -389,7 +402,7 @@
       '<div class="frame reveal reveal--' + (left ? 'left' : 'right') + '"><div class="frame__arch">' +
       (u ? '<img src="' + esc(u) + '" alt="' + esc(p.fullName || p.nickname || '') + '" loading="lazy" decoding="async">'
         : '<span class="frame__mono script">' + esc((p.nickname || 'X').charAt(0)) + '</span>') +
-      '</div>' + corners(left ? 'bl tr' : 'br tl') + '</div>' +
+      '</div></div>' +
       '<div class="person__txt reveal reveal--up"><p class="eyebrow reveal">' + esc(t(left ? 'groomLabel' : 'brideLabel')) + '</p>' +
         '<h3 class="person__name script reveal">' + esc(p.nickname || 'XXX') + '</h3>' +
         '<p class="person__full reveal">' + esc(p.fullName || 'XXX') + '</p>' +
@@ -463,13 +476,22 @@
   }
 
   function renderGallery(cfg, theme) {
-    state.gallery = (get(cfg, 'media.gallery') || []).map(safeUrl).filter(Boolean);
+    var raw = (get(cfg, 'media.gallery') || []).filter(function (g) { return safeUrl(g); });
+    state.gallery = raw.map(safeUrl);
     if (!state.gallery.length) return '';
-    var strip = state.gallery.concat(state.gallery).map(function (src) { return '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'; }).join('');
+    // Posisi/zoom per foto dari generator (media.galleryCrop[nama]) supaya wajah tidak terpotong.
+    var crops = get(cfg, 'media.galleryCrop') || {};
+    var pst = state.gallery.map(function (u, i) {
+      var c = crops[raw[i]] || crops[u] || {};
+      if (c.fit === 'contain') return 'object-fit:contain';
+      var x = Math.max(0, Math.min(100, num(c.x, 50))), y = Math.max(0, Math.min(100, num(c.y, 50))), z = Math.max(1, Math.min(3, num(c.z, 1)));
+      return 'object-position:' + x + '% ' + y + '%' + (z > 1 ? ';transform:scale(' + z + ');transform-origin:' + x + '% ' + y + '%' : '');
+    });
+    var strip = state.gallery.concat(state.gallery).map(function (src, i) { return '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" style="' + pst[i % pst.length] + '">'; }).join('');
     return '<section class="sec" id="gallery">' + head('', t('galleryTitle')) +
       '<div class="strip reveal" aria-hidden="true"><div class="strip__track" style="--n:' + state.gallery.length + '">' + strip + '</div></div>' +
       panel('<div class="gallery">' +
-        state.gallery.map(function (src, i) { return '<button type="button" class="reveal reveal--zoom" style="--d:' + (i % 3 * .1) + 's" data-lb="' + i + '" aria-label="Lihat foto ' + (i + 1) + '">' + img(src, 'Galeri ' + (i + 1)) + '</button>'; }).join('') +
+        state.gallery.map(function (src, i) { return '<button type="button" class="reveal reveal--zoom' + (pst[i] === 'object-fit:contain' ? ' is-fit' : '') + '" style="--d:' + (i % 3 * .1) + 's" data-lb="' + i + '" aria-label="Lihat foto ' + (i + 1) + '"><img src="' + esc(src) + '" alt="Galeri ' + (i + 1) + '" loading="lazy" decoding="async" style="' + pst[i] + '"></button>'; }).join('') +
         '</div>', { corners: 'tr bl', cls: 'panel--tight' }) + '</section>';
   }
 
@@ -800,7 +822,7 @@
     var n = box.querySelectorAll('.ly').length;
     void box.offsetWidth;
     box.classList.add('is-in');
-    var extra = box.classList.contains('layers--overture') ? 1900 : 0;
+    var extra = box.classList.contains('layers--overture') ? 1400 : 0;
     var cur = box.querySelector('.ly--curtain');
     if (cur) {
       var go = function (e) { if (e.target === cur) { cur.removeEventListener('animationend', go); startPetals(); } };

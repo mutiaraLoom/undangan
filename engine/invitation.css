@@ -944,9 +944,11 @@ textarea.input { min-height: 110px; resize: vertical; }
 .ly--corner-tr img { scale: -1 1; }
 
 /* Wayang: gunungan pembuka berputar lalu pergi (seperti awal pagelaran), tokoh diangkat dari bawah seperti oleh dalang */
-.layers--overture .ly { --d: calc((var(--i) - 1) * .28s + 2.1s); }
+.layers--overture .ly { --d: calc((var(--i) - 1) * .26s + 1.6s); }
 .ly--overture { left: 18%; top: 14%; width: 64%; z-index: 12; --z: 0; --d: 0s !important; transform-origin: 50% 42%; --enter: ly-overture; }
-.layers.is-in .ly--overture { animation-duration: 2.9s; animation-timing-function: cubic-bezier(.55, 0, .45, 1); }
+/* gunungan sudah tampil di balik sampul, jadi saat sampul terangkat ia langsung terlihat lalu membesar & memudar */
+.layers--overture .ly--overture { opacity: 1; }
+.layers.is-in .ly--overture { animation-duration: 2.5s; }
 .layers.is-in .ly--overture img { animation: none; }
 .layers.is-still .ly--overture { display: none; }
 .ly--puppet-l, .ly--puppet-r { top: auto; bottom: calc((100% - 100cqh) / 2); z-index: 8; --z: 30; transform-origin: 50% 100%; --sway: ly-puppet; --sw-t: 3.8s; }
@@ -955,10 +957,9 @@ textarea.input { min-height: 110px; resize: vertical; }
 .ly--puppet-r img { animation-delay: calc(var(--d) + 2.1s) !important; }
 .ly--puppet-l img, .ly--puppet-r img { transform-origin: 50% 100%; }
 @keyframes ly-overture {
-  0% { opacity: 0; transform: rotateY(-80deg) scale(.7); }
-  24% { opacity: 1; transform: rotateY(0) scale(1); }
-  52% { opacity: 1; transform: scale(1.12); }
-  100% { opacity: 0; transform: scale(7); }
+  0% { opacity: 1; transform: scale(.94); animation-timing-function: cubic-bezier(.33, 0, .3, 1); }
+  38% { opacity: 1; transform: scale(1.05); animation-timing-function: cubic-bezier(.55, 0, .8, .2); }
+  100% { opacity: 0; transform: scale(6); }
 }
 @keyframes ly-lift-l { from { opacity: 0; transform: translateY(55%) rotate(-8deg); } 70% { opacity: 1; transform: translateY(-3%) rotate(1deg); } to { opacity: 1; transform: none; } }
 @keyframes ly-lift-r { from { opacity: 0; transform: translateY(55%) rotate(8deg); } 70% { opacity: 1; transform: translateY(-3%) rotate(-1deg); } to { opacity: 1; transform: none; } }
@@ -1114,3 +1115,46 @@ textarea.input { min-height: 110px; resize: vertical; }
 .hero--layers .eyebrow, .hero--layers .hero__date { opacity: 1; font-weight: 600; color: var(--p-dark); text-shadow: 0 0 6px color-mix(in srgb, var(--p-light) 90%, #fff), 0 0 14px color-mix(in srgb, var(--p-light) 90%, #fff); }
 .hero--layers .hero__names { text-shadow: 0 0 10px color-mix(in srgb, var(--p-light) 85%, #fff), 0 1px 0 rgba(255, 255, 255, .8); }
 .ly--house::after { opacity: 1; }
+
+/* ===== Sampul klasik: untaian bunga atas (kiri → kanan) ===== */
+.ctop { position: absolute; top: 0; left: 0; right: 0; height: 0; z-index: 3; pointer-events: none; }
+.ctop img { position: absolute; display: block; height: auto; filter: drop-shadow(0 6px 10px rgba(40, 20, 5, .35)); }
+.ctop__l, .ctop__r { top: -20px; width: 54%; max-width: 260px; }
+.ctop__l { left: -18px; transform-origin: 0 0; animation: ctop-sway 7s ease-in-out infinite alternate; }
+.ctop__r { right: -18px; transform: scaleX(-1); transform-origin: 50% 0; animation: ctop-sway-r 7s ease-in-out infinite alternate; }
+.ctop__m { left: 50%; top: -34px; width: 74%; transform: translateX(-50%) scaleY(-1); filter: sepia(.45) saturate(1.1) brightness(.97) drop-shadow(0 4px 8px rgba(40, 20, 5, .35)); }
+.ctop__h { left: 50%; top: 6px; width: 17%; max-width: 80px; margin-left: -8.5%; filter: sepia(.4) saturate(1.05) drop-shadow(0 4px 6px rgba(40, 20, 5, .35)); transform-origin: 50% 0; animation: ctop-swing 5s ease-in-out infinite alternate; }
+.ctop__c { left: 50%; top: -8px; width: 19%; max-width: 92px; margin-left: -9.5%; filter: sepia(.45) saturate(1.15) brightness(.96) drop-shadow(0 4px 8px rgba(40, 20, 5, .4)); }
+@keyframes ctop-sway { from { transform: rotate(0); } to { transform: rotate(1.6deg); } }
+@keyframes ctop-sway-r { from { transform: scaleX(-1) rotate(0); } to { transform: scaleX(-1) rotate(1.6deg); } }
+@keyframes ctop-swing { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+.cover--top .cover__inner, [data-orn-img="1"] .cover--top .cover__inner { padding-top: 128px; }
+/* Tombol "Buka Undangan" minimalis: hanya selebar tulisan */
+.btn--open { min-height: 0; padding: 8px 18px; gap: 0; font-size: 11px; letter-spacing: .18em; border-radius: 99px; width: auto; }
+
+/* ===== Sampul klasik: TEKS SAJA ===== */
+.cover--text .cover__bg { background-color: var(--p-dark); }
+.cover--text .cover__shade { background: radial-gradient(ellipse 85% 55% at 50% 44%, rgba(20, 10, 4, .62) 0%, rgba(20, 10, 4, .35) 55%, rgba(20, 10, 4, .15) 100%), linear-gradient(180deg, rgba(20, 10, 4, .1) 60%, rgba(20, 10, 4, .65) 100%); }
+.cover--text .cover__inner, [data-orn-img="1"] .cover--text .cover__inner { justify-content: center; gap: clamp(28px, 7svh, 70px); padding-top: clamp(96px, 16svh, 140px); }
+.cover--text .cover__top { display: flex; flex-direction: column; align-items: center; }
+.cover--text .eyebrow { font-family: var(--f-caps, var(--f-body)); font-size: 11px; letter-spacing: .42em; margin: 0 0 14px; color: color-mix(in srgb, var(--p-accent) 70%, #fff); opacity: 1; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.cover--text .cover__names { display: flex; flex-direction: column; align-items: center; margin: 0; font-size: clamp(58px, 17vw, 82px); line-height: .95; }
+.cover__n {
+  background: linear-gradient(180deg, #fff6e2 0%, #f1d9a6 45%, #c9a063 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .55));
+  padding: 0 .12em;
+}
+.cover--text .cover__names .amp { display: block; margin: 2px 0 4px; font-family: var(--f-caps, var(--f-body)); font-size: .3em; font-style: normal; letter-spacing: .2em; color: color-mix(in srgb, var(--p-accent) 75%, #fff); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.cover__rule { display: flex; align-items: center; gap: 10px; width: min(210px, 60vw); margin: 18px 0 12px; }
+.cover__rule i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--p-accent) 80%, #fff)); }
+.cover__rule i:last-child { transform: scaleX(-1); }
+.cover__rule b { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid color-mix(in srgb, var(--p-accent) 80%, #fff); }
+.cover--text .cover__date { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; font-family: var(--f-caps, var(--f-body)); font-size: 13px; letter-spacing: .32em; color: #fff7e6; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); opacity: 1; }
+.cover--text .cover__date span { font-size: 10px; letter-spacing: .5em; opacity: .85; }
+.cover--text .cover__bottom { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+/* pojok kiri bawah: cermin dari kanan bawah */
+.cover .orn--img.orn--bl { bottom: -14px; left: -14px; }
+/* foto galeri "utuh": latar lembut di sisi kosong */
+.gallery button.is-fit { background: color-mix(in srgb, var(--p-light) 80%, var(--p-dark)); }
+.gallery button:hover img[style*="scale("] { transform: none; }
