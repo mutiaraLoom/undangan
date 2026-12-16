@@ -24,7 +24,7 @@
     opts = opts || {};
     var themes = opts.themes;
     var theme = themes ? themes.get(cfg.theme) : { id: cfg.theme, fonts: '' };
-    var v = opts.version || '2.1.0';
+    var v = opts.version || '2.4.4';
     var folder = opts.folder || 'klien';
     var g = (cfg.couple && cfg.couple.groom && cfg.couple.groom.nickname) || 'XXX';
     var b = (cfg.couple && cfg.couple.bride && cfg.couple.bride.nickname) || 'XXX';

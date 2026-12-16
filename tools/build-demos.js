@@ -56,7 +56,10 @@ function demoConfig(theme, i) {
       enabled: true,
       title: 'Wanna give us some gifts?',
       intro: '',
-      accounts: [{ bank: 'Bank XXX', number: '1234567890', holder: c[1].split(',')[0] }],
+      accounts: [
+        { label: 'Mempelai Pria', bank: 'Bank XXX', number: '1234567890', holder: c[1].split(',')[0] },
+        { label: 'Mempelai Wanita', bank: 'Bank XXX', number: '0987654321', holder: c[3].split(',')[0] }
+      ],
       address: { recipient: c[0] + ' & ' + c[2], phone: '', text: 'XXX (alamat pengiriman kado)' }
     },
     style: {},
@@ -103,6 +106,7 @@ THEMES.list.forEach(function (theme, i) {
     cfg.media.closing = A + 'backdrop.webp';
     cfg.media.countdown = cfg.media.sceneBg;
     cfg.media.gallery = [A + 'couple.webp', A + 'groom.webp', A + 'bride.webp', cfg.media.sceneBg, A + 'backdrop.webp'];
+    cfg.media.bg = { couple: A + 'backdrop.webp', events: cfg.media.sceneBg, gift: A + 'backdrop.webp' };
     cfg.couple.groom.photo = A + 'groom.webp';
     cfg.couple.bride.photo = A + 'bride.webp';
   }

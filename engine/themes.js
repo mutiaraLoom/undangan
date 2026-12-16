@@ -293,7 +293,21 @@
       art: {
         ornament: 'theme/jawa/ornament.webp',
         backdrop: 'theme/jawa/backdrop.webp',
-        petals: ['theme/jawa/petal-1.webp', 'theme/jawa/petal-2.webp', 'theme/jawa/petal-3.webp']
+        emblem: 'ornamen/jawa/gunungan-emblem.webp',
+        petals: ['theme/jawa/petal-1.webp', 'theme/jawa/petal-2.webp', 'theme/jawa/petal-3.webp', 'ornamen/jawa/kelopak.webp'],
+        // Pembuka berlapis: kepingan muncul satu per satu (urutan = urutan muncul), lalu bergoyang & ikut kemiringan HP.
+        layers: [
+          { src: 'ornamen/jawa/gunungan-pembuka.webp', role: 'overture' },
+          { src: 'ornamen/jawa/gerbang.webp', role: 'gate' },
+          { src: 'ornamen/jawa/tiang-kiri.webp', role: 'pillar-l' },
+          { src: 'ornamen/jawa/tiang-kanan.webp', role: 'pillar-r' },
+          { src: 'ornamen/jawa/tirai.webp', role: 'curtain' },
+          { src: 'ornamen/jawa/wayang-pria.webp', role: 'puppet-l' },
+          { src: 'ornamen/jawa/wayang-putri.webp', role: 'puppet-r' },
+          { src: 'ornamen/jawa/bunga-bawah.webp', role: 'bed' },
+          { src: 'ornamen/jawa/gunungan.webp', role: 'icon' },
+          { src: 'ornamen/jawa/pembatas.webp', role: 'divider' }
+        ]
       },
       thumb: 'media/demo/couple-1.webp'
     },

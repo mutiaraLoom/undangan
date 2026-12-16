@@ -73,7 +73,12 @@ window.INVITATION_CONFIG = {
     "sceneBg": "../../media/scene/jawa-joglo-bg.webp",
     "sceneFg": "../../media/scene/jawa-joglo-fg.webp",
     "coupleArt": "../../media/theme/jawa/couple.webp",
-    "countdown": "../../media/scene/jawa-joglo-bg.webp"
+    "countdown": "../../media/scene/jawa-joglo-bg.webp",
+    "bg": {
+      "couple": "../../media/theme/jawa/backdrop.webp",
+      "events": "../../media/scene/jawa-joglo-bg.webp",
+      "gift": "../../media/theme/jawa/backdrop.webp"
+    }
   },
   "loveStory": [
     {
@@ -98,9 +103,16 @@ window.INVITATION_CONFIG = {
     "intro": "",
     "accounts": [
       {
+        "label": "Mempelai Pria",
         "bank": "Bank XXX",
         "number": "1234567890",
         "holder": "Raden Arya Wicaksana"
+      },
+      {
+        "label": "Mempelai Wanita",
+        "bank": "Bank XXX",
+        "number": "0987654321",
+        "holder": "Larasati Ayu Pramesti"
       }
     ],
     "address": {

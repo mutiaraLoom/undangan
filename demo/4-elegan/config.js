@@ -94,9 +94,16 @@ window.INVITATION_CONFIG = {
     "intro": "",
     "accounts": [
       {
+        "label": "Mempelai Pria",
         "bank": "Bank XXX",
         "number": "1234567890",
         "holder": "Muhammad Reza Pahlevi"
+      },
+      {
+        "label": "Mempelai Wanita",
+        "bank": "Bank XXX",
+        "number": "0987654321",
+        "holder": "Alya Rahmadani"
       }
     ],
     "address": {

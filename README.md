@@ -81,16 +81,36 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 
 1. **Buka `generator.html`** dengan klik dua kali (berjalan lokal di browser, tanpa server).
 2. Klik **Baru**, atau pilih **Mulai dari demo…** sesuai tema pilihan klien.
-3. Isi data per bagian: tema, slug (klik **Dari nama**), mempelai, acara, foto, musik, hadiah, dan RSVP.
-   - Foto otomatis **dikompres ke WebP** (cover ±1600px, lainnya ±900–1400px).
-   - Preview di kanan langsung berubah saat data diisi.
-4. Buka tab **Export & Cek** dan pastikan tidak ada tanda ✕ merah.
-5. Klik **Download ZIP Klien** untuk mendapatkan `<slug>.zip`.
-6. **Ekstrak ZIP ke folder `klien/`** sehingga menjadi `klien/<slug>/index.html`.
-7. Di GitHub Desktop klik **Commit**, lalu **Push origin**. Tunggu 1–2 menit.
-8. Buka tab **Link Tamu**: tempel daftar nama, lalu salin pesan atau kirim langsung lewat WhatsApp. CSV juga bisa diunduh.
+3. Isi data per bagian:
+   - **Tema & Link**: pilih tema, lalu klik **Dari nama** untuk membuat slug (alamat undangan).
+     URL GitHub Pages dan URL Apps Script cukup diisi sekali; generator mengingatnya untuk klien berikutnya.
+   - **Mempelai, Acara**: nama, orang tua, tanggal, jam, dan alamat.
+   - **Foto, Musik & Video**: klik **Pilih file** pada *Musik latar* (MP3, sebaiknya < 3 MB).
+     Tanpa file musik, undangan tidak memutar lagu.
+   - **Sampul — Bingkai Lengkung**: unggah foto pengantin, lalu atur posisinya:
+     geser **Zoom**, geser foto langsung di bingkai, atau pakai slider kiri-kanan / atas-bawah.
+     **Reset posisi** mengembalikan posisi awal. Teks di atas foto, latar sampul,
+     dan 3 warna (bingkai, nama & tanggal, teks atas & "&") bisa diganti.
+   - **Latar Foto / Video per Bagian** (opsional): latar untuk pembuka, kutipan, mempelai,
+     tanggal, acara, love story, dan hadiah. Kosong = otomatis; isi `-` untuk tanpa latar.
+   - **Hadiah**: isi dua rekening (mempelai pria & wanita). Kolom *Untuk* tampil sebagai judul kecil.
+   - Foto otomatis **dikompres ke WebP**. Preview di kanan langsung berubah saat data diisi.
+4. **Cek di preview**: centang **Tampilkan cover**, lalu klik **Buka Undangan** di preview.
+   Musik ikut berbunyi, jadi Anda bisa mengecek lagunya sekalian.
+5. Buka tab **Export & Cek**. Tanda ✕ merah wajib dibereskan; tanda kuning hanya pengingat.
+6. Klik **Download ZIP Klien** untuk mendapatkan `<slug>.zip`
+   (berisi `index.html`, `config.js`, foto, dan musik).
+7. **Ekstrak ZIP ke folder `klien/`** sehingga menjadi `klien/<slug>/index.html`.
+8. Di GitHub Desktop klik **Commit**, lalu **Push origin**. Tunggu 1–2 menit,
+   lalu buka `https://<akun>.github.io/<repo>/klien/<slug>/` untuk memastikan.
+9. Buka tab **Link Tamu**: tempel daftar nama (satu per baris), lalu salin pesan atau kirim langsung lewat WhatsApp.
+   Setiap link berisi `?to=Nama+Tamu`, sehingga nama tamu tampil di sampul.
 
 **Paket isi mandiri:** klien mengisi Google Form, lalu Anda menyalin jawabannya ke generator.
+
+> **Kenapa musik tidak bunyi?** Browser HP hanya mengizinkan suara setelah tamu menyentuh layar.
+> Musik mulai saat tamu menekan **Buka Undangan**. Kalau masih diam, pastikan file musik sudah dipilih
+> dan HP tidak dalam mode senyap. Tamu juga bisa menekan ikon piringan di pojok kanan bawah.
 
 ### Revisi data klien
 1. Buka `generator.html`, klik **Buka config.js**, lalu pilih `klien/<slug>/config.js`.
@@ -105,7 +125,11 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 
 ## 4. Fitur setiap undangan
 
-- **Cover pembuka**: nama tamu dari `?to=`, tombol *Buka Undangan*, dan musik mulai berputar.
+- **Sampul**: foto pengantin dalam bingkai lengkung emas (bisa di-zoom dan digeser), "THE WEDDING OF" di atas,
+  nama & tanggal di bawah, nama tamu dari `?to=`, tombol *Buka Undangan*, lalu musik mulai berputar.
+- **Pembuka berlapis (tema Jawa)**: gunungan membesar memenuhi layar, lalu tirai, tiang, gapura, wayang,
+  dan bunga muncul satu per satu. Semuanya bergoyang halus dan ikut bergerak saat HP dimiringkan.
+  Halaman ini hanya berisi tulisan (tanpa foto).
 - **Animasi intro** saat *Buka Undangan* (dibuat dari kode, tanpa video, jadi tetap ringan):
   pintu gebyok Jawa yang berayun terbuka (3D), gunungan wayang, siger Sunda dengan tirai, atau tirai netral.
   Teks bawaan "Sugeng Rawuh" / "Wilujeng Sumping" bisa diganti. Tamu bisa mengetuk layar untuk melewati.
@@ -117,11 +141,12 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 - **Hitung mundur**: hari, jam, menit, dan detik ke acara pertama.
 - **Save the Date**: tanggal bisa diklik dan membuka Google Calendar yang sudah terisi judul, waktu, lokasi, dan deskripsi.
 - **Detail acara**: bisa lebih dari satu acara. Alamat bisa diklik dan membuka Google Maps.
-- **Peta**: Google Maps embed (tanpa API key).
+- **Peta**: Google Maps embed (tanpa API key). Mati secara bawaan; aktifkan di generator bila perlu.
 - **Love story, galeri** (dengan lightbox), dan **video** YouTube (dimuat saat diklik). Semua opsional.
 - **RSVP**: nama, hadir/tidak, jumlah tamu, dan ucapan. Data masuk ke Google Sheets sebagai baris baru.
 - **Ucapan**: tampil di bawah RSVP dan diperbarui otomatis setiap 30 detik.
-- **Hadiah**: "Wanna give us some gifts?" berisi rekening dan alamat kado, dengan tombol salin.
+- **Hadiah**: dua rekening dalam bentuk teks (bank, nomor, atas nama) dengan tombol salin, plus alamat kirim kado.
+- **Halaman terakhir**: tanda "Undangan digital oleh Mutiara Loom" dengan ikon website dan WhatsApp.
 - **Penutup**, tombol musik melayang, animasi fade-in, dan dukungan `prefers-reduced-motion`.
 - Preview link WhatsApp (Open Graph) dengan foto cover, karena URL GitHub Pages diisi di generator.
 

@@ -156,7 +156,7 @@
   var TZ_OPTS = [['WIB', 'WIB (UTC+7)'], ['WITA', 'WITA (UTC+8)'], ['WIT', 'WIT (UTC+9)']];
   var SECTION_KEYS = [
     ['quote', 'Kutipan / ayat'], ['couple', 'Mempelai'], ['countdown', 'Hitung mundur'], ['events', 'Detail acara'],
-    ['map', 'Peta Google Maps'], ['story', 'Love story'], ['gallery', 'Galeri'], ['video', 'Video'],
+    ['map', 'Peta Google Maps (terpisah)'], ['story', 'Love story'], ['gallery', 'Galeri'], ['video', 'Video'],
     ['rsvp', 'Form RSVP'], ['wishes', 'Ucapan tamu'], ['gift', 'Hadiah'], ['closing', 'Penutup']
   ];
 
@@ -198,8 +198,9 @@
     },
     'gift.accounts': {
       label: 'Rekening', add: 'Tambah rekening / e-wallet',
-      item: function () { return { bank: '', number: '', holder: '' }; },
+      item: function () { return { label: '', bank: '', number: '', holder: '' }; },
       fields: [
+        { p: 'label', label: 'Untuk (opsional)', ph: 'Mempelai Pria / Mempelai Wanita' },
         { p: 'bank', label: 'Bank / e-wallet', ph: 'BCA / DANA', third: true },
         { p: 'number', label: 'Nomor', ph: '1234567890', third: true },
         { p: 'holder', label: 'Atas nama', third: true }
@@ -236,8 +237,7 @@
     { title: 'Mempelai Wanita', prefix: 'couple.bride', fields: personFields('bride') },
     { title: 'Acara', lists: ['events'] },
     { title: 'Foto, Musik & Video', fields: [
-      { p: 'media.cover', label: 'Foto cover (juga untuk preview WhatsApp)', type: 'image', file: 'cover', max: 1600 },
-      { p: 'media.hero', label: 'Foto halaman utama (opsional, default = cover)', type: 'image', file: 'hero', max: 1600 },
+      { p: 'media.hero', label: 'Foto halaman utama setelah dibuka (opsional, tema tanpa gapura)', type: 'image', file: 'hero', max: 1600 },
       { p: 'media.closing', label: 'Foto penutup (opsional)', type: 'image', file: 'closing', max: 1000 },
       { p: 'media.gallery', label: 'Galeri foto', type: 'gallery', max: 1400 },
       { p: 'media.music', label: 'Musik latar (MP3, disarankan < 3 MB)', type: 'audio' },
@@ -246,6 +246,24 @@
       { p: 'media.openingVideo', label: 'Video pembuka (MP4 vertikal 9:16, opsional)', type: 'openvideo', hint: 'Diputar layar penuh setelah tamu klik Buka Undangan, lalu nama mempelai muncul. Video tema bersama: tulis ../../media/intro/nama-file.mp4' },
       { p: 'media.openingLoop', label: 'Ulangi video pembuka terus-menerus (default: berhenti di frame terakhir)', type: 'checkbox', off: true },
       { p: 'media.video', label: 'Video (opsional)', ph: 'Link YouTube atau nama file .mp4', hint: 'Video sebaiknya diunggah ke YouTube agar website tetap ringan.' }
+    ] },
+    { title: 'Sampul — Bingkai Lengkung', fields: [
+      { p: 'media.cover', label: 'Foto pengantin di bingkai lengkung (juga untuk preview WhatsApp)', type: 'archphoto', file: 'cover', max: 1600 },
+      { p: 'cover.layout', label: 'Tata letak sampul', type: 'select', half: true, options: [['', 'Bingkai lengkung'], ['classic', 'Klasik (foto penuh)']] },
+      { p: 'media.bg.cover', label: 'Latar sampul (di belakang lengkung)', type: 'bg', file: 'bg-cover', max: 1400, hint: 'Kosong = gambar latar tema.' },
+      { p: 'cover.eyebrow', label: 'Teks di atas foto', ph: 'THE WEDDING OF', half: true, hint: 'Isi - (strip) untuk menyembunyikan.' },
+      { p: 'arch.frame', label: 'Warna bingkai lengkung', type: 'color', def: '#b8925a', half: true },
+      { p: 'arch.text', label: 'Warna nama & tanggal', type: 'color', def: '#ffffff', half: true },
+      { p: 'arch.accent', label: 'Warna teks atas & "&"', type: 'color', def: '#e2c58f', half: true }
+    ] },
+    { title: 'Latar Foto / Video per Bagian', fields: [
+      { p: 'media.bg.hero', label: 'Latar halaman pembuka (setelah dibuka, di belakang gapura)', type: 'bg', file: 'bg-hero', max: 1400, hint: 'Kosong = gambar latar tema.' },
+      { p: 'media.bg.quote', label: 'Latar halaman kutipan / ayat', type: 'bg', file: 'bg-quote', max: 1400 },
+      { p: 'media.bg.couple', label: 'Latar halaman mempelai', type: 'bg', file: 'bg-couple', max: 1400 },
+      { p: 'media.bg.countdown', label: 'Latar tanggal / hitung mundur', type: 'bg', file: 'bg-countdown', max: 1400 },
+      { p: 'media.bg.events', label: 'Latar detail acara', type: 'bg', file: 'bg-events', max: 1400 },
+      { p: 'media.bg.story', label: 'Latar love story', type: 'bg', file: 'bg-story', max: 1400 },
+      { p: 'media.bg.gift', label: 'Latar hadiah', type: 'bg', file: 'bg-gift', max: 1400, hint: 'Semua latar boleh foto (otomatis dikompres) atau video MP4 pendek. Kosong = otomatis pakai foto galeri. Isi - (strip) untuk tanpa latar.' }
     ] },
     { title: 'Kutipan & Love Story', fields: [
       { p: 'quote.text', label: 'Kutipan / ayat', type: 'textarea', rows: 3 },
@@ -338,6 +356,39 @@
           '<label class="btn btn--ghost btn--sm">Pilih foto<input type="file" accept="image/*" hidden data-img="' + p + '" data-file="' + f.file + '" data-max="' + f.max + '"></label>' +
           (v ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Hapus</button>' : '') +
           '</div></div></div></div>';
+      case 'bg':
+        var bsrc = resolveMedia(v), bvid = /\.(mp4|webm|mov)$/i.test(v || '');
+        var binfo = v && state.assets[v] ? kb(state.assets[v].blob.size) + ' · siap di-ZIP' : (v ? (v === '-' ? 'Tanpa latar' : 'Belum dimuat di sesi ini') : 'Kosong = otomatis');
+        return '<div class="f img">' + label(f) +
+          '<div class="img__row"><div class="img__thumb">' + (bsrc && !bvid ? '<img src="' + esc(bsrc) + '" alt="" onerror="this.remove()">' : bvid ? '<span style="font-size:11px">video</span>' : '') + '</div>' +
+          '<div class="img__meta"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="kosong = otomatis">' +
+          '<small class="f__h">' + esc(binfo) + (f.hint ? ' — ' + esc(f.hint) : '') + '</small><div class="row row--tight">' +
+          '<label class="btn btn--ghost btn--sm">Foto<input type="file" accept="image/*" hidden data-img="' + p + '" data-file="' + f.file + '" data-max="' + f.max + '"></label>' +
+          '<label class="btn btn--ghost btn--sm">Video<input type="file" accept="video/mp4,video/webm" hidden data-openvideo="' + p + '" data-vname="' + f.file + '"></label>' +
+          (v ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Hapus</button>' : '') +
+          '</div></div></div></div>';
+      case 'color':
+        var cv = /^#[0-9a-f]{6}$/i.test(v || '') ? v : '';
+        return '<label class="' + cls(f) + '">' + label(f) + '<span class="in-row"><input type="color" class="in in--color" data-p="' + p + '" value="' + esc(cv || f.def) + '">' +
+          '<small class="f__h">' + (cv ? esc(cv) : 'Ikut warna tema') + '</small>' +
+          (cv ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Reset</button>' : '') + '</span></label>';
+      case 'archphoto':
+        var asrc = resolveMedia(v);
+        var crop = getPath(state.cfg, 'cover.crop') || {};
+        var ainfo = v && state.assets[v] ? kb(state.assets[v].blob.size) + ' · siap di-ZIP' : (v ? 'Belum dimuat di sesi ini' : 'Kosong = pakai foto cover / karakter 2D');
+        var rng = function (k, lab, min, max, step, d) {
+          return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" data-crop="' + k + '" value="' + esc(crop[k] != null ? crop[k] : d) + '"></label>';
+        };
+        return '<div class="f archp">' + label(f) + '<div class="archp__row">' +
+          '<div class="archp__frame" data-archdrag title="Seret untuk menggeser foto">' + (asrc ? '<img src="' + esc(asrc) + '" alt="" draggable="false" style="' + cropStyle(crop) + '">' : '<span>Belum ada foto</span>') + '</div>' +
+          '<div class="archp__ctl"><input class="in" data-p="' + p + '" value="' + esc(v) + '" placeholder="hero.webp">' +
+          '<small class="f__h">' + esc(ainfo) + '</small><div class="row row--tight">' +
+          '<label class="btn btn--ghost btn--sm">' + (v ? 'Ganti foto' : 'Unggah foto') + '<input type="file" accept="image/*" hidden data-img="' + p + '" data-file="' + f.file + '" data-max="' + f.max + '"></label>' +
+          (v ? '<button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-target="' + p + '">Hapus</button>' : '') +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="cropreset">Reset posisi</button></div>' +
+          rng('z', 'Zoom', 1, 3, 0.01, 1) + rng('x', 'Kiri ↔ kanan', 0, 100, 1, 50) + rng('y', 'Atas ↕ bawah', 0, 100, 1, 15) +
+          '<small class="f__h">Seret foto di bingkai untuk menggeser. Bagian di luar lengkung otomatis terpotong (crop).</small>' +
+          '</div></div></div>';
       case 'gallery':
         var list = Array.isArray(v) ? v : [];
         return '<div class="f">' + label(f) + '<div class="gal">' + list.map(function (name, i) {
@@ -361,7 +412,8 @@
       case 'sections':
         var s = state.cfg.sections || {};
         return '<div class="f">' + label(f) + '<div class="checks-grid">' + SECTION_KEYS.map(function (k) {
-          return '<label class="f--check"><input type="checkbox" data-section="' + k[0] + '"' + (s[k[0]] !== false ? ' checked' : '') + '> ' + esc(k[1]) + '</label>';
+          var on = k[0] === 'map' ? s.map === true : s[k[0]] !== false;
+          return '<label class="f--check"><input type="checkbox" data-section="' + k[0] + '"' + (on ? ' checked' : '') + '> ' + esc(k[1]) + '</label>';
         }).join('') + '</div></div>';
       default:
         return '<label class="' + cls(f) + '">' + label(f) + '<input class="in" data-p="' + p + '" value="' + esc(v) + '"' + ph + '>' + hint(f) + '</label>';
@@ -378,6 +430,56 @@
         '<button type="button" data-act="del" data-list="' + key + '" data-i="' + i + '" aria-label="Hapus">×</button></span></div>' +
         '<div class="grid">' + L.fields.map(function (f) { return fieldHtml(f, key + '.' + i); }).join('') + '</div></div>';
     }).join('') + '<button type="button" class="btn btn--ghost btn--sm add" data-act="add" data-list="' + key + '">+ ' + esc(L.add) + '</button></div>';
+  }
+
+  function cropStyle(c) {
+    c = c || {};
+    var n = function (v, d) { v = parseFloat(v); return isFinite(v) ? v : d; };
+    var x = n(c.x, 50), y = n(c.y, 15), z = n(c.z, 1);
+    return 'object-position:' + x + '% ' + y + '%;transform:scale(' + z + ');transform-origin:' + x + '% ' + y + '%';
+  }
+  function setCrop(k, v) {
+    var c = getPath(state.cfg, 'cover.crop') || {};
+    c[k] = Math.round(v * 100) / 100;
+    setPath(state.cfg, 'cover.crop', c);
+    var img = $('.archp__frame img');
+    if (img) img.setAttribute('style', cropStyle(c));
+    var r = $('[data-crop="' + k + '"]');
+    if (r && document.activeElement !== r) r.value = c[k];
+    changed();
+  }
+  function bindArchDrag(form) {
+    var drag = null;
+    form.addEventListener('pointerdown', function (e) {
+      var fr = e.target.closest('[data-archdrag]');
+      if (!fr || !fr.querySelector('img')) return;
+      var c = getPath(state.cfg, 'cover.crop') || {};
+      drag = { fr: fr, sx: e.clientX, sy: e.clientY, x: parseFloat(c.x) || 50, y: c.y != null ? parseFloat(c.y) : 15, z: parseFloat(c.z) || 1 };
+      fr.setPointerCapture(e.pointerId);
+      fr.classList.add('is-drag');
+      e.preventDefault();
+    });
+    form.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var r = drag.fr.getBoundingClientRect();
+      var k = 160 / drag.z;
+      var nx = Math.max(0, Math.min(100, drag.x - (e.clientX - drag.sx) / r.width * k));
+      var ny = Math.max(0, Math.min(100, drag.y - (e.clientY - drag.sy) / r.height * k));
+      var c = getPath(state.cfg, 'cover.crop') || {};
+      c.x = Math.round(nx); c.y = Math.round(ny);
+      setPath(state.cfg, 'cover.crop', c);
+      drag.fr.querySelector('img').setAttribute('style', cropStyle(c));
+    });
+    var end = function () {
+      if (!drag) return;
+      drag.fr.classList.remove('is-drag');
+      drag = null;
+      var c = getPath(state.cfg, 'cover.crop') || {};
+      ['x', 'y'].forEach(function (k) { var r = $('[data-crop="' + k + '"]'); if (r) r.value = c[k]; });
+      changed();
+    };
+    form.addEventListener('pointerup', end);
+    form.addEventListener('pointercancel', end);
   }
 
   function renderForm() {
@@ -398,10 +500,13 @@
     var el = e.target;
     if (el.hasAttribute('data-section')) {
       state.cfg.sections = state.cfg.sections || {};
-      if (el.checked) delete state.cfg.sections[el.getAttribute('data-section')];
-      else state.cfg.sections[el.getAttribute('data-section')] = false;
+      var sk = el.getAttribute('data-section');
+      if (sk === 'map') { if (el.checked) state.cfg.sections.map = true; else delete state.cfg.sections.map; }
+      else if (el.checked) delete state.cfg.sections[sk];
+      else state.cfg.sections[sk] = false;
       return changed();
     }
+    if (el.hasAttribute('data-crop')) return setCrop(el.getAttribute('data-crop'), parseFloat(el.value));
     if (el.hasAttribute('data-color')) {
       var stc = state.cfg.style = state.cfg.style || {};
       stc.colors = Object.assign({}, T.resolveStyle(state.cfg).colors, stc.colors || {});
@@ -442,6 +547,7 @@
     else if (act === 'up' && i > 0) arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
     else if (act === 'down' && i < arr.length - 1) arr.splice(i + 1, 0, arr.splice(i, 1)[0]);
     else if (act === 'clear') setPath(state.cfg, b.getAttribute('data-target'), '');
+    else if (act === 'cropreset') { if (state.cfg.cover) delete state.cfg.cover.crop; }
     else if (act === 'pal') { state.cfg.style = state.cfg.style || {}; state.cfg.style.palette = b.getAttribute('data-id'); delete state.cfg.style.colors; }
     else if (act === 'mypaldel') {
       e.stopPropagation();
@@ -546,10 +652,10 @@
     } else if (el.hasAttribute('data-openvideo')) {
       var fv = files[0];
       var vext = /webm$/i.test(fv.name) ? 'webm' : 'mp4';
-      var vname = 'opening.' + vext;
+      var vname = (el.getAttribute('data-vname') || 'opening') + '.' + vext;
       putAsset(vname, fv);
       setPath(state.cfg, el.getAttribute('data-openvideo'), vname);
-      toast('Video pembuka siap: ' + vname + ' (' + kb(fv.size) + ')');
+      toast('Video siap: ' + vname + ' (' + kb(fv.size) + ')');
       renderForm(); changed();
     } else if (el.hasAttribute('data-audio')) {
       var f = files[0];
@@ -570,6 +676,7 @@
     c.media = c.media || {};
     ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg', 'backdrop', 'ornament', 'coupleArt', 'countdown'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
     c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
+    if (c.media.bg) Object.keys(c.media.bg).forEach(function (k) { if (c.media.bg[k] && c.media.bg[k] !== '-') c.media.bg[k] = resolveMedia(c.media.bg[k]); });
     if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
     ['groom', 'bride'].forEach(function (k) {
       var p = c.couple && c.couple[k];
@@ -581,7 +688,7 @@
   }
   function sendPreview() {
     if (!frameReady) return;
-    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: !$('#optCover').checked, keepTitle: true, noMusic: true } }, '*');
+    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: !$('#optCover').checked, keepTitle: true } }, '*');
   }
   function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 350); }
 
@@ -620,6 +727,7 @@
     var m = state.cfg.media || {}, list = [];
     ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg', 'backdrop', 'ornament', 'coupleArt', 'countdown'].forEach(function (k) { if (m[k]) list.push(m[k]); });
     (m.gallery || []).forEach(function (g) { list.push(g); });
+    if (m.bg) Object.keys(m.bg).forEach(function (k) { if (m.bg[k] && m.bg[k] !== '-') list.push(m.bg[k]); });
     if (m.video && !/^https?:/.test(m.video)) list.push(m.video);
     ['groom', 'bride'].forEach(function (k) { var ph = getPath(state.cfg, 'couple.' + k + '.photo'); if (ph) list.push(ph); });
     return list.filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -782,6 +890,7 @@
       onInput(e);
     });
     form.addEventListener('click', onClick);
+    bindArchDrag(form);
     form.addEventListener('toggle', function (e) {
       var d = e.target.closest('details');
       if (d) state.openSections[d.getAttribute('data-sec')] = d.open;
