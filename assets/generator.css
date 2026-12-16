@@ -176,3 +176,5 @@ textarea.in { resize: vertical; }
   .top__actions .btn { padding-left: 12px; padding-right: 12px; }
 }
 .gh [hidden] { display: none !important; }
+.gh__easy { margin: 4px 0 12px; padding-left: 20px; font-size: 13px; line-height: 1.6; display: grid; gap: 8px; }
+.gh__easy .btn { margin: 2px 0 4px; }

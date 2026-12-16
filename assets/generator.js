@@ -22,8 +22,14 @@
       localStorage.setItem(VENDOR_KEY, JSON.stringify({ baseUrl: cfg.baseUrl || '', endpoint: (cfg.rsvp && cfg.rsvp.endpoint) || '', credit: cfg.credit || {} }));
     } catch (e) { /* abaikan */ }
   }
+  /* Dibuka dari situs GitHub Pages (mis. di HP)? Alamat situs = alamat generator ini. */
+  function siteUrl() {
+    var m = /^(https:\/\/[\w-]+\.github\.io\/[\w.-]+)\//i.exec(location.href);
+    return m ? m[1] : '';
+  }
   function blank() {
     var v = vendorDefaults();
+    if (!v.baseUrl) v.baseUrl = siteUrl();
     return {
       theme: '1-jawa',
       slug: '',
@@ -829,6 +835,14 @@
     $('#ghForget').hidden = !g.token;
     $('#ghTarget').textContent = 'klien/' + (state.cfg.slug || 'slug') + '/';
   }
+  function ghTokenLink() {
+    var repo = ($('#ghRepo').value || ghRepoGuess() || '').split('/');
+    var q = 'name=' + encodeURIComponent('Generator Undangan ' + new Date().toISOString().slice(0, 10)) +
+      '&description=' + encodeURIComponent('Terbitkan undangan dari generator') +
+      (repo[0] ? '&target_name=' + encodeURIComponent(repo[0]) : '') +
+      '&expires_in=366&contents=write';
+    return 'https://github.com/settings/personal-access-tokens/new?' + q;
+  }
   function ghSave() {
     var g = ghSettings();
     var repo = $('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '').replace(/\/+$/, '');
@@ -1068,6 +1082,7 @@
   /* ======================= Init ======================= */
   function init() {
     loadDraft();
+    if (!state.cfg.baseUrl && siteUrl()) state.cfg.baseUrl = siteUrl();
     renderForm();
     updateExport();
 
@@ -1114,6 +1129,7 @@
     $('#ghSave').addEventListener('click', function () { ghSave().catch(function () {}); });
     $('#ghForget').addEventListener('click', ghForget);
     $('#ghOpen').addEventListener('click', ghOpen);
+    $('#ghMake').addEventListener('click', function () { window.open(ghTokenLink(), '_blank', 'noopener'); });
     $('#btnZip2').addEventListener('click', exportZip);
     $('#btnConfig').addEventListener('click', function () { if (canExport()) download('config.js', new Blob([fileConfig()], { type: 'text/javascript' })); });
     $('#btnIndex').addEventListener('click', function () { if (canExport()) download('index.html', new Blob([fileIndex()], { type: 'text/html' })); });

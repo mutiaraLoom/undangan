@@ -71,6 +71,12 @@
           <label class="f f--half"><span class="f__l">Repo GitHub</span><input class="in" id="ghRepo" placeholder="mutiaraLoom/undangan" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
           <label class="f f--half"><span class="f__l">Kunci GitHub (token)</span><input class="in" id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         </div>
+        <ol class="gh__easy">
+          <li>Tekan <button class="btn btn--sm" type="button" id="ghMake">Buat kunci di GitHub</button><br>
+            <span class="muted">Login GitHub jika diminta. Formulir sudah terisi otomatis. Di bagian <b>Repository access</b> pilih <b>Only select repositories</b> → <b>undangan</b>, lalu tekan tombol hijau <b>Generate token</b> di paling bawah.</span></li>
+          <li>Tekan ikon salin di samping kode <code>github_pat_…</code>, kembali ke halaman ini, tempel di kolom <b>Kunci GitHub</b> di atas.</li>
+          <li>Tekan <b>Simpan &amp; cek kunci</b>. Selesai, cukup sekali.</li>
+        </ol>
         <div class="row">
           <button class="btn btn--ghost btn--sm" type="button" id="ghSave">Simpan &amp; cek kunci</button>
           <button class="btn btn--ghost btn--sm" type="button" id="ghForget" hidden>Hapus kunci</button>
@@ -83,7 +89,7 @@
           <b>Revisi klien yang sudah terbit</b>
           <div class="in-row"><input class="in" id="ghOpenSlug" placeholder="slug klien, mis. budi-sari" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn btn--ghost btn--sm" type="button" id="ghOpen">Buka</button></div>
         </div>
-        <details class="gh__help"><summary>Cara membuat kunci GitHub (sekali saja)</summary>
+        <details class="gh__help"><summary>Cara manual membuat kunci (jika tombol di atas tidak berhasil)</summary>
           <ol class="muted steps">
             <li>Login GitHub, buka <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
             <li>Nama bebas (mis. "Generator HP"), masa berlaku mis. 1 tahun.</li>
