@@ -4,7 +4,7 @@ Satu repository GitHub Pages untuk **semua klien**. Tidak perlu server berbayar,
 Data RSVP dan ucapan masuk ke **Google Sheets** lewat Google Apps Script (gratis).
 
 ```
-https://<username>.github.io/<repo>/                      → katalog 7 tema + paket
+https://<username>.github.io/<repo>/                      → katalog 4 tema + paket
 https://<username>.github.io/<repo>/demo/1-jawa-klasik/    → demo live tiap tema
 https://<username>.github.io/<repo>/klien/dimas-sekar/     → undangan klien
 https://<username>.github.io/<repo>/klien/dimas-sekar/?to=Bapak%20Joko  → link tamu personal
@@ -16,7 +16,7 @@ https://<username>.github.io/<repo>/klien/dimas-sekar/?to=Bapak%20Joko  → link
 
 ```
 /
-├── index.html              Katalog (7 demo + paket). Isi diatur di catalog-config.js
+├── index.html              Katalog (4 demo + paket). Isi diatur di catalog-config.js
 ├── catalog-config.js       ← EDIT: nama brand, WhatsApp, harga paket, Google Form
 ├── generator.html          ← ALAT KERJA ANDA: buka lokal di browser, hasilkan file klien
 ├── preview.html            Dipakai generator untuk live preview (jangan dihapus)
@@ -25,8 +25,8 @@ https://<username>.github.io/<repo>/klien/dimas-sekar/?to=Bapak%20Joko  → link
 │   ├── invitation.css      Layout dasar semua tema
 │   ├── themes.js           Daftar tema (nama, font, warna, ornamen)
 │   └── page-template.js    Pembuat index.html klien (dipakai generator)
-├── themes/                 7 file CSS tema (1-jawa-klasik.css … 7-emerald-islami.css)
-├── demo/<tema>/            7 demo live (index.html + config.js)
+├── themes/                 4 file CSS tema (1-jawa, 2-sunda, 3-genz, 4-elegan)
+├── demo/<tema>/            4 demo live (index.html + config.js)
 ├── klien/<slug>/           Satu folder per klien: index.html + config.js + foto + musik
 ├── media/demo/             Foto & musik contoh untuk demo
 ├── apps-script/Code.gs     Kode backend RSVP (ditempel ke Google Apps Script)
@@ -128,7 +128,21 @@ Edit `catalog-config.js`: nama brand, nomor WhatsApp (format `628xxxx`), harga p
 Teks bawaan berbahasa Indonesia. Untuk mengganti label tertentu, isi objek `labels` di `config.js`
 (daftar kunci ada di bagian `LABELS` pada `engine/invitation.js`).
 
-### 4a. Adegan 2.5D (gratis, tanpa video)
+### Mengubah tampilan per klien (tanpa coding)
+
+Di `generator.html`, bagian **2. Tampilan (warna, huruf, ornamen)**:
+
+- **Warna**: klik salah satu preset (Cokelat Emas, Maroon Emas, Navy Emas, Pink Coquette, dll.) atau ubah 4 warna dasar
+  (utama, aksen/emas, latar terang, teks). Tombol, kartu, ornamen bunga, dan kartu rekening ikut berubah otomatis.
+  Kombinasi favorit bisa disimpan dengan **Simpan warna ini sebagai preset** (tersimpan di browser ini).
+- **Pasangan huruf**, **ornamen bunga** (Jawa / Sunda / Gen-Z / Elegan / tanpa), **latar belakang**
+  (slideshow foto, gambar ilustrasi, atau polos), **efek berjatuhan**, dan **animasi pembuka**.
+- **Klien tanpa foto**: isi *Karakter 2D pasangan* (PNG transparan) untuk cover, dan isi foto mempelai dengan gambar karakter 2D.
+- **Ornamen kustom**: upload PNG ornamen yang digambar di pojok kiri-atas; sudut lain dibalik otomatis.
+
+Semua pilihan tersimpan di `config.js` klien (`style: { palette, colors, font, ornament, backdrop }`).
+
+## 4a. Adegan 2.5D (gratis, tanpa video)
 
 Alternatif hemat untuk video pembuka. Cukup 2 gambar vertikal 9:16:
 - **Latar** (`scene-bg`): suasana tempat, misalnya pendopo, taman keraton, atau rumah adat.

@@ -4,13 +4,10 @@
   var C = window.CATALOG_CONFIG || {};
   var T = window.INVITATION_THEMES;
   var FONT = {
-    '1-jawa-klasik': "'Cormorant Garamond', serif",
-    '2-batik-magenta': "'Playfair Display', serif",
-    '3-modern-minimalis': "'Italiana', serif",
-    '4-rustic-sage': "'Libre Baskerville', serif",
-    '5-royal-navy': "'Cinzel', serif",
-    '6-floral-blush': "'Marcellus', serif",
-    '7-emerald-islami': "'Amiri', serif"
+    '1-jawa': "'Cormorant Garamond', serif",
+    '2-sunda': "'Cinzel', serif",
+    '3-genz': "'Playfair Display', serif",
+    '4-elegan': "'Cinzel', serif"
   };
 
   function esc(v) {

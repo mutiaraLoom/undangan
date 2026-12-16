@@ -1,20 +1,20 @@
 /*
- * Data undangan: Hafidz & Zahra
+ * Data undangan: Galih & Ratna
  * Dibuat dengan generator.html. Untuk mengubah, buka generator.html lalu "Buka config.js".
  */
 window.INVITATION_CONFIG = {
-  "theme": "7-emerald-islami",
-  "slug": "demo-7-emerald-islami",
+  "theme": "2-sunda",
+  "slug": "demo-2-sunda",
   "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
-    "title": "The Wedding of Hafidz & Zahra — Demo Emerald Islami",
-    "description": "Demo tema Emerald Islami. Hijau zamrud dan champagne dengan bingkai lengkung khas masjid."
+    "title": "The Wedding of Galih & Ratna — Demo Sunda Siger",
+    "description": "Demo tema Sunda Siger. Siger emas dan mega mendung dengan palet maroon yang anggun."
   },
   "couple": {
     "groom": {
-      "nickname": "Hafidz",
-      "fullName": "Hafidz Abdullah, Lc.",
+      "nickname": "Galih",
+      "fullName": "Galih Pratama, S.Hut.",
       "childOrder": "Putra pertama dari",
       "father": "XXX",
       "mother": "XXX",
@@ -22,8 +22,8 @@ window.INVITATION_CONFIG = {
       "photo": "../../media/demo/groom.webp"
     },
     "bride": {
-      "nickname": "Zahra",
-      "fullName": "Fatimah Az-Zahra, S.Pd.I.",
+      "nickname": "Ratna",
+      "fullName": "Ratna Sari Dewi, S.P.",
       "childOrder": "Putri kedua dari",
       "father": "XXX",
       "mother": "XXX",
@@ -34,7 +34,7 @@ window.INVITATION_CONFIG = {
   "events": [
     {
       "name": "Akad Nikah",
-      "date": "2027-03-24",
+      "date": "2027-03-09",
       "start": "08:00",
       "end": "10:00",
       "timezone": "WIB",
@@ -44,7 +44,7 @@ window.INVITATION_CONFIG = {
     },
     {
       "name": "Resepsi",
-      "date": "2027-03-24",
+      "date": "2027-03-09",
       "start": "11:00",
       "end": "14:00",
       "timezone": "WIB",
@@ -58,9 +58,9 @@ window.INVITATION_CONFIG = {
     "source": "QS. Ar-Rum : 21"
   },
   "media": {
-    "cover": "../../media/demo/couple-1.webp",
-    "hero": "../../media/demo/couple-2.webp",
-    "closing": "../../media/demo/couple-3.webp",
+    "cover": "../../media/demo/couple-2.webp",
+    "hero": "../../media/demo/couple-3.webp",
+    "closing": "../../media/demo/couple-1.webp",
     "gallery": [
       "../../media/demo/couple-1.webp",
       "../../media/demo/couple-2.webp",
@@ -96,15 +96,16 @@ window.INVITATION_CONFIG = {
       {
         "bank": "Bank XXX",
         "number": "1234567890",
-        "holder": "Hafidz Abdullah"
+        "holder": "Galih Pratama"
       }
     ],
     "address": {
-      "recipient": "Hafidz & Zahra",
+      "recipient": "Galih & Ratna",
       "phone": "",
       "text": "XXX (alamat pengiriman kado)"
     }
   },
+  "style": {},
   "rsvp": {
     "enabled": true,
     "endpoint": "",

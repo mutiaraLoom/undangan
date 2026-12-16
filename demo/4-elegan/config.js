@@ -1,20 +1,20 @@
 /*
- * Data undangan: Galih & Ratna
+ * Data undangan: Reza & Alya
  * Dibuat dengan generator.html. Untuk mengubah, buka generator.html lalu "Buka config.js".
  */
 window.INVITATION_CONFIG = {
-  "theme": "4-rustic-sage",
-  "slug": "demo-4-rustic-sage",
+  "theme": "4-elegan",
+  "slug": "demo-4-elegan",
   "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
-    "title": "The Wedding of Galih & Ratna — Demo Rustic Sage",
-    "description": "Demo tema Rustic Sage. Hijau sage dan kertas kraft dengan dedaunan yang tenang."
+    "title": "The Wedding of Reza & Alya — Demo Elegan Gold",
+    "description": "Demo tema Elegan Gold. Hitam-emas mewah dengan garis tipis — cocok untuk semua adat."
   },
   "couple": {
     "groom": {
-      "nickname": "Galih",
-      "fullName": "Galih Pratama, S.Hut.",
+      "nickname": "Reza",
+      "fullName": "Muhammad Reza Pahlevi, M.M.",
       "childOrder": "Putra pertama dari",
       "father": "XXX",
       "mother": "XXX",
@@ -22,8 +22,8 @@ window.INVITATION_CONFIG = {
       "photo": "../../media/demo/groom.webp"
     },
     "bride": {
-      "nickname": "Ratna",
-      "fullName": "Ratna Sari Dewi, S.P.",
+      "nickname": "Alya",
+      "fullName": "Alya Rahmadani, S.H.",
       "childOrder": "Putri kedua dari",
       "father": "XXX",
       "mother": "XXX",
@@ -96,15 +96,16 @@ window.INVITATION_CONFIG = {
       {
         "bank": "Bank XXX",
         "number": "1234567890",
-        "holder": "Galih Pratama"
+        "holder": "Muhammad Reza Pahlevi"
       }
     ],
     "address": {
-      "recipient": "Galih & Ratna",
+      "recipient": "Reza & Alya",
       "phone": "",
       "text": "XXX (alamat pengiriman kado)"
     }
   },
+  "style": {},
   "rsvp": {
     "enabled": true,
     "endpoint": "",

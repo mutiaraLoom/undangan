@@ -1,0 +1,9 @@
+/* Tema 1 — Jawa Pendopo: joglo, gunungan, ronce melati. Warna utama diatur dari panel "Tampilan". */
+:root {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23a7803f' stroke-width='1'%3E%3Cellipse cx='20' cy='9' rx='5' ry='8'/%3E%3Cellipse cx='20' cy='31' rx='5' ry='8'/%3E%3Cellipse cx='9' cy='20' rx='8' ry='5'/%3E%3Cellipse cx='31' cy='20' rx='8' ry='5'/%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%23a7803f'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 44px;
+  --radius: 18px;
+}
+.panel { background: color-mix(in srgb, var(--p-light) 88%, transparent); }
+.panel::before { outline: 1px solid var(--c-line); outline-offset: 4px; }
+.ttl__m { letter-spacing: .14em; }

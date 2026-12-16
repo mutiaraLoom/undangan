@@ -17,12 +17,9 @@ var BASE_URL = process.env.BASE_URL || 'https://mutiaraloom.github.io/undangan';
 
 var couples = [
   ['Arya', 'Raden Arya Wicaksana, S.T.', 'Laras', 'Larasati Ayu Pramesti, S.Pd.'],
-  ['Dimas', 'Dimas Prasetyo, S.Kom.', 'Sekar', 'Sekar Ayu Kinanti, S.E.'],
-  ['Bima', 'Bima Adiputra', 'Nadia', 'Nadia Kirana Putri'],
   ['Galih', 'Galih Pratama, S.Hut.', 'Ratna', 'Ratna Sari Dewi, S.P.'],
-  ['Reza', 'Muhammad Reza Pahlevi, M.M.', 'Alya', 'Alya Rahmadani, S.H.'],
-  ['Fajar', 'Fajar Nugroho', 'Citra', 'Citra Ayuningtyas'],
-  ['Hafidz', 'Hafidz Abdullah, Lc.', 'Zahra', 'Fatimah Az-Zahra, S.Pd.I.']
+  ['Bima', 'Bima Adiputra', 'Nadia', 'Nadia Kirana Putri'],
+  ['Reza', 'Muhammad Reza Pahlevi, M.M.', 'Alya', 'Alya Rahmadani, S.H.']
 ];
 var covers = ['couple-1.webp', 'couple-2.webp', 'couple-3.webp'];
 
@@ -62,6 +59,7 @@ function demoConfig(theme, i) {
       accounts: [{ bank: 'Bank XXX', number: '1234567890', holder: c[1].split(',')[0] }],
       address: { recipient: c[0] + ' & ' + c[2], phone: '', text: 'XXX (alamat pengiriman kado)' }
     },
+    style: {},
     rsvp: { enabled: true, endpoint: '', maxGuests: 5 },
     closing: { text: '', family: 'Keluarga Besar Kedua Mempelai' },
     labels: {},
@@ -82,8 +80,9 @@ function write(rel, content) {
 }
 
 console.log('Membuat demo…');
+fs.rmSync(path.join(ROOT, 'demo'), { recursive: true, force: true });
 var SCENES = {
-  '1-jawa-klasik': 'jawa-pendopo'
+  '1-jawa': 'jawa-pendopo'
 };
 
 THEMES.list.forEach(function (theme, i) {

@@ -17,7 +17,7 @@ window.CATALOG_CONFIG = {
       name: 'Paket Isi Mandiri',
       price: 'Rp 79.000',
       note: 'Isi data mandiri via Google Form',
-      features: ['Pilih 1 dari 7 tema', 'Nama tamu personal (link ?to=)', 'Hitung mundur & Save the Date', 'Peta Google Maps', 'RSVP + ucapan ke Google Sheets', 'Musik latar', 'Aktif 6 bulan'],
+      features: ['Pilih 1 dari 4 tema (warna bebas disesuaikan)', 'Nama tamu personal (link ?to=)', 'Hitung mundur & Save the Date', 'Peta Google Maps', 'RSVP + ucapan ke Google Sheets', 'Musik latar', 'Aktif 6 bulan'],
       highlight: false
     },
     {
@@ -37,7 +37,7 @@ window.CATALOG_CONFIG = {
   ],
 
   steps: [
-    { title: 'Pilih Tema', text: 'Lihat 7 demo live lalu pilih yang paling sesuai.' },
+    { title: 'Pilih Tema', text: 'Lihat 4 demo live lalu pilih yang paling sesuai.' },
     { title: 'Kirim Data', text: 'Kirim data mempelai, acara, dan foto lewat WhatsApp atau Google Form.' },
     { title: 'Kami Kerjakan', text: 'Undangan selesai 1–2 hari kerja, lengkap dengan link untuk setiap tamu.' },
     { title: 'Bagikan', text: 'Kirim link ke tamu. RSVP dan ucapan langsung masuk ke Google Sheets Anda.' }

@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '1.3.0';
+  var VERSION = '2.0.0';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -20,28 +20,30 @@
     introJawa: 'Sugeng Rawuh',
     introSunda: 'Wilujeng Sumping',
     introSkip: 'Ketuk untuk lewati',
-    heroEyebrow: 'We are getting married',
+    heroEyebrow: 'The Wedding of',
     coupleEyebrow: 'Mempelai',
-    coupleTitle: 'Bride & Groom',
+    coupleTitle: 'We Are|Getting Married',
+    groomLabel: 'The Groom',
+    brideLabel: 'The Bride',
     coupleIntro: 'Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami:',
     countdownEyebrow: 'Save the Date',
-    countdownTitle: 'Menuju Hari Bahagia',
+    countdownTitle: 'Save The|Date',
     countdownDone: 'Hari bahagia telah tiba. Terima kasih atas doa restunya.',
     days: 'Hari', hours: 'Jam', minutes: 'Menit', seconds: 'Detik',
-    saveDate: 'Simpan ke Google Calendar',
+    saveDate: 'Save the Date',
     eventEyebrow: 'Waktu & Tempat',
-    eventTitle: 'Rangkaian Acara',
+    eventTitle: 'Wedding|Event',
     until: 'Selesai',
     openMap: 'Buka Google Maps',
     mapEyebrow: 'Lokasi',
-    mapTitle: 'Petunjuk Arah',
+    mapTitle: 'Lokasi|Acara',
     storyEyebrow: 'Our Journey',
-    storyTitle: 'Kisah Kami',
+    storyTitle: 'Our|Love Story',
     galleryEyebrow: 'Moments',
-    galleryTitle: 'Galeri',
-    videoTitle: 'Video',
+    galleryTitle: 'Our|Moments',
+    videoTitle: 'Our|Video',
     rsvpEyebrow: 'RSVP',
-    rsvpTitle: 'Konfirmasi Kehadiran',
+    rsvpTitle: 'Konfirmasi|Kehadiran',
     rsvpIntro: 'Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami.',
     name: 'Nama Lengkap',
     attendance: 'Kehadiran',
@@ -58,18 +60,19 @@
     nameError: 'Mohon isi nama Anda.',
     demoNote: 'Mode demo: data hanya tersimpan di perangkat ini.',
     wishesEyebrow: 'Wedding Wishes',
-    wishesTitle: 'Ucapan & Doa',
+    wishesTitle: 'Wedding|Wishes',
     wishesCount: '{n} ucapan',
     wishesEmpty: 'Belum ada ucapan. Jadilah yang pertama!',
     giftEyebrow: 'Wedding Gift',
-    giftTitle: 'Wanna give us some gifts?',
+    giftTitle: 'Wedding|Gift',
     giftIntro: 'Doa restu Anda sudah lebih dari cukup. Namun jika ingin memberi tanda kasih, Anda dapat mengirimkannya melalui:',
     giftAddress: 'Kirim Kado',
     copy: 'Salin',
     copied: 'Berhasil disalin',
     closingEyebrow: 'Terima Kasih',
     closingText: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
-    closingSign: 'Kami yang berbahagia,'
+    closingSign: 'Kami yang berbahagia,',
+    closingTitle: 'Thank|You'
   };
 
   var ICON = {
@@ -83,7 +86,7 @@
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>'
   };
 
-  var state = { timers: [], cfg: null, L: LABELS, audio: null, wishes: [], gallery: [], globalBound: false };
+  var state = { timers: [], cfg: null, style: { backdrop: 'foto' }, orn: '', ornImg: '', L: LABELS, audio: null, wishes: [], gallery: [], globalBound: false };
 
   /* ======================= Utilitas ======================= */
   function esc(v) {
@@ -166,15 +169,45 @@
   }
 
   /* ======================= Render bagian ======================= */
-  function head(eyebrow, title, cfgTheme) {
-    return '<div class="sec-head reveal"><span class="divider">' + svg(cfgTheme.divider) + '</span>' +
-      (eyebrow ? '<p class="eyebrow">' + esc(eyebrow) + '</p>' : '') +
-      '<h2 class="sec-title">' + esc(title) + '</h2></div>';
+  // Judul campuran: "Script|SERIF" → huruf sambung menumpuk di atas huruf kapital.
+  function title(txt, cls) {
+    var p = String(txt || '').split('|');
+    return '<h2 class="ttl reveal' + (cls ? ' ' + cls : '') + '">' +
+      (p.length > 1 ? '<span class="ttl__s">' + esc(p[0]) + '</span><span class="ttl__m">' + esc(p.slice(1).join(' ')) + '</span>'
+        : '<span class="ttl__s ttl__s--solo">' + esc(p[0]) + '</span>') + '</h2>';
+  }
+  function head(eyebrow, ttl) {
+    return '<div class="sec-head">' + (eyebrow ? '<p class="eyebrow reveal">' + esc(eyebrow) + '</p>' : '') + title(ttl) + '</div>';
+  }
+  function divider(theme) { return '<span class="divider reveal">' + svg(theme.divider) + '</span>'; }
+  /** Ornamen sudut: SVG bawaan (sprite) atau PNG ornamen kustom dari klien. */
+  function orn(pos) {
+    if (state.ornImg) return '<img class="orn orn--' + pos + '" src="' + esc(state.ornImg) + '" alt="" aria-hidden="true">';
+    if (!state.orn) return '';
+    return '<svg class="orn orn--' + pos + '" viewBox="0 0 200 200" aria-hidden="true"><use href="#o-corner"/></svg>';
+  }
+  function corners(list) { return list.split(' ').map(orn).join(''); }
+  function crown() {
+    if (!state.orn) return '';
+    return '<div class="crown reveal reveal--zoom" aria-hidden="true">' + THEMES.ornament(state.orn, 'crown') + '</div>';
+  }
+  function garland() {
+    var g = state.orn && THEMES.ornament(state.orn, 'garland');
+    return g ? '<div class="garland" aria-hidden="true">' + g + '</div>' : '';
+  }
+  function panel(inner, opt) {
+    opt = opt || {};
+    return '<div class="panel' + (opt.arch ? ' panel--arch' : '') + (opt.crown && state.orn ? ' panel--crown' : '') + (opt.cls ? ' ' + opt.cls : '') + ' reveal' + (opt.anim ? ' reveal--' + opt.anim : '') + '">' +
+      (opt.corners === false ? '' : corners(opt.corners || 'tl br')) + (opt.crown ? crown() : '') +
+      '<div class="panel__in">' + inner + '</div></div>';
+  }
+  function sprite() {
+    if (!state.orn || state.ornImg) return '';
+    var inner = THEMES.ornament(state.orn, 'corner').replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    return '<svg class="sprite" width="0" height="0" aria-hidden="true"><defs><symbol id="o-corner" viewBox="0 0 200 200">' + inner + '</symbol></defs></svg>';
   }
   function emblem(cfg, theme) {
-    if (theme.monogram) {
-      return '<div class="emblem emblem--mono">' + svg(theme.emblem) + '<span class="emblem__mono">' + esc(initials(cfg)) + '</span></div>';
-    }
+    if (theme.emblem === 'crown') return '<div class="emblem">' + THEMES.ornament(state.orn || 'elegan', 'crown') + '</div>';
     return '<div class="emblem">' + svg(theme.emblem) + '</div>';
   }
   function img(src, alt, cls) {
@@ -182,28 +215,51 @@
     if (!u) return '<div class="ph ' + (cls || '') + '">Foto</div>';
     return '<img src="' + esc(u) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"' + (cls ? ' class="' + cls + '"' : '') + '>';
   }
+  function photos(cfg) {
+    return [get(cfg, 'media.hero'), get(cfg, 'media.cover')].concat(get(cfg, 'media.gallery') || []).map(safeUrl).filter(function (u, i, a) { return u && a.indexOf(u) === i; });
+  }
+  function illustration(cfg) { return safeUrl(get(cfg, 'media.backdrop') || get(cfg, 'media.sceneBg')); }
+
+  /* ---------- Latar tetap di belakang seluruh undangan ---------- */
+  function renderStage(cfg) {
+    var mode = state.style.backdrop, list = [];
+    if (mode === 'ilustrasi') list = [illustration(cfg)].filter(Boolean);
+    if (mode === 'foto' || (mode === 'ilustrasi' && !list.length)) list = photos(cfg).slice(0, 6);
+    if (mode === 'polos') list = [];
+    return '<div class="stage stage--' + (list.length ? mode : 'polos') + '" id="stage" aria-hidden="true">' +
+      list.map(function (u, i) { return '<div class="stage__slide' + (i === 0 ? ' is-on' : '') + '" style="background-image:' + cssUrl(u) + '"></div>'; }).join('') +
+      '<div class="stage__tint"></div></div>';
+  }
 
   function renderCover(cfg, theme, guest) {
     var ev = (cfg.events || [])[0] || {};
-    return '<section class="cover" id="cover" aria-label="Sampul undangan">' +
-      '<div class="cover__bg" style="background-image:' + cssUrl(get(cfg, 'media.cover')) + '"></div><div class="cover__shade"></div>' +
-      '<div class="cover__inner">' + emblem(cfg, theme) +
+    var photo = safeUrl(get(cfg, 'media.cover'));
+    var art = safeUrl(get(cfg, 'media.coupleArt'));
+    var bg = photo || illustration(cfg) || photos(cfg)[0] || '';
+    var gl = garland();
+    return '<section class="cover' + (photo ? '' : ' cover--art') + (gl ? ' cover--garland' : '') + '" id="cover" aria-label="Sampul undangan">' +
+      '<div class="cover__bg" style="background-image:' + cssUrl(bg) + '"></div>' +
+      (!photo && art ? '<img class="cover__art" src="' + esc(art) + '" alt="">' : '') +
+      '<div class="cover__shade"></div>' + gl + corners('tl br') +
+      '<div class="cover__inner"><div class="cover__top">' +
       '<p class="eyebrow">' + esc(t('coverEyebrow')) + '</p>' +
       '<h1 class="cover__names script">' + esc(get(cfg, 'couple.groom.nickname', 'XXX')) + '<span class="amp">&amp;</span>' + esc(get(cfg, 'couple.bride.nickname', 'XXX')) + '</h1>' +
-      '<p class="cover__date">' + esc(fmtShort(ev)) + '</p>' +
-      '<div class="cover__guest">' + esc(t('coverTo')) + '<strong>' + esc(guest || 'Tamu Undangan') + '</strong>' + (guest ? '<small>' + esc(t('coverNote')) + '</small>' : '') + '</div>' +
-      '<button type="button" class="btn" id="openBtn">' + ICON.mail + esc(t('openButton')) + '</button>' +
-      '</div></section>';
+      '<p class="cover__date">' + esc(fmtShort(ev)) + '</p></div><div class="cover__bottom">' +
+      '<div class="cover__guest"><span>' + esc(t('coverTo')) + '</span><strong>' + esc(guest || 'Tamu Undangan') + '</strong>' + (guest ? '<small>' + esc(t('coverNote')) + '</small>' : '') + '</div>' +
+      '<button type="button" class="btn btn--glow" id="openBtn">' + ICON.mail + esc(t('openButton')) + '</button>' +
+      '</div></div></section>';
   }
 
-  function renderHero(cfg) {
+  function renderHero(cfg, theme) {
     var ev = (cfg.events || [])[0] || {};
     var vid = safeUrl(get(cfg, 'media.openingVideo'));
     var poster = safeUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover'));
     var sBg = !vid && safeUrl(get(cfg, 'media.sceneBg'));
     var sFg = sBg && safeUrl(get(cfg, 'media.sceneFg'));
+    var art = !poster && safeUrl(get(cfg, 'media.coupleArt'));
     return '<section class="hero' + (vid ? ' hero--video' : sBg ? ' hero--scene' : '') + '" id="home">' +
-      '<div class="hero__bg" style="background-image:' + cssUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover')) + '"></div>' +
+      '<div class="hero__bg" style="background-image:' + cssUrl(poster || illustration(cfg)) + '"></div>' +
+      (art && !sBg && !vid ? '<img class="hero__art" src="' + esc(art) + '" alt="">' : '') +
       (sBg ? '<div class="scene" id="scene"><div class="scene__bg" style="background-image:' + cssUrl(sBg) + '"></div>' +
         '<div class="scene__glow"></div>' +
         (sFg ? '<div class="scene__fg" style="background-image:' + cssUrl(sFg) + '"></div>' : '') + '</div>' : '') +
@@ -212,87 +268,110 @@
         ' src="' + esc(vid) + '"></video>' : '') +
       '<div class="hero__shade"></div>' +
       '<div class="hero__inner"><p class="eyebrow">' + esc(t('heroEyebrow')) + '</p>' +
-      '<h2 class="hero__names script">' + esc(coupleText(cfg)) + '</h2>' +
+      '<h2 class="hero__names script">' + esc(get(cfg, 'couple.groom.nickname', 'XXX')) + '<span class="amp">&amp;</span>' + esc(get(cfg, 'couple.bride.nickname', 'XXX')) + '</h2>' +
       '<p class="hero__date">' + esc(fmtDay(ev, cfg)) + '</p></div><span class="scroll-hint" aria-hidden="true"></span></section>';
   }
 
   function renderQuote(cfg, theme) {
     var q = cfg.quote || {};
     if (!q.text) return '';
-    return '<section class="sec quote"><div class="reveal"><span class="divider">' + svg(theme.divider) + '</span>' +
-      '<p class="quote__text">' + esc(q.text) + '</p>' + (q.source ? '<p class="quote__src">' + esc(q.source) + '</p>' : '') + '</div></section>';
+    return '<section class="sec quote">' + panel(emblem(cfg, theme) +
+      '<p class="quote__text reveal">' + esc(q.text) + '</p>' + (q.source ? '<p class="quote__src reveal">' + esc(q.source) + '</p>' : ''), { arch: true, anim: 'zoom' }) + '</section>';
   }
 
-  function person(p, fallbackOrder) {
+  function person(p, kind) {
     p = p || {};
     var ig = (p.instagram || '').replace(/^@/, '').replace(/[^\w.]/g, '');
-    return '<div class="person reveal">' +
-      '<div class="person__photo">' + img(p.photo, p.fullName) + '</div>' +
-      '<h3 class="person__name script">' + esc(p.nickname || 'XXX') + '</h3>' +
-      '<p class="person__full">' + esc(p.fullName || 'XXX') + '</p>' +
-      '<p class="person__parents">' + esc(p.childOrder || fallbackOrder) + '<b>Bapak ' + esc(p.father || 'XXX') + '</b><b>&amp; Ibu ' + esc(p.mother || 'XXX') + '</b></p>' +
-      (ig ? '<a class="person__ig" href="https://instagram.com/' + esc(ig) + '" target="_blank" rel="noopener">' + ICON.ig + '@' + esc(ig) + '</a>' : '') +
-      '</div>';
+    var u = safeUrl(p.photo);
+    var left = kind === 'groom';
+    return '<section class="sec sec--person" id="' + kind + '">' +
+      '<div class="frame reveal reveal--' + (left ? 'left' : 'right') + '"><div class="frame__arch">' +
+      (u ? '<img src="' + esc(u) + '" alt="' + esc(p.fullName || p.nickname || '') + '" loading="lazy" decoding="async">'
+        : '<span class="frame__mono script">' + esc((p.nickname || 'X').charAt(0)) + '</span>') +
+      '</div>' + corners(left ? 'bl tr' : 'br tl') + '</div>' +
+      panel('<p class="eyebrow reveal">' + esc(t(left ? 'groomLabel' : 'brideLabel')) + '</p>' +
+        '<h3 class="person__name script reveal">' + esc(p.nickname || 'XXX') + '</h3>' +
+        '<p class="person__full reveal">' + esc(p.fullName || 'XXX') + '</p>' +
+        '<p class="person__parents reveal">' + esc(p.childOrder || (left ? 'Putra dari' : 'Putri dari')) + '<b>Bapak ' + esc(p.father || 'XXX') + '</b><b>&amp; Ibu ' + esc(p.mother || 'XXX') + '</b></p>' +
+        (ig ? '<a class="btn btn--sm reveal" href="https://instagram.com/' + esc(ig) + '" target="_blank" rel="noopener">' + ICON.ig + '@' + esc(ig) + '</a>' : ''),
+        { corners: false, cls: 'panel--person', anim: 'up' }) +
+      '</section>';
   }
   function renderCouple(cfg, theme) {
-    return '<section class="sec sec--alt" id="couple">' + head(t('coupleEyebrow'), t('coupleTitle'), theme) +
-      '<p class="lead reveal" style="margin:-16px auto 34px">' + esc(t('coupleIntro')) + '</p>' +
-      '<div class="couple">' + person(get(cfg, 'couple.groom'), 'Putra dari') +
-      '<div class="couple__amp script reveal">&amp;</div>' + person(get(cfg, 'couple.bride'), 'Putri dari') + '</div></section>';
+    return '<section class="sec" id="couple">' + panel(title(t('coupleTitle')) + divider(theme) +
+      '<p class="lead reveal">' + esc(t('coupleIntro')) + '</p>', { crown: true }) + '</section>' +
+      person(get(cfg, 'couple.groom'), 'groom') +
+      '<div class="couple__amp script reveal reveal--zoom" aria-hidden="true">&amp;</div>' +
+      person(get(cfg, 'couple.bride'), 'bride');
   }
 
   function renderCountdown(cfg, theme) {
     var ev = (cfg.events || [])[0] || {};
-    var box = function (k) { return '<div class="countdown__box"><span class="countdown__num" data-cd="' + k + '">00</span><span class="countdown__lbl">' + esc(t(k)) + '</span></div>'; };
-    return '<section class="sec" id="countdown">' + head(t('countdownEyebrow'), t('countdownTitle'), theme) +
-      '<div class="reveal"><div class="countdown" id="countdown-grid">' + box('days') + box('hours') + box('minutes') + box('seconds') + '</div>' +
-      '<a class="date-link" href="' + esc(calendarLink(ev, cfg)) + '" target="_blank" rel="noopener" title="' + esc(t('saveDate')) + '">' + esc(fmtDay(ev, cfg)) + '</a>' +
-      '<div class="btn-row"><a class="btn" href="' + esc(calendarLink(ev, cfg)) + '" target="_blank" rel="noopener">' + ICON.cal + esc(t('saveDate')) + '</a></div></div></section>';
+    var gal = get(cfg, 'media.gallery') || [];
+    var bg = safeUrl(get(cfg, 'media.countdown') || gal[1] || gal[0] || get(cfg, 'media.hero') || get(cfg, 'media.cover'));
+    var box = function (k, i) { return '<div class="countdown__box reveal reveal--zoom" style="--d:' + (i * .12) + 's"><span class="countdown__num" data-cd="' + k + '">00</span><span class="countdown__lbl">' + esc(t(k)) + '</span></div>'; };
+    return '<section class="sec sec--photo" id="countdown">' +
+      '<div class="sec__bg" style="background-image:' + cssUrl(bg || illustration(cfg)) + '"></div><div class="sec__shade"></div>' +
+      '<div class="sec__in">' + title(t('countdownTitle'), 'ttl--light') +
+      '<p class="countdown__date reveal">' + esc(fmtDay(ev, cfg)) + '</p>' +
+      '<div class="countdown" id="countdown-grid">' + ['days', 'hours', 'minutes', 'seconds'].map(box).join('') + '</div>' +
+      '<div class="btn-row reveal"><a class="btn btn--light" href="' + esc(calendarLink(ev, cfg)) + '" target="_blank" rel="noopener">' + ICON.cal + esc(t('saveDate')) + '</a></div>' +
+      '</div></section>';
   }
 
+  function dateParts(ev, cfg) {
+    if (!ev.date) return { dow: 'XXX', d: 'XX', m: 'XXX', y: 'XXXX' };
+    var d = new Date(ev.date + 'T12:00:00Z');
+    if (isNaN(d)) return { dow: '', d: ev.date, m: '', y: '' };
+    var f = function (o) { return new Intl.DateTimeFormat(cfg.locale || 'id-ID', Object.assign({ timeZone: 'UTC' }, o)).format(d); };
+    return { dow: f({ weekday: 'long' }), d: f({ day: '2-digit' }), m: f({ month: 'long' }), y: f({ year: 'numeric' }) };
+  }
   function renderEvents(cfg, theme) {
     var list = cfg.events || [];
     if (!list.length) return '';
-    var cards = list.map(function (ev) {
-      return '<article class="card event reveal">' +
-        '<h3 class="event__name script">' + esc(ev.name || 'Acara') + '</h3>' +
-        '<a class="event__day" href="' + esc(calendarLink(ev, cfg)) + '" target="_blank" rel="noopener" style="text-decoration:none">' + esc(fmtDay(ev, cfg)) + '</a>' +
-        '<p class="event__time">' + esc(fmtTime(ev)) + '</p>' +
+    var cards = list.map(function (ev, i) {
+      var p = dateParts(ev, cfg);
+      return panel('<h3 class="event__name script reveal">' + esc(ev.name || 'Acara') + '</h3>' +
+        '<a class="event__date reveal" href="' + esc(calendarLink(ev, cfg)) + '" target="_blank" rel="noopener" title="' + esc(t('saveDate')) + '">' +
+        '<span class="event__dow">' + esc(p.dow) + '</span><span class="event__d">' + esc(p.d) + '</span><span class="event__my">' + esc(p.m) + '<br>' + esc(p.y) + '</span></a>' +
+        '<p class="event__time reveal">' + esc(fmtTime(ev)) + '</p>' +
         '<div class="event__sep"></div>' +
-        '<p class="event__venue">' + esc(ev.venue || 'XXX') + '</p>' +
-        '<a class="event__addr" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + esc(ev.address || 'XXX') + '</a>' +
-        '<div class="btn-row"><a class="btn btn--sm" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + ICON.map + esc(t('openMap')) + '</a>' +
-        '<a class="btn btn--sm btn--ghost" href="' + esc(calendarLink(ev, cfg)) + '" target="_blank" rel="noopener">' + ICON.cal + 'Save the Date</a></div>' +
-        '</article>';
+        '<p class="event__venue reveal">' + esc(ev.venue || 'XXX') + '</p>' +
+        '<a class="event__addr reveal" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + esc(ev.address || 'XXX') + '</a>' +
+        '<div class="btn-row reveal"><a class="btn btn--sm" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + ICON.map + esc(t('openMap')) + '</a></div>',
+        { arch: true, crown: i === 0, corners: i % 2 ? 'tr bl' : 'tl br', anim: i % 2 ? 'right' : 'left' });
     }).join('');
-    return '<section class="sec sec--alt" id="event">' + head(t('eventEyebrow'), t('eventTitle'), theme) + '<div class="events">' + cards + '</div></section>';
+    return '<section class="sec" id="event">' + head('', t('eventTitle')) + '<div class="events">' + cards + '</div></section>';
   }
 
   function renderMap(cfg, theme) {
     var ev = (cfg.events || [])[cfg.mapEventIndex || 0] || (cfg.events || [])[0];
     if (!ev) return '';
-    return '<section class="sec" id="map">' + head(t('mapEyebrow'), t('mapTitle'), theme) +
-      '<div class="reveal"><div class="map-frame"><iframe title="Peta lokasi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + esc(mapsEmbed(ev)) + '"></iframe></div>' +
+    return '<section class="sec" id="map">' + panel(title(t('mapTitle')) +
+      '<div class="map-frame reveal"><iframe title="Peta lokasi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + esc(mapsEmbed(ev)) + '"></iframe></div>' +
       '<p class="event__venue" style="margin-top:18px">' + esc(ev.venue || 'XXX') + '</p>' +
       '<a class="event__addr" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + esc(ev.address || 'XXX') + '</a>' +
-      '<div class="btn-row"><a class="btn" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + ICON.map + esc(t('openMap')) + '</a></div></div></section>';
+      '<div class="btn-row"><a class="btn" href="' + esc(mapsLink(ev)) + '" target="_blank" rel="noopener">' + ICON.map + esc(t('openMap')) + '</a></div>', { corners: 'tr bl' }) + '</section>';
   }
 
   function renderStory(cfg, theme) {
     var list = (cfg.loveStory || []).filter(function (s) { return s && (s.title || s.text); });
     if (!list.length) return '';
-    return '<section class="sec sec--alt" id="story">' + head(t('storyEyebrow'), t('storyTitle'), theme) + '<div class="story">' +
-      list.map(function (s) {
-        return '<div class="story__item reveal"><div class="story__year">' + esc(s.year) + '</div><h3 class="story__title">' + esc(s.title) + '</h3><p class="story__text">' + esc(s.text) + '</p></div>';
-      }).join('') + '</div></section>';
+    return '<section class="sec" id="story">' + panel(title(t('storyTitle')) + '<div class="story">' +
+      list.map(function (s, i) {
+        return '<div class="story__item reveal" style="--d:' + (i * .1) + 's"><div class="story__year">' + esc(s.year) + '</div><h3 class="story__title">' + esc(s.title) + '</h3><p class="story__text">' + esc(s.text) + '</p></div>';
+      }).join('') + '</div>', { arch: true, crown: true }) + '</section>';
   }
 
   function renderGallery(cfg, theme) {
     state.gallery = (get(cfg, 'media.gallery') || []).map(safeUrl).filter(Boolean);
     if (!state.gallery.length) return '';
-    return '<section class="sec" id="gallery">' + head(t('galleryEyebrow'), t('galleryTitle'), theme) + '<div class="gallery reveal">' +
-      state.gallery.map(function (src, i) { return '<button type="button" data-lb="' + i + '" aria-label="Lihat foto ' + (i + 1) + '">' + img(src, 'Galeri ' + (i + 1)) + '</button>'; }).join('') +
-      '</div></section>';
+    var strip = state.gallery.concat(state.gallery).map(function (src) { return '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'; }).join('');
+    return '<section class="sec" id="gallery">' + head('', t('galleryTitle')) +
+      '<div class="strip reveal" aria-hidden="true"><div class="strip__track" style="--n:' + state.gallery.length + '">' + strip + '</div></div>' +
+      panel('<div class="gallery">' +
+        state.gallery.map(function (src, i) { return '<button type="button" class="reveal reveal--zoom" style="--d:' + (i % 3 * .1) + 's" data-lb="' + i + '" aria-label="Lihat foto ' + (i + 1) + '">' + img(src, 'Galeri ' + (i + 1)) + '</button>'; }).join('') +
+        '</div>', { corners: 'tr bl', cls: 'panel--tight' }) + '</section>';
   }
 
   function youtubeId(u) {
@@ -308,7 +387,7 @@
     } else {
       inner = '<video controls playsinline preload="none" poster="' + esc(safeUrl(get(cfg, 'media.hero') || get(cfg, 'media.cover'))) + '" src="' + esc(safeUrl(v)) + '"></video>';
     }
-    return '<section class="sec sec--alt" id="video">' + head('', t('videoTitle'), theme) + '<div class="video reveal">' + inner + '</div></section>';
+    return '<section class="sec" id="video">' + panel(title(t('videoTitle')) + '<div class="video reveal">' + inner + '</div>', { cls: 'panel--tight' }) + '</section>';
   }
 
   function renderRsvp(cfg, theme, guest) {
@@ -316,9 +395,9 @@
     var opts = '';
     for (var i = 1; i <= max; i++) opts += '<option value="' + i + '">' + i + ' ' + esc(t('person')) + '</option>';
     var demo = !get(cfg, 'rsvp.endpoint');
-    return '<section class="sec" id="rsvp">' + head(t('rsvpEyebrow'), t('rsvpTitle'), theme) +
-      '<p class="lead reveal" style="margin:-16px auto 28px">' + esc(t('rsvpIntro')) + '</p>' +
-      '<form class="card form reveal" id="rsvpForm" novalidate>' +
+    return '<section class="sec" id="rsvp">' + panel(title(t('rsvpTitle')) +
+      '<p class="lead reveal">' + esc(t('rsvpIntro')) + '</p>' +
+      '<form class="form reveal" id="rsvpForm" novalidate>' +
       '<div class="field"><label for="f-name">' + esc(t('name')) + '</label><input class="input" id="f-name" name="name" maxlength="80" autocomplete="name" required value="' + esc(guest || '') + '"></div>' +
       '<div class="field"><span class="label">' + esc(t('attendance')) + '</span><div class="choice">' +
       '<input type="radio" id="f-yes" name="attendance" value="Hadir" checked><label for="f-yes">' + esc(t('attending')) + '</label>' +
@@ -329,13 +408,13 @@
       '<button class="btn" type="submit">' + esc(t('send')) + '</button>' +
       '<p class="form__msg" id="rsvpMsg" role="status" aria-live="polite"></p>' +
       (demo ? '<p class="note">' + esc(t('demoNote')) + '</p>' : '') +
-      '</form></section>';
+      '</form>', { arch: true, crown: true }) + '</section>';
   }
 
   function renderWishes(cfg, theme) {
-    return '<section class="sec sec--alt" id="wishes">' + head(t('wishesEyebrow'), t('wishesTitle'), theme) +
+    return '<section class="sec" id="wishes">' + panel(title(t('wishesTitle')) +
       '<p class="wishes__count" id="wishCount"></p>' +
-      '<div class="wishes reveal" id="wishList"><div class="wishes__empty">…</div></div></section>';
+      '<div class="wishes" id="wishList"><div class="wishes__empty">…</div></div>', { corners: 'tr bl' }) + '</section>';
   }
 
   function renderGift(cfg, theme) {
@@ -343,33 +422,35 @@
     var accounts = (g.accounts || []).filter(function (a) { return a && (a.number || a.bank); });
     var addr = g.address || {};
     if (!accounts.length && !addr.text) return '';
-    var cards = accounts.map(function (a) {
-      return '<div class="card reveal"><p class="gift__bank">' + esc(a.bank || 'Bank') + '</p>' +
-        '<p class="gift__num">' + esc(a.number || 'XXX') + '</p><p class="gift__holder">a.n. ' + esc(a.holder || 'XXX') + '</p>' +
-        '<button type="button" class="btn btn--sm btn--ghost" data-copy="' + esc(String(a.number || '').replace(/\s/g, '')) + '">' + ICON.copy + esc(t('copy')) + '</button></div>';
+    var cards = accounts.map(function (a, i) {
+      return '<div class="bank reveal reveal--' + (i % 2 ? 'right' : 'left') + '"><div class="bank__top"><span class="bank__chip"></span><span class="bank__name">' + esc(a.bank || 'Bank') + '</span></div>' +
+        '<p class="bank__num">' + esc(a.number || 'XXX') + '</p><p class="bank__holder">a.n. ' + esc(a.holder || 'XXX') + '</p>' +
+        '<button type="button" class="btn btn--sm btn--light" data-copy="' + esc(String(a.number || '').replace(/\s/g, '')) + '">' + ICON.copy + esc(t('copy')) + '</button></div>';
     }).join('');
     if (addr.text) {
       var full = [addr.recipient, addr.phone, addr.text].filter(Boolean).join('\n');
-      cards += '<div class="card reveal"><p class="gift__bank">' + esc(t('giftAddress')) + '</p>' +
-        (addr.recipient ? '<p class="event__venue" style="margin-top:8px">' + esc(addr.recipient) + (addr.phone ? ' · ' + esc(addr.phone) : '') + '</p>' : '') +
+      cards += '<div class="gift__addr-box reveal"><p class="eyebrow">' + esc(t('giftAddress')) + '</p>' +
+        (addr.recipient ? '<p class="event__venue">' + esc(addr.recipient) + (addr.phone ? ' · ' + esc(addr.phone) : '') + '</p>' : '') +
         '<p class="gift__addr">' + esc(addr.text) + '</p>' +
         '<button type="button" class="btn btn--sm btn--ghost" data-copy="' + esc(full) + '">' + ICON.copy + esc(t('copy')) + '</button></div>';
     }
-    return '<section class="sec" id="gift">' + head(t('giftEyebrow'), g.title || t('giftTitle'), theme) +
-      '<p class="lead reveal" style="margin:-16px auto 28px">' + esc(g.intro || t('giftIntro')) + '</p>' +
-      '<div class="gifts">' + cards + '</div></section>';
+    var ttl = g.title && g.title !== 'Wanna give us some gifts?' ? g.title : t('giftTitle');
+    return '<section class="sec" id="gift">' + panel(title(ttl) +
+      '<p class="lead reveal">' + esc(g.intro || t('giftIntro')) + '</p>' +
+      '<div class="gifts">' + cards + '</div>', { arch: true, crown: true }) + '</section>';
   }
 
   function renderClosing(cfg, theme) {
-    var photo = get(cfg, 'media.closing') || get(cfg, 'media.cover');
-    return '<section class="sec sec--alt" id="closing">' +
-      (photo ? '<div class="closing__photo reveal">' + img(photo, coupleText(cfg)) + '</div>' : '') +
-      head(t('closingEyebrow'), 'Thank You', theme) +
+    var gal = get(cfg, 'media.gallery') || [];
+    var photo = safeUrl(get(cfg, 'media.closing') || gal[gal.length - 1] || get(cfg, 'media.cover'));
+    return '<section class="sec sec--photo sec--closing" id="closing">' +
+      '<div class="sec__bg" style="background-image:' + cssUrl(photo || illustration(cfg)) + '"></div><div class="sec__shade"></div>' + garland() +
+      '<div class="sec__in">' + title(t('closingTitle'), 'ttl--light') +
       '<p class="closing__text reveal">' + esc(get(cfg, 'closing.text') || t('closingText')) + '</p>' +
-      '<p class="lead reveal">' + esc(t('closingSign')) + '</p>' +
-      '<p class="closing__names script reveal">' + esc(coupleText(cfg)) + '</p>' +
-      (get(cfg, 'closing.family') ? '<p class="lead reveal">' + esc(cfg.closing.family) + '</p>' : '') +
-      '</section>';
+      '<p class="closing__sign reveal">' + esc(t('closingSign')) + '</p>' +
+      '<p class="closing__names script reveal reveal--zoom">' + esc(coupleText(cfg)) + '</p>' +
+      (get(cfg, 'closing.family') ? '<p class="closing__sign reveal">' + esc(cfg.closing.family) + '</p>' : '') +
+      '</div></section>';
   }
 
   function renderFooter(cfg) {
@@ -384,9 +465,9 @@
     var s = cfg.sections || {};
     var show = function (k) { return s[k] !== false; };
     var guest = opts.guest;
-    var html = '';
+    var html = sprite();
     if (!opts.skipCover) html += renderCover(cfg, theme, guest);
-    html += '<div class="inv" id="inv"><main>' + renderHero(cfg);
+    html += '<div class="inv" id="inv">' + renderStage(cfg) + '<main>' + renderHero(cfg, theme);
     if (show('quote')) html += renderQuote(cfg, theme);
     if (show('couple')) html += renderCouple(cfg, theme);
     if (show('countdown')) html += renderCountdown(cfg, theme);
@@ -406,6 +487,19 @@
     }
     html += '<div class="toast" id="toast" role="status"></div>';
     return html;
+  }
+
+  /* ---------- Slideshow latar (Ken Burns) ---------- */
+  function setupStage(app) {
+    var slides = app.querySelectorAll('.stage__slide');
+    if (slides.length < 2 || reducedMotion()) return;
+    var i = 0;
+    every(6500, function () {
+      if (document.hidden) return;
+      slides[i].classList.remove('is-on');
+      i = (i + 1) % slides.length;
+      slides[i].classList.add('is-on');
+    });
   }
 
   /* ======================= Interaksi ======================= */
@@ -799,18 +893,35 @@
   }
 
   /* ======================= Tema & mount ======================= */
-  function applyTheme(id) {
-    var theme = THEMES ? THEMES.get(id) : null;
+  function applyTheme(cfg) {
+    var theme = THEMES ? THEMES.get(cfg.theme) : null;
     if (!theme) return;
+    var S = state.style = THEMES.resolveStyle(cfg);
     var href = BASE + 'themes/' + theme.id + '.css?v=' + VERSION;
     var link = document.getElementById('theme-css');
     if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; link.id = 'theme-css'; document.head.appendChild(link); }
     if (link.getAttribute('data-theme') !== theme.id) { link.href = href; link.setAttribute('data-theme', theme.id); }
     var fonts = document.getElementById('theme-fonts');
-    var fUrl = THEMES.fontsUrl(theme);
+    var fUrl = THEMES.fontsUrl(S.font);
     if (!fonts) { fonts = document.createElement('link'); fonts.rel = 'stylesheet'; fonts.id = 'theme-fonts'; document.head.appendChild(fonts); }
     if (fonts.getAttribute('href') !== fUrl) fonts.href = fUrl;
-    document.documentElement.setAttribute('data-theme', theme.id);
+    // Warna & huruf dari panel "Tampilan" → variabel CSS (menimpa bawaan tema).
+    var root = document.documentElement;
+    root.setAttribute('data-theme', theme.id);
+    root.setAttribute('data-orn', S.ornament);
+    root.style.setProperty('--p-dark', S.colors.dark);
+    root.style.setProperty('--p-accent', S.colors.accent);
+    root.style.setProperty('--p-light', S.colors.light);
+    root.style.setProperty('--p-ink', S.colors.ink);
+    root.style.setProperty('--f-display', S.font.display);
+    root.style.setProperty('--f-script', S.font.script);
+    root.style.setProperty('--f-body', S.font.body);
+    root.style.setProperty('--f-quote', S.font.q || S.font.display);
+    root.style.setProperty('--w-display', String(S.font.w || 500));
+    state.orn = S.ornament === 'none' ? '' : S.ornament;
+    state.ornImg = state.orn ? safeUrl(get(cfg, 'media.ornament')) : '';
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = S.colors.dark;
   }
 
   function guestFromUrl() {
@@ -831,13 +942,14 @@
     state.wishes = [];
     if (!opts.guest) opts.guest = guestFromUrl();
 
-    applyTheme(cfg.theme);
+    applyTheme(cfg);
     var app = document.getElementById('app');
     if (!app) { app = document.createElement('div'); app.id = 'app'; document.body.appendChild(app); }
     app.innerHTML = render(cfg, opts);
     if (!opts.keepTitle) document.title = (cfg.meta && cfg.meta.title) || ('The Wedding of ' + coupleText(cfg));
 
     setupMusic(app);
+    setupStage(app);
     setupOpeningVideo(app);
     setupScene(app);
     setupCover(app, opts);

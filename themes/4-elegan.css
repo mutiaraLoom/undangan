@@ -1,0 +1,29 @@
+/* Tema 4 — Elegan Gold: panel gelap berkilau emas. Warna utama diatur dari panel "Tampilan". */
+:root {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23d4b06a' stroke-width='1'%3E%3Cpath d='M28 0L56 28 28 56 0 28z'/%3E%3Cpath d='M28 10L46 28 28 46 10 28z'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 56px;
+  --radius: 4px;
+  --arch: 999px 999px 4px 4px;
+  --c-card: color-mix(in srgb, var(--p-dark) 86%, transparent);
+  --c-heading: color-mix(in srgb, var(--p-accent) 80%, #fff);
+  --c-accent-deep: var(--p-accent);
+  --c-text: color-mix(in srgb, var(--p-light) 88%, transparent);
+  --c-muted: color-mix(in srgb, var(--p-light) 62%, transparent);
+  --c-btn: var(--p-accent);
+  --c-btn-ink: var(--p-dark);
+  --c-input: color-mix(in srgb, var(--p-light) 10%, transparent);
+  --c-surface: color-mix(in srgb, var(--p-dark) 70%, var(--p-accent));
+  --stage-tint: color-mix(in srgb, var(--p-dark) 55%, transparent);
+}
+.panel::before { border-radius: 2px; inset: 10px; }
+.panel--arch::before { border-radius: 999px 999px 2px 2px; }
+.input { color: var(--p-light); }
+.input option { color: #222; }
+.choice label { color: var(--p-light); }
+.wish { background: color-mix(in srgb, var(--p-light) 8%, transparent); }
+.frame__arch { border-radius: 999px 999px 4px 4px; }
+.frame__arch img, .frame__mono { border-radius: 999px 999px 2px 2px; border-color: var(--p-dark); }
+.ttl__m { letter-spacing: .2em; }
+.gift__addr-box { color: var(--c-text); }
+.crown { width: 110px; margin-left: -55px; top: 30px; }
+.panel--crown .panel__in { padding-top: 104px; }

@@ -24,7 +24,7 @@
     opts = opts || {};
     var themes = opts.themes;
     var theme = themes ? themes.get(cfg.theme) : { id: cfg.theme, fonts: '' };
-    var v = opts.version || '1.3.0';
+    var v = opts.version || '2.0.0';
     var folder = opts.folder || 'klien';
     var g = (cfg.couple && cfg.couple.groom && cfg.couple.groom.nickname) || 'XXX';
     var b = (cfg.couple && cfg.couple.bride && cfg.couple.bride.nickname) || 'XXX';
@@ -35,7 +35,7 @@
     var ogImage = '';
     if (/^https?:/i.test(cover)) ogImage = cover;
     else if (cover && pageUrl) ogImage = new URL(cover, pageUrl).href;
-    var fonts = themes ? themes.fontsUrl(theme) : '';
+    var fonts = themes ? themes.fontsUrl(themes.resolveStyle ? themes.resolveStyle(cfg).font : theme) : '';
 
     return [
       '<!DOCTYPE html>',
@@ -46,7 +46,7 @@
       '<title>' + esc(title) + '</title>',
       '<meta name="description" content="' + esc(desc) + '">',
       '<meta name="robots" content="noindex, nofollow">',
-      '<meta name="theme-color" content="' + esc((theme.swatch && theme.swatch[1]) || '#333') + '">',
+      '<meta name="theme-color" content="' + esc(themes && themes.resolveStyle ? themes.resolveStyle(cfg).colors.dark : '#333') + '">',
       '<meta property="og:type" content="website">',
       '<meta property="og:title" content="' + esc(title) + '">',
       '<meta property="og:description" content="' + esc(desc) + '">',

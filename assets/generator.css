@@ -127,3 +127,16 @@ textarea.in { resize: vertical; }
   .stage { height: 90vh; }
   .f--half, .f--third, .f--twothird { grid-column: span 6; }
 }
+
+/* Panel Tampilan */
+.pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.pal { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px 9px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.pal.is-on { border-color: var(--acc); background: var(--acc-2); }
+.pal--mine { border-style: dashed; }
+.pal__x { position: absolute; top: 2px; right: 6px; font-size: 15px; line-height: 1; opacity: .5; }
+.pal__x:hover { opacity: 1; }
+.colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 6px; }
+.color { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 12.5px; }
+.color input { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.color span { display: flex; flex-direction: column; line-height: 1.25; }
+.color small { color: #888; font-family: ui-monospace, monospace; font-size: 11px; }

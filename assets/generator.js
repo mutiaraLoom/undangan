@@ -25,7 +25,7 @@
   function blank() {
     var v = vendorDefaults();
     return {
-      theme: '1-jawa-klasik',
+      theme: '1-jawa',
       slug: '',
       baseUrl: v.baseUrl || '',
       locale: 'id-ID',
@@ -40,6 +40,7 @@
       ],
       quote: { text: '', source: '' },
       media: { cover: '', hero: '', closing: '', gallery: [], music: '', video: '' },
+      style: {},
       loveStory: [],
       gift: { enabled: true, title: 'Wanna give us some gifts?', intro: '', accounts: [{ bank: '', number: '', holder: '' }], address: { recipient: '', phone: '', text: '' } },
       rsvp: { enabled: true, endpoint: v.endpoint || '', maxGuests: 5 },
@@ -167,7 +168,7 @@
       { p: 'instagram', label: 'Instagram (opsional)', ph: 'username', half: true },
       { p: 'father', label: 'Nama ayah', ph: 'tanpa "Bapak"', half: true },
       { p: 'mother', label: 'Nama ibu', ph: 'tanpa "Ibu"', half: true },
-      { p: 'photo', label: 'Foto ' + (kind === 'groom' ? 'mempelai pria' : 'mempelai wanita'), type: 'image', file: kind, max: 900 }
+      { p: 'photo', label: 'Foto ' + (kind === 'groom' ? 'mempelai pria' : 'mempelai wanita') + ' (atau karakter 2D)', type: 'image', file: kind, max: 900 }
     ];
   }
 
@@ -206,16 +207,30 @@
     }
   };
 
+  function opts(list) { return [['auto', 'Ikuti tema']].concat(list.map(function (o) { return [o.id, o.name]; })); }
+  var MY_PAL_KEY = 'inv-generator-palettes-v1';
+  function myPalettes() { try { return JSON.parse(localStorage.getItem(MY_PAL_KEY) || '[]'); } catch (e) { return []; } }
+  var COLOR_LABELS = [['dark', 'Warna utama'], ['accent', 'Aksen / emas'], ['light', 'Latar terang'], ['ink', 'Warna teks']];
+
   var SCHEMA = [
     { title: 'Tema & Link', fields: [
       { p: 'theme', label: 'Tema', type: 'theme' },
-      { p: 'intro', label: 'Animasi saat buka undangan', type: 'select', half: true, options: [['auto', 'Ikuti tema']].concat(T.intros.map(function (o) { return [o.id, o.name]; })) },
-      { p: 'petals', label: 'Efek berjatuhan', type: 'select', half: true, options: [['auto', 'Ikuti tema']].concat(T.petals.map(function (o) { return [o.id, o.name]; })) },
-      { p: 'introText', label: 'Teks intro (opsional)', ph: 'Otomatis: Sugeng Rawuh / Wilujeng Sumping', hint: 'Isi tanda - (strip) untuk menyembunyikan teks. Centang "Tampilkan cover" di preview lalu klik Buka Undangan untuk melihat animasi.' },
       { p: 'slug', label: 'Nama folder klien (slug)', type: 'slug', req: true, hint: 'Huruf kecil, angka, dan strip. Contoh: dimas-sekar → …/klien/dimas-sekar/' },
       { p: 'baseUrl', label: 'URL GitHub Pages', ph: 'https://username.github.io/nama-repo', hint: 'Cukup diisi sekali (tersimpan otomatis untuk klien berikutnya).' },
       { p: 'meta.title', label: 'Judul preview WhatsApp (opsional)', ph: 'Otomatis: The Wedding of A & B', half: true },
       { p: 'meta.description', label: 'Deskripsi preview (opsional)', ph: 'Kami mengundang Anda…', half: true }
+    ] },
+    { title: 'Tampilan (warna, huruf, ornamen)', fields: [
+      { p: 'style', label: 'Warna', type: 'palette' },
+      { p: 'style.font', label: 'Pasangan huruf', type: 'select', half: true, options: opts(T.fonts) },
+      { p: 'style.ornament', label: 'Ornamen bunga', type: 'select', half: true, options: opts(T.ornaments) },
+      { p: 'style.backdrop', label: 'Latar belakang undangan', type: 'select', half: true, options: opts(T.backdrops) },
+      { p: 'petals', label: 'Efek berjatuhan', type: 'select', half: true, options: opts(T.petals) },
+      { p: 'intro', label: 'Animasi saat buka undangan', type: 'select', half: true, options: opts(T.intros) },
+      { p: 'introText', label: 'Teks intro (opsional)', ph: 'Sugeng Rawuh / Wilujeng Sumping', half: true, hint: 'Isi - (strip) untuk menyembunyikan.' },
+      { p: 'media.coupleArt', label: 'Karakter 2D pasangan (PNG transparan) — untuk klien tanpa foto', type: 'image', file: 'couple-art', max: 1200, hint: 'Tampil di cover bila foto cover kosong. Foto mempelai juga boleh diisi gambar karakter 2D.' },
+      { p: 'media.backdrop', label: 'Gambar latar ilustrasi (vertikal 9:16)', type: 'image', file: 'backdrop', max: 1400, hint: 'Dipakai bila latar = "Gambar ilustrasi". Kosong = pakai gambar latar adegan 2.5D.' },
+      { p: 'media.ornament', label: 'Ornamen sudut kustom (PNG transparan, opsional)', type: 'image', file: 'ornament', max: 700, hint: 'Mengganti ornamen bunga bawaan. Gambar ornamen di POJOK KIRI ATAS; sudut lain dibalik otomatis.' }
     ] },
     { title: 'Mempelai Pria', prefix: 'couple.groom', fields: personFields('groom') },
     { title: 'Mempelai Wanita', prefix: 'couple.bride', fields: personFields('bride') },
@@ -289,6 +304,24 @@
         return '<label class="' + cls(f) + '">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" data-t="slug" value="' + esc(v) + '" placeholder="dimas-sekar"><button type="button" class="btn btn--ghost btn--sm" data-act="autoslug">Dari nama</button></div>' + hint(f) + '</label>';
       case 'endpoint':
         return '<label class="' + cls(f) + '">' + label(f) + '<div class="in-row"><input class="in" data-p="' + p + '" value="' + esc(v) + '"' + ph + '><button type="button" class="btn btn--ghost btn--sm" data-act="ping">Tes</button></div><small class="f__h" id="pingResult"></small>' + hint(f) + '</label>';
+      case 'palette':
+        var st = state.cfg.style || {};
+        var cur = T.resolveStyle(state.cfg).colors;
+        var chip = function (c) { return '<span class="th__sw"><i style="background:' + c.light + '"></i><i style="background:' + c.dark + '"></i><i style="background:' + c.accent + '"></i></span>'; };
+        var custom = st.colors && Object.keys(st.colors).length;
+        return '<div class="f">' + label(f) + '<div class="pals">' +
+          T.palettes.map(function (pl) {
+            return '<button type="button" class="pal' + (!custom && (st.palette || T.get(state.cfg.theme).palette) === pl.id ? ' is-on' : '') + '" data-act="pal" data-id="' + pl.id + '">' + chip(pl.c) + '<b>' + esc(pl.name) + '</b></button>';
+          }).join('') +
+          myPalettes().map(function (pl, i) {
+            return '<button type="button" class="pal pal--mine" data-act="mypal" data-i="' + i + '">' + chip(pl.c) + '<b>' + esc(pl.name) + '</b><span class="pal__x" data-act="mypaldel" data-i="' + i + '" title="Hapus preset">×</span></button>';
+          }).join('') + '</div>' +
+          '<div class="colors">' + COLOR_LABELS.map(function (c) {
+            return '<label class="color"><input type="color" data-color="' + c[0] + '" value="' + esc(cur[c[0]]) + '"><span>' + esc(c[1]) + '<small>' + esc(cur[c[0]]) + '</small></span></label>';
+          }).join('') + '</div>' +
+          '<div class="row row--tight"><button type="button" class="btn btn--ghost btn--sm" data-act="palsave">Simpan warna ini sebagai preset</button>' +
+          (custom || st.palette ? '<button type="button" class="btn btn--ghost btn--sm" data-act="palreset">Kembalikan warna tema</button>' : '') + '</div>' +
+          '<small class="f__h">Klik preset, atau ubah tiap warna. Semua bagian undangan (tombol, ornamen, kartu) ikut berubah otomatis.</small></div>';
       case 'theme':
         return '<div class="f">' + label(f) + '<div class="themes">' + T.list.map(function (th) {
           return '<label class="th' + (th.id === v ? ' is-on' : '') + '"><input type="radio" name="theme" value="' + th.id + '" data-p="theme"' + (th.id === v ? ' checked' : '') + '>' +
@@ -369,6 +402,15 @@
       else state.cfg.sections[el.getAttribute('data-section')] = false;
       return changed();
     }
+    if (el.hasAttribute('data-color')) {
+      var stc = state.cfg.style = state.cfg.style || {};
+      stc.colors = Object.assign({}, T.resolveStyle(state.cfg).colors, stc.colors || {});
+      stc.colors[el.getAttribute('data-color')] = el.value;
+      var sm = el.parentNode.querySelector('small');
+      if (sm) sm.textContent = el.value;
+      $$('.pal.is-on').forEach(function (x) { x.classList.remove('is-on'); });
+      return changed();
+    }
     var p = el.getAttribute('data-p');
     if (!p) return;
     var t = el.getAttribute('data-t');
@@ -400,6 +442,21 @@
     else if (act === 'up' && i > 0) arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
     else if (act === 'down' && i < arr.length - 1) arr.splice(i + 1, 0, arr.splice(i, 1)[0]);
     else if (act === 'clear') setPath(state.cfg, b.getAttribute('data-target'), '');
+    else if (act === 'pal') { state.cfg.style = state.cfg.style || {}; state.cfg.style.palette = b.getAttribute('data-id'); delete state.cfg.style.colors; }
+    else if (act === 'mypaldel') {
+      e.stopPropagation();
+      var lst = myPalettes(); lst.splice(i, 1);
+      try { localStorage.setItem(MY_PAL_KEY, JSON.stringify(lst)); } catch (err) { /* abaikan */ }
+    }
+    else if (act === 'mypal') { state.cfg.style = state.cfg.style || {}; state.cfg.style.colors = Object.assign({}, myPalettes()[i].c); }
+    else if (act === 'palreset') { if (state.cfg.style) { delete state.cfg.style.palette; delete state.cfg.style.colors; } }
+    else if (act === 'palsave') {
+      var nm = prompt('Nama preset warna (mis. "Biru Navy klien Rina"):', 'Preset ' + (myPalettes().length + 1));
+      if (!nm) return;
+      var all = myPalettes();
+      all.push({ name: nm.slice(0, 40), c: T.resolveStyle(state.cfg).colors });
+      try { localStorage.setItem(MY_PAL_KEY, JSON.stringify(all)); toast('Preset "' + nm + '" tersimpan'); } catch (err) { toast('Gagal menyimpan preset'); }
+    }
     else if (act === 'galdel') state.cfg.media.gallery.splice(i, 1);
     else if (act === 'autoslug') {
       var g = getPath(state.cfg, 'couple.groom.nickname'), w = getPath(state.cfg, 'couple.bride.nickname');
@@ -511,7 +568,7 @@
   function previewConfig() {
     var c = clone(state.cfg);
     c.media = c.media || {};
-    ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
+    ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg', 'backdrop', 'ornament', 'coupleArt', 'countdown'].forEach(function (k) { if (c.media[k]) c.media[k] = resolveMedia(c.media[k]); });
     c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
     if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
     ['groom', 'bride'].forEach(function (k) {
@@ -560,7 +617,7 @@
   }
   function mediaNames() {
     var m = state.cfg.media || {}, list = [];
-    ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg'].forEach(function (k) { if (m[k]) list.push(m[k]); });
+    ['cover', 'hero', 'closing', 'music', 'openingVideo', 'sceneBg', 'sceneFg', 'backdrop', 'ornament', 'coupleArt', 'countdown'].forEach(function (k) { if (m[k]) list.push(m[k]); });
     (m.gallery || []).forEach(function (g) { list.push(g); });
     if (m.video && !/^https?:/.test(m.video)) list.push(m.video);
     ['groom', 'bride'].forEach(function (k) { var ph = getPath(state.cfg, 'couple.' + k + '.photo'); if (ph) list.push(ph); });

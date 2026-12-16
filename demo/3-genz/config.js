@@ -1,20 +1,20 @@
 /*
- * Data undangan: Fajar & Citra
+ * Data undangan: Bima & Nadia
  * Dibuat dengan generator.html. Untuk mengubah, buka generator.html lalu "Buka config.js".
  */
 window.INVITATION_CONFIG = {
-  "theme": "6-floral-blush",
-  "slug": "demo-6-floral-blush",
+  "theme": "3-genz",
+  "slug": "demo-3-genz",
   "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
-    "title": "The Wedding of Fajar & Citra — Demo Floral Blush",
-    "description": "Demo tema Floral Blush. Merah muda pastel, bunga lembut, dan nuansa romantis."
+    "title": "The Wedding of Bima & Nadia — Demo Coquette Gen-Z",
+    "description": "Demo tema Coquette Gen-Z. Pita, mutiara & mawar pastel — manis, viral, dan kekinian."
   },
   "couple": {
     "groom": {
-      "nickname": "Fajar",
-      "fullName": "Fajar Nugroho",
+      "nickname": "Bima",
+      "fullName": "Bima Adiputra",
       "childOrder": "Putra pertama dari",
       "father": "XXX",
       "mother": "XXX",
@@ -22,8 +22,8 @@ window.INVITATION_CONFIG = {
       "photo": "../../media/demo/groom.webp"
     },
     "bride": {
-      "nickname": "Citra",
-      "fullName": "Citra Ayuningtyas",
+      "nickname": "Nadia",
+      "fullName": "Nadia Kirana Putri",
       "childOrder": "Putri kedua dari",
       "father": "XXX",
       "mother": "XXX",
@@ -34,7 +34,7 @@ window.INVITATION_CONFIG = {
   "events": [
     {
       "name": "Akad Nikah",
-      "date": "2027-03-21",
+      "date": "2027-03-12",
       "start": "08:00",
       "end": "10:00",
       "timezone": "WIB",
@@ -44,7 +44,7 @@ window.INVITATION_CONFIG = {
     },
     {
       "name": "Resepsi",
-      "date": "2027-03-21",
+      "date": "2027-03-12",
       "start": "11:00",
       "end": "14:00",
       "timezone": "WIB",
@@ -96,15 +96,16 @@ window.INVITATION_CONFIG = {
       {
         "bank": "Bank XXX",
         "number": "1234567890",
-        "holder": "Fajar Nugroho"
+        "holder": "Bima Adiputra"
       }
     ],
     "address": {
-      "recipient": "Fajar & Citra",
+      "recipient": "Bima & Nadia",
       "phone": "",
       "text": "XXX (alamat pengiriman kado)"
     }
   },
+  "style": {},
   "rsvp": {
     "enabled": true,
     "endpoint": "",

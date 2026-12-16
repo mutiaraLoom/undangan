@@ -1,20 +1,20 @@
 /*
- * Data undangan: Bima & Nadia
+ * Data undangan: Arya & Laras
  * Dibuat dengan generator.html. Untuk mengubah, buka generator.html lalu "Buka config.js".
  */
 window.INVITATION_CONFIG = {
-  "theme": "3-modern-minimalis",
-  "slug": "demo-3-modern-minimalis",
+  "theme": "1-jawa",
+  "slug": "demo-1-jawa",
   "baseUrl": "https://mutiaraloom.github.io/undangan",
   "locale": "id-ID",
   "meta": {
-    "title": "The Wedding of Bima & Nadia — Demo Modern Minimalis",
-    "description": "Demo tema Modern Minimalis. Hitam-putih bersih, tipografi tegas, tanpa banyak ornamen."
+    "title": "The Wedding of Arya & Laras — Demo Jawa Pendopo",
+    "description": "Demo tema Jawa Pendopo. Joglo, gunungan & ronce melati dengan nuansa cokelat-emas keraton."
   },
   "couple": {
     "groom": {
-      "nickname": "Bima",
-      "fullName": "Bima Adiputra",
+      "nickname": "Arya",
+      "fullName": "Raden Arya Wicaksana, S.T.",
       "childOrder": "Putra pertama dari",
       "father": "XXX",
       "mother": "XXX",
@@ -22,8 +22,8 @@ window.INVITATION_CONFIG = {
       "photo": "../../media/demo/groom.webp"
     },
     "bride": {
-      "nickname": "Nadia",
-      "fullName": "Nadia Kirana Putri",
+      "nickname": "Laras",
+      "fullName": "Larasati Ayu Pramesti, S.Pd.",
       "childOrder": "Putri kedua dari",
       "father": "XXX",
       "mother": "XXX",
@@ -34,7 +34,7 @@ window.INVITATION_CONFIG = {
   "events": [
     {
       "name": "Akad Nikah",
-      "date": "2027-03-12",
+      "date": "2027-03-06",
       "start": "08:00",
       "end": "10:00",
       "timezone": "WIB",
@@ -44,7 +44,7 @@ window.INVITATION_CONFIG = {
     },
     {
       "name": "Resepsi",
-      "date": "2027-03-12",
+      "date": "2027-03-06",
       "start": "11:00",
       "end": "14:00",
       "timezone": "WIB",
@@ -58,9 +58,9 @@ window.INVITATION_CONFIG = {
     "source": "QS. Ar-Rum : 21"
   },
   "media": {
-    "cover": "../../media/demo/couple-3.webp",
-    "hero": "../../media/demo/couple-1.webp",
-    "closing": "../../media/demo/couple-2.webp",
+    "cover": "../../media/demo/couple-1.webp",
+    "hero": "../../media/demo/couple-2.webp",
+    "closing": "../../media/demo/couple-3.webp",
     "gallery": [
       "../../media/demo/couple-1.webp",
       "../../media/demo/couple-2.webp",
@@ -69,7 +69,9 @@ window.INVITATION_CONFIG = {
       "../../media/demo/bride.webp"
     ],
     "music": "../../media/demo/music.mp3",
-    "video": ""
+    "video": "",
+    "sceneBg": "../../media/scene/jawa-pendopo-bg.webp",
+    "sceneFg": "../../media/scene/jawa-pendopo-fg.webp"
   },
   "loveStory": [
     {
@@ -96,15 +98,16 @@ window.INVITATION_CONFIG = {
       {
         "bank": "Bank XXX",
         "number": "1234567890",
-        "holder": "Bima Adiputra"
+        "holder": "Raden Arya Wicaksana"
       }
     ],
     "address": {
-      "recipient": "Bima & Nadia",
+      "recipient": "Arya & Laras",
       "phone": "",
       "text": "XXX (alamat pengiriman kado)"
     }
   },
+  "style": {},
   "rsvp": {
     "enabled": true,
     "endpoint": "",
