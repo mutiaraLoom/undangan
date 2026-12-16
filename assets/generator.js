@@ -941,6 +941,22 @@
     if (n.length) { lines.push('*Tidak hadir*'); n.forEach(function (x, i) { lines.push((i + 1) + '. ' + x.name); }); }
     return lines.join('\n').trim();
   }
+  /* Link rekap untuk klien: kunci = HMAC-SHA256(slug, ID sheet) → base64url 22 karakter (sama dengan Apps Script). */
+  function rvClientLink() {
+    var slug = rvData && rvData.slug, id = rvSheetId(rvSettings().sheet);
+    if (!slug || !id) return Promise.reject(new Error('Muat rekap dulu.'));
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('Browser tidak mendukung. Buka generator dari situs (https).'));
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(id), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, enc.encode(slug)); })
+      .then(function (sig) {
+        var b = new Uint8Array(sig), s = '';
+        for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+        var key = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').slice(0, 22);
+        var base = (state.cfg.baseUrl || siteUrl() || '').replace(/\/+$/, '');
+        return base + '/rekap.html?s=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key);
+      });
+  }
   function rvCsv() {
     var r = rvData; if (!r) return;
     var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
@@ -955,6 +971,16 @@
     $('#rvCopy').addEventListener('click', function () { navigator.clipboard.writeText(rvText()).then(function () { toast('Rekap disalin'); }); });
     $('#rvWa').addEventListener('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(rvText()), '_blank', 'noopener'); });
     $('#rvCsv').addEventListener('click', rvCsv);
+    var linkErr = function (e) { toast(e.message || 'Gagal membuat link'); };
+    $('#rvLinkCopy').addEventListener('click', function () { rvClientLink().then(function (u) { return navigator.clipboard.writeText(u); }).then(function () { toast('Link rekap disalin'); }).catch(linkErr); });
+    $('#rvLinkOpen').addEventListener('click', function () { rvClientLink().then(function (u) { window.open(u, '_blank', 'noopener'); }).catch(linkErr); });
+    $('#rvLinkWa').addEventListener('click', function () {
+      var w = window.open('', '_blank');
+      rvClientLink().then(function (u) {
+        var txt = 'Halo, berikut link untuk melihat daftar tamu yang konfirmasi hadir di undangan Anda (diperbarui otomatis):\n' + u + '\n\nMohon link ini tidak dibagikan ke tamu ya. Terima kasih 🙏';
+        if (w) w.location = 'https://wa.me/?text=' + encodeURIComponent(txt);
+      }).catch(function (e) { if (w) w.close(); linkErr(e); });
+    });
     $('#rvCode').addEventListener('click', function () {
       fetch('apps-script/Code.gs?_=' + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.text(); })
         .then(function (t) { return navigator.clipboard.writeText(t); })

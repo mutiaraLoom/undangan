@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generator Undangan Digital</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="assets/generator.css?v=2.5.2">
-<script src="engine/themes.js?v=2.5.2"></script>
-<script src="engine/page-template.js?v=2.5.2"></script>
-<script src="assets/generator.js?v=2.5.2" defer></script>
+<link rel="stylesheet" href="assets/generator.css?v=2.5.3">
+<script src="engine/themes.js?v=2.5.3"></script>
+<script src="engine/page-template.js?v=2.5.3"></script>
+<script src="assets/generator.js?v=2.5.3" defer></script>
 </head>
 <body>
 <!--
@@ -84,6 +84,15 @@
             <button class="btn btn--ghost btn--sm" type="button" id="rvCopy">Salin rekap</button>
             <button class="btn btn--ghost btn--sm" type="button" id="rvCsv">Unduh Excel (CSV)</button>
           </div>
+          <div class="rv__client">
+            <b>Link rekap untuk klien (pembeli undangan)</b>
+            <small class="f__h">Klien bisa melihat sendiri siapa yang hadir, real time, tanpa Anda kirim rekap. Link ini khusus satu undangan dan tidak bisa dipakai untuk undangan lain. Jangan dibagikan ke tamu.</small>
+            <div class="row">
+              <button class="btn btn--gh btn--sm" type="button" id="rvLinkWa">Kirim link ke klien (WhatsApp)</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="rvLinkCopy">Salin link</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="rvLinkOpen">Buka</button>
+            </div>
+          </div>
           <ul class="rv__list" id="rvList"></ul>
         </div>
       </div>
@@ -104,7 +113,7 @@
             <li>Buka Google Sheets RSVP → menu <b>Ekstensi → Apps Script</b>.</li>
             <li>Di file <b>Code.gs</b>: pilih semua teks, hapus, lalu tempel. Tekan ikon <b>Simpan</b>.</li>
             <li>Tekan <b>Terapkan (Deploy) → Kelola deployment</b> → ikon pensil ✎ → <b>Versi: Versi baru</b> → <b>Terapkan</b>. URL tetap sama.</li>
-            <li>Kembali ke sini, tekan <b>Simpan &amp; tes</b>. Harus muncul versi 1.1.0.</li>
+            <li>Kembali ke sini, tekan <b>Simpan &amp; tes</b>. Harus muncul versi 1.3.0.</li>
           </ol>
         </details>
       </div>
@@ -184,7 +193,7 @@
       <button type="button" class="btn btn--ghost btn--sm" id="btnRefresh">Muat ulang</button>
     </div>
     <div class="stage__frame">
-      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.5.2" title="Preview undangan"></iframe></div>
+      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.5.3" title="Preview undangan"></iframe></div>
     </div>
   </section>
 </div>

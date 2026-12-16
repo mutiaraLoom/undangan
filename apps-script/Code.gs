@@ -9,14 +9,15 @@
  *   GET  ?action=wishes&slug=<slug>      → daftar ucapan (terbaru dulu)
  *   GET  ?action=summary&slug=<slug>&key=<ID spreadsheet>
  *                                        → rekap RSVP untuk admin (tab RSVP di generator).
- *                                          "key" = ID Google Sheets ini, jadi hanya pemilik sheet yang bisa melihat.
+ *                                          "key" = ID Google Sheets ini (admin), ATAU kunci khusus klien
+ *                                          (dibuat generator dari ID sheet + slug) untuk halaman rekap.html milik pembeli undangan.
  *   POST body JSON {slug,name,attendance,guests,message,website}
  *                                        → simpan RSVP sebagai baris baru
  *
  * Cara pasang: lihat README.md bagian "Google Sheets & Apps Script".
  */
 
-var VERSION = '1.1.0';
+var VERSION = '1.3.0';
 var HEADERS = ['Waktu', 'Nama', 'Kehadiran', 'Jumlah Tamu', 'Ucapan', 'Tampilkan', 'Halaman'];
 var MAX_WISHES = 300;
 var SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -51,7 +52,7 @@ function doPost(e) {
 
     lock.waitLock(10000);
     var sheet = getSheet(slug);
-    sheet.appendRow([new Date(), safe(name), attendance, guests, safe(message), true, safe(page)]);
+    addRow(sheet, [new Date(), safe(name), attendance, guests, safe(message), true, safe(page)]);
     return json({ ok: true });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
@@ -85,7 +86,8 @@ function readWishes(slug) {
 /** Rekap lengkap satu klien, khusus admin (butuh ID spreadsheet sebagai kunci). */
 function summary(slug, key) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (String(key || '') !== ss.getId()) return { ok: false, error: 'bad_key' };
+  key = String(key || '');
+  if (key !== ss.getId() && key !== clientKey(slug, ss.getId())) return { ok: false, error: 'bad_key' };
   var sheet = ss.getSheetByName(slug);
   var out = { ok: true, slug: slug, hadir: 0, tidak: 0, orang: 0, rows: [] };
   if (!sheet || sheet.getLastRow() < 2) return out;
@@ -104,6 +106,11 @@ function summary(slug, key) {
   return out;
 }
 
+/** Kunci rekap untuk klien: HMAC-SHA256(slug, ID sheet), base64url 22 karakter. Sama persis dengan yang dihitung generator. */
+function clientKey(slug, id) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(slug, id)).slice(0, 22);
+}
+
 function getSheet(slug) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(slug);
@@ -115,8 +122,46 @@ function getSheet(slug) {
   sheet.setColumnWidth(2, 200);
   sheet.setColumnWidth(5, 380);
   sheet.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
-  sheet.getRange('F2:F').insertCheckboxes();
   return sheet;
+}
+
+/**
+ * Tulis jawaban tepat di bawah data terakhir (baris 2, 3, 4, ...).
+ * Versi lama memasang kotak centang di seluruh kolom F sampai baris 1000, sehingga data baru
+ * jatuh ke baris 1001. Di sini data yang terpisah otomatis dirapikan naik ke atas.
+ */
+function addRow(sheet, row) {
+  var next = tidy(sheet) + 1;
+  sheet.getRange(next, 1, 1, HEADERS.length).setValues([row]);
+  sheet.getRange(next, 6).insertCheckboxes().setValue(true);
+}
+
+/** Rapikan baris kosong di antara data. Mengembalikan nomor baris data terakhir (1 = hanya judul). */
+function tidy(sheet) {
+  var n = sheet.getLastRow();
+  if (n < 2) return 1;
+  var all = sheet.getRange(2, 1, n - 1, HEADERS.length);
+  var vals = all.getValues();
+  var rows = [], lastIdx = -1;
+  for (var i = 0; i < vals.length; i++) {
+    if (vals[i][0] !== '' || vals[i][1] !== '') { rows.push(vals[i]); lastIdx = i; }
+  }
+  if (lastIdx + 1 === rows.length && n - 1 === rows.length) return 1 + rows.length; // sudah rapi
+  all.clearDataValidations();
+  all.clearContent();
+  if (rows.length) {
+    sheet.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+    sheet.getRange(2, 6, rows.length, 1).insertCheckboxes();
+    sheet.getRange(2, 6, rows.length, 1).setValues(rows.map(function (r) { return [!(r[5] === false || String(r[5]).toUpperCase() === 'FALSE')]; }));
+  }
+  return 1 + rows.length;
+}
+
+/** Jalankan sekali dari editor (pilih "rapikanSemua" lalu Run) untuk merapikan semua tab klien sekarang juga. */
+function rapikanSemua() {
+  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(function (sh) {
+    if (String(sh.getRange(1, 1).getValue()) === HEADERS[0]) tidy(sh);
+  });
 }
 
 function cleanSlug(s) {
