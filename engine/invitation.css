@@ -904,7 +904,7 @@ textarea.input { min-height: 110px; resize: vertical; }
     radial-gradient(ellipse 70% 45% at 50% 46%, #fffdf7 0%, rgba(255, 253, 247, 0) 70%),
     radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--p-light) 70%, #fff) 0%, var(--p-light) 55%, color-mix(in srgb, var(--p-light) 80%, var(--p-accent)) 100%);
 }
-.layers { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; --px: 0; --py: 0; }
+.layers { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; --px: 0; --py: 0; container-type: size; }
 .layers__box {
   position: relative;
   width: min(100%, 480px, 55svh);
@@ -921,11 +921,16 @@ textarea.input { min-height: 110px; resize: vertical; }
 .layers.is-in .ly img { animation: var(--sway, none) var(--sw-t, 6s) calc(var(--d) + 1.2s) ease-in-out infinite alternate; }
 .layers.is-still .ly { opacity: 1; animation: none; }
 
+/* rumah joglo di paling belakang: terlihat lewat lubang gapura & di antara tiang */
+.ly--house { left: 9%; top: 41%; width: 82%; z-index: 1; --z: 3; transform-origin: 50% 100%; --enter: ly-rise; }
+.ly--house img { filter: saturate(.75) brightness(1.12) contrast(.82); opacity: .6; }
+/* kabut tipis di depan joglo supaya nama mempelai tetap terbaca */
+.ly--house::after { content: ''; position: absolute; inset: -15% 8% 5%; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--p-light) 85%, #fff) 0%, transparent 68%); opacity: .9; }
 .ly--gate { left: 9%; top: 13%; width: 82%; z-index: 3; --z: 8; transform-origin: 50% 100%; --enter: ly-gate; }
-.ly--pillar-l, .ly--pillar-r { top: 8%; width: 27%; z-index: 2; --z: 14; --enter: ly-pillar-l; transform-origin: 0 50%; }
-.ly--pillar-l { left: -7%; }
-.ly--pillar-r { right: -7%; --enter: ly-pillar-r; transform-origin: 100% 50%; }
-.ly--curtain { left: -7%; top: -1%; width: 114%; z-index: 6; --z: 22; transform-origin: 50% 0; --enter: ly-drop; --sway: ly-curtain; --sw-t: 5s; }
+.ly--pillar-l, .ly--pillar-r { top: calc((100% - 100cqh) / 2 + 1%); width: 30%; z-index: 2; --z: 14; --enter: ly-pillar-l; transform-origin: 0 50%; }
+.ly--pillar-l { left: calc((100% - 100cqw) / 2 - 2%); }
+.ly--pillar-r { right: calc((100% - 100cqw) / 2 - 2%); --enter: ly-pillar-r; transform-origin: 100% 50%; }
+.ly--curtain { left: calc((100% - 100cqw) / 2 - 1%); top: calc((100% - 100cqh) / 2 - 1%); width: calc(100cqw + 2%); z-index: 6; --z: 22; transform-origin: 50% 0; --enter: ly-drop; --sway: ly-curtain; --sw-t: 5s; }
 .ly--bed { left: -6%; top: 66.5%; width: 112%; z-index: 7; --z: 20; transform-origin: 50% 100%; --enter: ly-rise; --sway: ly-breathe; --sw-t: 4.5s; }
 .ly--bloom-l, .ly--bloom-r { top: 52%; width: 40%; z-index: 8; --z: 28; --sway: ly-sway; --sw-t: 5.5s; }
 .ly--bloom-l { left: -5%; transform-origin: 0 100%; --enter: ly-bloom-l; }
@@ -944,7 +949,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .layers.is-in .ly--overture { animation-duration: 2.9s; animation-timing-function: cubic-bezier(.55, 0, .45, 1); }
 .layers.is-in .ly--overture img { animation: none; }
 .layers.is-still .ly--overture { display: none; }
-.ly--puppet-l, .ly--puppet-r { top: 45%; z-index: 8; --z: 30; transform-origin: 50% 100%; --sway: ly-puppet; --sw-t: 3.8s; }
+.ly--puppet-l, .ly--puppet-r { top: auto; bottom: calc((100% - 100cqh) / 2); z-index: 8; --z: 30; transform-origin: 50% 100%; --sway: ly-puppet; --sw-t: 3.8s; }
 .ly--puppet-l { left: -12%; width: 41%; --enter: ly-lift-l; }
 .ly--puppet-r { right: -11%; width: 37%; --enter: ly-lift-r; }
 .ly--puppet-r img { animation-delay: calc(var(--d) + 2.1s) !important; }
@@ -1002,7 +1007,9 @@ textarea.input { min-height: 110px; resize: vertical; }
 /* latar hero: foto/video kustom atau gambar tema, diberi tirai krem supaya ornamen tetap menonjol */
 .hero--layers .sbg { z-index: 0; }
 .hero--layers .sbg__veil { background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--p-light) 72%, transparent) 0%, color-mix(in srgb, var(--p-light) 55%, transparent) 70%, color-mix(in srgb, var(--p-light) 35%, transparent)); }
-.hero--layers .sbg__m img, .hero--layers .sbg__m video { filter: blur(1.5px) saturate(.9); }
+.hero--layers .sbg__m { position: absolute; inset: 0; height: 100%; }
+.hero--layers .sbg__m img, .hero--layers .sbg__m video { filter: none; }
+.layers.is-off .ly, .layers.is-off .ly img { animation-play-state: paused !important; }
 .hero--layers .layers, .hero--layers .hero__inner { z-index: 1; }
 .hero--layers .hero__inner { z-index: 5; }
 
@@ -1100,3 +1107,10 @@ textarea.input { min-height: 110px; resize: vertical; }
 .cover__inner--arch .cover__date { margin-top: 4px; color: var(--arch-text); text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
 .cover__inner--arch .cover__bottom { margin-top: clamp(14px, 3svh, 30px); }
 .cover__inner--arch .cover__guest { margin-bottom: 14px; }
+
+/* huruf kapital kecil (THE WEDDING OF, tanggal) memakai --f-caps bila pasangan huruf menyediakannya */
+.eyebrow, .cover__date, .hero__date, .countdown__label, .footer__by { font-family: var(--f-caps, var(--f-body)); }
+/* tulisan halaman pembuka tetap tegas di atas joglo */
+.hero--layers .eyebrow, .hero--layers .hero__date { opacity: 1; font-weight: 600; color: var(--p-dark); text-shadow: 0 0 6px color-mix(in srgb, var(--p-light) 90%, #fff), 0 0 14px color-mix(in srgb, var(--p-light) 90%, #fff); }
+.hero--layers .hero__names { text-shadow: 0 0 10px color-mix(in srgb, var(--p-light) 85%, #fff), 0 1px 0 rgba(255, 255, 255, .8); }
+.ly--house::after { opacity: 1; }

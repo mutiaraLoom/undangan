@@ -253,6 +253,8 @@
 
   /* ======================= Pasangan huruf ======================= */
   var FONTS = [
+    { id: 'keraton', name: 'Keraton (Cinzel + Imperial Script)', display: "'Cinzel', Georgia, serif", script: "'Imperial Script', cursive", body: "'Montserrat', system-ui, sans-serif", caps: "'Cinzel', Georgia, serif", w: 500, q: "'Cormorant Garamond', Georgia, serif",
+      g: 'Cinzel:wght@400;500;600&family=Imperial+Script&family=Montserrat:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500' },
     { id: 'klasik', name: 'Klasik (Cormorant + Pinyon)', display: "'Cormorant Garamond', Georgia, serif", script: "'Pinyon Script', cursive", body: "'Jost', system-ui, sans-serif", w: 600,
       g: 'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Pinyon+Script&family=Jost:wght@300;400;500' },
     { id: 'royal', name: 'Royal (Cinzel + Great Vibes)', display: "'Cinzel', Georgia, serif", script: "'Great Vibes', cursive", body: "'Montserrat', system-ui, sans-serif", w: 600, q: "'Cormorant Garamond', Georgia, serif",
@@ -286,7 +288,7 @@
       id: '1-jawa',
       name: 'Jawa Pendopo',
       tagline: 'Joglo, gunungan & ronce melati dengan nuansa cokelat-emas keraton.',
-      palette: 'cokelat-emas', font: 'klasik', ornament: 'jawa', backdrop: 'ilustrasi',
+      palette: 'cokelat-emas', font: 'keraton', ornament: 'jawa', backdrop: 'ilustrasi',
       intro: 'gebyok', petals: 'melati', emblem: 'gunungan', divider: 'diamond',
       pattern: 'kawung',
       // Paket gambar tema (relatif ke folder media/). Dipakai otomatis bila Tampilan = "ikut tema".
@@ -298,7 +300,8 @@
         // Pembuka berlapis: kepingan muncul satu per satu (urutan = urutan muncul), lalu bergoyang & ikut kemiringan HP.
         layers: [
           { src: 'ornamen/jawa/gunungan-pembuka.webp', role: 'overture' },
-          { src: 'ornamen/jawa/gerbang.webp', role: 'gate' },
+          { src: 'ornamen/jawa/joglo.webp', role: 'house' },
+         { src: 'ornamen/jawa/gerbang.webp', role: 'gate' },
           { src: 'ornamen/jawa/tiang-kiri.webp', role: 'pillar-l' },
           { src: 'ornamen/jawa/tiang-kanan.webp', role: 'pillar-r' },
           { src: 'ornamen/jawa/tirai.webp', role: 'curtain' },

@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.4.4';
+  var VERSION = '2.4.6';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -820,9 +820,20 @@
       tx = Math.max(-1, Math.min(1, x)); ty = Math.max(-1, Math.min(1, y));
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    var base = null;
+    var base = null, scrolling = 0, inView = true;
+    // Saat di-scroll / halaman pertama tidak terlihat: kemiringan diabaikan & animasi ornamen dijeda (HP tetap mulus).
+    window.addEventListener('scroll', function () {
+      clearTimeout(scrolling);
+      scrolling = setTimeout(function () { scrolling = 0; }, 220);
+    }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        inView = es[0].isIntersecting;
+        box.classList.toggle('is-off', !inView);
+      }, { threshold: 0.02 }).observe(hero);
+    }
     var onTilt = function (e) {
-      if (e.gamma == null) return;
+      if (e.gamma == null || scrolling || !inView) return;
       if (!base) base = { b: e.beta, g: e.gamma };
       aim((e.gamma - base.g) / 20, (e.beta - base.b) / 20);
     };
@@ -1104,6 +1115,7 @@
     root.style.setProperty('--f-script', S.font.script);
     root.style.setProperty('--f-body', S.font.body);
     root.style.setProperty('--f-quote', S.font.q || S.font.display);
+    root.style.setProperty('--f-caps', S.font.caps || S.font.body);
     root.style.setProperty('--w-display', String(S.font.w || 500));
     state.orn = S.ornament === 'none' ? '' : S.ornament;
     var ownOrn = safeUrl(get(cfg, 'media.ornament'));
