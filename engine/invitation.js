@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.6.3';
+  var VERSION = '2.6.4';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -310,7 +310,7 @@
       var s2 = o.file ? safeUrl(o.file) : o.src ? safeUrl(base + o.src) : src;
       var fxa = /^(flap|flutter|float|sway|pulse|spin|shine)$/.test(o.a || '') ? o.a : '';
       // Efek muncul (e), mulai detik ke- (t, dihitung setelah gunungan pembuka), durasi (ed).
-      var fxe = /^(fade|zoomin|zoomout|zoominout|zoomoutin|rise|drop|left|right|bloom|flip|pop|none)$/.test(o.e || '') ? o.e : '', et = o.t != null && isFinite(o.t) ? Math.max(0, Math.min(20, +o.t)) : null, ed = o.ed != null && isFinite(o.ed) ? Math.max(0.2, Math.min(6, +o.ed)) : null;
+      var fxe = /^(fade|zoomfull|zoomin|zoomout|zoominout|zoomoutin|rise|drop|left|right|bloom|flip|pop|none)$/.test(o.e || '') ? o.e : '', et = o.t != null && isFinite(o.t) ? Math.max(0, Math.min(20, +o.t)) : null, ed = o.ed != null && isFinite(o.ed) ? Math.max(0.2, Math.min(6, +o.ed)) : null;
       if (fxe) st += '--enter:ly-e-' + fxe + ';';
       if (et != null) st += '--d:calc(' + et + 's + var(--d0, 0s));';
       if (ed != null) st += '--ed:' + ed + 's;';
@@ -1089,6 +1089,35 @@
     if (!tick()) id = every(1000, tick);
   }
 
+  /* Efek "dari layar penuh": ornamen mulai sebesar layar (di tengah), lalu mengecil mulus ke posisinya — seperti kamera mundur.
+     Skala & geser awal dihitung dari ukuran asli ornamen terhadap layar. */
+  function setupZoomFull(app) {
+    var els = [].slice.call(app.querySelectorAll('.fxe')).filter(function (el) { return /zoomfull/.test(el.style.getPropertyValue('--enter')); });
+    if (!els.length) return;
+    var calc = function () {
+      els.forEach(function (el) {
+        var prev = el.style.animation;
+        el.style.animation = 'none';
+        var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        var os = Math.abs(parseFloat(String(cs.scale).split(' ')[0])) || 1;
+        var og = String(cs.transformOrigin).split(' ').map(parseFloat);
+        el.style.animation = prev;
+        if (r.width < 2 || r.height < 2) return;
+        var sec = el.closest('.layers') || el.closest('section') || app, s = sec.getBoundingClientRect();
+        var cw = s.width, ch = Math.min(s.height, window.innerHeight || s.height);
+        var k = Math.min(14, Math.max(cw / r.width, ch / r.height) * 1.06);
+        var ovx = r.left + (og[0] || 0) * os, ovy = r.top + (og[1] || 0) * os;
+        var rcx = r.left + r.width / 2, rcy = r.top + r.height / 2, ccx = s.left + cw / 2, ccy = s.top + ch / 2;
+        el.style.setProperty('--zx', ((ccx - ovx - k * (rcx - ovx)) / os).toFixed(1) + 'px');
+        el.style.setProperty('--zy', ((ccy - ovy - k * (rcy - ovy)) / os).toFixed(1) + 'px');
+        el.style.setProperty('--zs', k.toFixed(3));
+      });
+    };
+    calc();
+    var t = 0;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(calc, 200); });
+  }
+
   function setupReveal(app) {
     var els = app.querySelectorAll('.reveal, .sdeco');
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-visible'); }); return; }
@@ -1331,6 +1360,7 @@
     if (opts.skipCover || !app.querySelector('#cover')) { startMusicButtonOnly(); playOpeningVideo(); }
     setupPetals(app, cfg);
     setupCountdown(app, cfg);
+    setupZoomFull(app);
     setupReveal(app);
     setupLightbox(app);
     setupVideo(app);

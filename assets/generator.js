@@ -665,7 +665,7 @@
     if (layIsSec(state.lay.where) && ids.indexOf(state.lay.where) < 0) out.push([state.lay.where, SEC_NAMES[state.lay.where] || state.lay.where]);
     return out;
   }
-  var LAY_ENTERS = [['', 'Ikuti tema'], ['zoominout', 'Zoom masuk lalu keluar'], ['zoomoutin', 'Zoom keluar lalu masuk'], ['zoomin', 'Zoom masuk (dari kecil)'], ['zoomout', 'Zoom keluar (dari besar)'], ['fade', 'Muncul pelan'], ['rise', 'Naik dari bawah'], ['drop', 'Turun dari atas'], ['left', 'Masuk dari kiri'], ['right', 'Masuk dari kanan'], ['bloom', 'Mekar'], ['pop', 'Meletup'], ['flip', 'Berputar'], ['none', 'Langsung tampil']];
+  var LAY_ENTERS = [['', 'Ikuti tema'], ['zoomfull', 'Dari layar penuh mengecil ke posisi'], ['zoominout', 'Zoom masuk lalu keluar'], ['zoomoutin', 'Zoom keluar lalu masuk'], ['zoomin', 'Zoom masuk (dari kecil)'], ['zoomout', 'Zoom keluar (dari besar)'], ['fade', 'Muncul pelan'], ['rise', 'Naik dari bawah'], ['drop', 'Turun dari atas'], ['left', 'Masuk dari kiri'], ['right', 'Masuk dari kanan'], ['bloom', 'Mekar'], ['pop', 'Meletup'], ['flip', 'Berputar'], ['none', 'Langsung tampil']];
   function layStar(where) {
     var ps = layPieces(where).filter(function (p) { return !p.o.hide; });
     var hit = ps.filter(function (p) { return p.o.t === 0 && p.o.e; })[0] || ps.filter(function (p) { return /house|rumah|joglo/.test(p.role); })[0] || ps.filter(function (p) { return p.role === 'gate'; })[0];
@@ -798,7 +798,7 @@
           return '<option value="' + esc(p.k) + '"' + (p.k === layStar(where) ? ' selected' : '') + '>' + esc(p.name) + '</option>';
         }).join('') + '</select></label>' +
         '<label class="archp__rng"><span>Dengan efek</span><select class="in" data-lorder-e>' + LAY_ENTERS.filter(function (x) { return x[0]; }).map(function (x) {
-          return '<option value="' + x[0] + '"' + (x[0] === 'zoominout' ? ' selected' : '') + '>' + x[1] + '</option>';
+          return '<option value="' + x[0] + '"' + (x[0] === 'zoomfull' ? ' selected' : '') + '>' + x[1] + '</option>';
         }).join('') + '</select></label>' +
         '<label class="archp__rng"><span>Lainnya menyusul</span><select class="in" data-lorder-o><option value="">Efek bawaan tema</option>' + LAY_ENTERS.filter(function (x) { return x[0] && x[0] !== 'none'; }).map(function (x) {
           return '<option value="' + x[0] + '">' + x[1] + '</option>';
@@ -838,12 +838,12 @@
     var L = state.lay, where = L.where;
     if (act === 'layorder' || act === 'layorder0') {
       layMark();
-      var star = act === 'layorder' && ($('[data-lorder-k]') || {}).value, se = ($('[data-lorder-e]') || {}).value || 'zoominout', oe = ($('[data-lorder-o]') || {}).value || null;
-      var gap = 0.28, n = 0, first = star ? Math.max(1.2, Math.min(2.6, se === 'none' ? 0.3 : 1.9)) : 0;
+      var star = act === 'layorder' && ($('[data-lorder-k]') || {}).value, se = ($('[data-lorder-e]') || {}).value || 'zoomfull', oe = ($('[data-lorder-o]') || {}).value || null;
+      var gap = 0.28, n = 0, first = star ? (se === 'none' ? 0.3 : se === 'zoomfull' ? 2.5 : 1.9) : 0;
       layPieces(where).forEach(function (p) {
         if (act === 'layorder0') return layPut(where, p.k, { e: null, t: null, ed: null });
         if (p.o.hide) return;
-        if (p.k === star) layPut(where, p.k, { e: se, t: 0, ed: se === 'none' ? null : 1.9 });
+        if (p.k === star) layPut(where, p.k, { e: se, t: 0, ed: se === 'none' ? null : se === 'zoomfull' ? 2.8 : 1.9 });
         else { layPut(where, p.k, { e: oe, t: Math.round((first + n * gap) * 100) / 100, ed: null }); n++; }
       });
       if (!L.anim) { L.anim = true; try { localStorage.setItem('inv-gen-anim', '1'); } catch (e) { /* abaikan */ } }
