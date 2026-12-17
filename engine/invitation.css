@@ -1217,10 +1217,18 @@ textarea.input { min-height: 110px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) { .cs, .cs img { animation: none !important; } }
 
 /* ---------- Susunan ornamen yang diatur di generator (geser/skala per keping) ---------- */
-.cscene, .layers__box { container-type: size; }
+.cscene { container-type: size; }
 .cs, .ly { scale: var(--os, 1); }
 .cs { translate: var(--ox, 0px) var(--oy, 0px); }
 .ly { translate: var(--ox, 0px) var(--oy, 0px); }
 .layers.is-in .ly { translate: calc(var(--ox, 0px) + var(--px) * var(--z) * -1px) calc(var(--oy, 0px) + var(--py) * var(--z) * -1px); }
 .cs--extra, .ly--extra { left: 35%; top: auto; bottom: 35%; width: 30%; z-index: 6; transform-origin: 50% 100%; }
 .ly--extra { --enter: ly-rise; --z: 10; }
+/* teks bisa digeser (cqw) relatif ke halaman / bagiannya */
+#cover, #home, section.sec { container-type: inline-size; }
+/* ornamen tambahan di bagian lain */
+.sec--deco { isolation: isolate; }
+.sdeco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; container-type: size; }
+.sdeco--front { z-index: 6; }
+.sd { position: absolute; left: 35%; top: 10%; width: 30%; display: block; transform-origin: 50% 50%; scale: var(--os, 1); translate: var(--ox, 0px) var(--oy, 0px); }
+.sd img { display: block; width: 100%; height: auto; }

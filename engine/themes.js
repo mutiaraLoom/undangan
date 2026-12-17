@@ -452,9 +452,22 @@
     { g: 'Garis & bingkai', items: [['theme/taman/garis-bunga.webp', 'Garis bunga emas'], ['theme/taman/garis.webp', 'Garis emas'], ['ornamen/jawa/pembatas.webp', 'Pembatas Jawa'], ['theme/taman/bingkai-tipis.webp', 'Bingkai tipis'], ['theme/taman/bingkai.webp', 'Bingkai daun']] }
   ];
 
+  // Teks yang bisa diatur sendiri (huruf, warna, ukuran, posisi) per halaman. '#ID' = id bagian.
+  var TEXT_SLOTS = {
+    cover: [['eyebrow', 'Judul kecil', '#cover .eyebrow'], ['names', 'Nama mempelai', '#cover .cover__names'], ['date', 'Tanggal', '#cover .cover__date'], ['guest', 'Nama tamu', '#cover .cover__guest'], ['button', 'Tombol buka', '#cover .btn--open']],
+    hero: [['eyebrow', 'Judul kecil', '#home .eyebrow'], ['names', 'Nama mempelai', '#home .hero__names'], ['date', 'Tanggal', '#home .hero__date']],
+    section: [['title', 'Judul bagian', '#ID .ttl'], ['eyebrow', 'Teks kecil atas judul', '#ID .sec-head .eyebrow'], ['body', 'Isi teks', '#ID p:not(.eyebrow)']]
+  };
+  // Huruf yang bisa dipilih per teks (nama keluarga Google Fonts).
+  var FONT_FAMILIES = [
+    ['Great Vibes', 'sambung'], ['Pinyon Script', 'sambung'], ['Imperial Script', 'sambung'], ['Alex Brush', 'sambung'], ['Allura', 'sambung'], ['Parisienne', 'sambung'], ['Sacramento', 'sambung'], ['Dancing Script', 'sambung'], ['Tangerine', 'sambung'], ['Italianno', 'sambung'],
+    ['Cormorant Garamond', 'serif'], ['Playfair Display', 'serif'], ['Cinzel', 'serif'], ['Cinzel Decorative', 'serif'], ['Marcellus', 'serif'], ['Bodoni Moda', 'serif'], ['Amiri', 'serif'], ['Lora', 'serif'], ['EB Garamond', 'serif'],
+    ['Jost', 'sans'], ['Montserrat', 'sans'], ['Poppins', 'sans'], ['Josefin Sans', 'sans'], ['Raleway', 'sans']
+  ];
+
   var api = {
     list: THEMES, intros: INTROS, petals: PETALS, palettes: PALETTES, fonts: FONTS, ornaments: ORNAMENTS, backdrops: BACKDROPS,
-    library: LIBRARY, svg: SVG, ornament: ornament, get: getTheme, palette: getPalette, font: getFont, resolveStyle: resolveStyle, fontsUrl: fontsUrl
+    library: LIBRARY, textSlots: TEXT_SLOTS, fontFamilies: FONT_FAMILIES, svg: SVG, ornament: ornament, get: getTheme, palette: getPalette, font: getFont, resolveStyle: resolveStyle, fontsUrl: fontsUrl
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.INVITATION_THEMES = api;

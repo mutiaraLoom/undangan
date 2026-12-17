@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.5.7';
+  var VERSION = '2.5.9';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -293,8 +293,8 @@
       if (dx || dy) st += '--ox:calc(' + dx + ' * 1cqw);--oy:calc(' + dy + ' * 1cqh);';
       if (sc !== 1) st += '--os:' + Math.max(0.1, Math.min(5, sc)) + ';';
       if (o.z != null && isFinite(o.z)) st += 'z-index:' + Math.round(o.z) + ';';
-      var s2 = o.src ? safeUrl(base + o.src) : src;
-      return s2 ? { src: s2, role: role, key: key, st: st } : null;
+      var s2 = o.file ? safeUrl(o.file) : o.src ? safeUrl(base + o.src) : src;
+      return s2 ? { src: s2, role: role, key: key, st: st, back: !!o.back } : null;
     };
     list.forEach(function (l) {
       var r = l.role; seen[r] = (seen[r] || 0) + 1;
@@ -302,12 +302,56 @@
       if (p) out.push(p);
     });
     var fr = out.length && /frame$/.test(out[out.length - 1].role) ? out.pop() : null;
-    (Array.isArray(L.add) ? L.add : []).forEach(function (o, i) { var p = o && o.src && mk('', 'extra', 'add' + i, o); if (p) out.push(p); });
+    (Array.isArray(L.add) ? L.add : []).forEach(function (o, i) { var p = o && (o.src || o.file) && mk('', 'extra', 'add' + i, o); if (p) out.push(p); });
     if (fr) out.push(fr);
     return out;
   }
   function piece(cls, p, i) {
     return '<span class="' + cls + ' ' + cls + '--' + p.role + '" data-k="' + esc(p.key) + '" style="--i:' + i + ';--src:' + cssUrl(p.src).replace(/"/g, '') + ';' + p.st + '" aria-hidden="true"><img src="' + esc(p.src) + '" alt="" decoding="async"></span>';
+  }
+  /* Ornamen tambahan di bagian lain (mempelai, acara, galeri, …): bawaan di depan kartu/teks; back = di belakang. */
+  function decorate(app, cfg) {
+    var lay = get(cfg, 'style.layout') || {}, tl = (themeOf(cfg).art || {}).layout || {}, ws = {};
+    Object.keys(tl).concat(Object.keys(lay)).forEach(function (w) { if (w !== 'cover' && w !== 'hero') ws[w] = 1; });
+    Object.keys(ws).forEach(function (w) {
+      var sec = /^[a-z0-9-]+$/.test(w) && app.querySelector('section#' + w);
+      if (!sec) return;
+      var ps = arrange(cfg, w, []), back = '', front = '';
+      ps.forEach(function (p, i) { if (p.back) back += piece('sd', p, i); else front += piece('sd', p, i); });
+      sec.classList.add('sec--deco');
+      var bgEl = sec.querySelector(':scope > .sbg'), bh = '<div class="sdeco" data-where="' + w + '" aria-hidden="true">' + back + '</div>';
+      if (bgEl) bgEl.insertAdjacentHTML('afterend', bh); else sec.insertAdjacentHTML('afterbegin', bh);
+      sec.insertAdjacentHTML('beforeend', '<div class="sdeco sdeco--front" data-where="' + w + '" aria-hidden="true">' + front + '</div>');
+    });
+  }
+  /* Gaya teks per halaman: style.text[where][slot] = { font, color, s, dx, dy } → satu <style>. */
+  function textStyles(cfg) {
+    var T2 = get(cfg, 'style.text') || {}, css = '', fams = {}, SL = THEMES.textSlots || {};
+    var clean = function (v) { return String(v || '').replace(/[^#\w\s.,()%-]/g, ''); };
+    Object.keys(T2).forEach(function (w) {
+      if (!/^[a-z0-9-]+$/.test(w)) return;
+      var slots = SL[w] || SL.section || [];
+      slots.forEach(function (sl) {
+        var o = T2[w][sl[0]];
+        if (!o || typeof o !== 'object') return;
+        var sel = sl[2].replace('#ID', '#' + w), r = '', c = '';
+        var dx = num(o.dx, 0), dy = num(o.dy, 0), sc = num(o.s, 1);
+        if (dx || dy) r += 'translate:calc(' + dx + ' * 1cqw) calc(' + dy + ' * 1cqw);';
+        if (sc !== 1) r += 'scale:' + Math.max(0.3, Math.min(4, sc)) + ';';
+        if (o.font) { var f = clean(o.font); fams[f] = 1; c += 'font-family:"' + f + '",serif!important;'; }
+        if (/^#[0-9a-f]{3,8}$/i.test(o.color || '')) c += 'color:' + o.color + '!important;-webkit-text-fill-color:' + o.color + '!important;';
+        if (r) css += sel + '{' + r + '}';
+        if (c) css += sel + ',' + sel + ' *{' + c + '}';
+      });
+    });
+    var st = document.getElementById('inv-text-css');
+    if (!st) { st = document.createElement('style'); st.id = 'inv-text-css'; document.head.appendChild(st); }
+    st.textContent = css;
+    var fl = document.getElementById('inv-text-fonts'), names = Object.keys(fams);
+    if (!names.length) { if (fl) fl.remove(); return; }
+    var href = 'https://fonts.googleapis.com/css2?' + names.map(function (n) { return 'family=' + n.trim().replace(/\s+/g, '+'); }).join('&') + '&display=swap';
+    if (!fl) { fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.id = 'inv-text-fonts'; document.head.appendChild(fl); }
+    if (fl.getAttribute('href') !== href) fl.href = href;
   }
   function renderLayers(layers, cfg) {
     var over = layers.some(function (l) { return l.role === 'overture'; });
@@ -1236,6 +1280,8 @@
     var app = document.getElementById('app');
     if (!app) { app = document.createElement('div'); app.id = 'app'; document.body.appendChild(app); }
     app.innerHTML = render(cfg, opts);
+    decorate(app, cfg);
+    textStyles(cfg);
     if (!opts.keepTitle) document.title = (cfg.meta && cfg.meta.title) || ('The Wedding of ' + coupleText(cfg));
 
     setupMusic(app);

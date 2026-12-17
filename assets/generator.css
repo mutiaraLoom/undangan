@@ -231,3 +231,16 @@ textarea.in { resize: vertical; }
 .lay__grid button { display: grid; gap: 3px; justify-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 5px; cursor: pointer; font: inherit; font-size: 10.5px; line-height: 1.2; text-align: center; }
 .lay__grid button:hover { border-color: #e0457b; }
 .lay__grid img { width: 100%; height: 64px; object-fit: contain; background: #f4efe6; border-radius: 6px; }
+.lay__where { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.lay__where select { min-width: 170px; }
+.lay__h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin: 12px 0 0; }
+.lay__aa { width: 34px; height: 34px; display: grid; place-items: center; background: #f4efe6; border-radius: 7px; font-size: 16px; flex: 0 0 auto; }
+.lay__sw { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); flex: 0 0 auto; margin-left: auto; }
+.lay__col { display: flex; align-items: center; gap: 8px; }
+.lay__col input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.lay__up { margin: 6px 0 4px; }
+.lay__mine { position: relative; }
+.lay__mine > button:first-child { width: 100%; display: grid; gap: 3px; justify-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 5px; cursor: pointer; font: inherit; font-size: 10.5px; }
+.lay__mine img { width: 100%; height: 64px; object-fit: contain; background: #f4efe6; border-radius: 6px; }
+.lay__x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #b3261e; color: #fff; cursor: pointer; line-height: 1; }
+.lay .btn.is-on { background: var(--acc); color: #fff; }

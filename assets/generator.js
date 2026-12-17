@@ -485,37 +485,44 @@
       '<div class="row row--tight"><button type="button" class="btn btn--ghost btn--sm" data-act="galreset" data-i="' + i + '">Reset</button><button type="button" class="btn btn--sm" data-act="galdone">Selesai</button></div>' +
       '</div></div>';
   }
-  /* ======================= Tata letak ornamen (seret langsung di pratinjau) =======================
-     Disimpan di cfg.style.layout[where] — where: 'cover' (adegan sampul) / 'hero' (halaman awal).
-     Tiap keping: { dx, dy (geser, % kotak adegan), s (skala), z (lapisan), hide, src (ganti gambar) }.
-     Keping tambahan: layout[where].add = [ {src, dx, dy, s, z, hide} ]. Sama persis dengan engine (arrange). */
+  /* ======================= Tata letak ornamen & teks (seret langsung di pratinjau) =======================
+     Ornamen: cfg.style.layout[where] — where: 'cover' (sampul), 'hero' (halaman awal) atau id bagian (couple, event, …).
+       Tiap keping: { dx, dy (geser, % kotak), s (skala), z (lapisan), hide, src (ganti dari pustaka), file (unggahan), back (bagian lain: di belakang kartu) }.
+       Keping tambahan: layout[where].add = [ {...} ]. Sama persis dengan engine (arrange / decorate).
+     Teks: cfg.style.text[where][slot] = { font, color, s, dx, dy } — slot dari T.textSlots. */
   var LAY_FAV_KEY = 'inv-layout-fav-v1';
   var LAY_NAMES = {
     house: 'Rumah joglo', 'tree-l': 'Pohon depan kiri', 'tree-r': 'Pohon kanan', 'tree-far-l': 'Pohon jauh kiri', 'tree-far-r': 'Pohon jauh kanan',
     'palm-a': 'Kelapa jauh 1', 'palm-b': 'Kelapa jauh 2', 'palm-c': 'Pisang jauh', 'side-l': 'Bunga sisi kiri', 'side-r': 'Bunga sisi kanan',
     meadow: 'Hamparan bunga bawah', flourish: 'Garis emas', frame: 'Bingkai', gate: 'Gapura', 'pillar-l': 'Tiang kiri', 'pillar-r': 'Tiang kanan',
-    curtain: 'Tirai', 'bloom-l': 'Bunga kiri', 'bloom-r': 'Bunga kanan', 'corner-tl': 'Sudut kiri atas', 'corner-tr': 'Sudut kanan atas', gunungan: 'Gunungan'
+    curtain: 'Tirai', 'bloom-l': 'Bunga kiri', 'bloom-r': 'Bunga kanan', 'corner-tl': 'Sudut kiri atas', 'corner-tr': 'Sudut kanan atas', gunungan: 'Gunungan',
+    'puppet-l': 'Wayang kiri', 'puppet-r': 'Wayang kanan', bed: 'Hamparan melati', icon: 'Ikon', divider: 'Pembatas'
   };
-  state.lay = { on: false, where: 'cover', sel: null, pick: null };
+  var SEC_NAMES = {
+    cover: 'Sampul', hero: 'Halaman awal', couple: 'Mempelai', groom: 'Mempelai pria', bride: 'Mempelai wanita', quote: 'Kutipan', countdown: 'Hitung mundur',
+    event: 'Acara', events: 'Acara', map: 'Peta', story: 'Love story', gallery: 'Galeri', video: 'Video', rsvp: 'RSVP', wishes: 'Ucapan', gift: 'Hadiah', closing: 'Penutup'
+  };
+  state.lay = { on: false, where: 'cover', sel: null, tsel: null, pick: null, mine: [] };
   function libName(src) {
     var n = '';
     (T.library || []).forEach(function (g) { g.items.forEach(function (it) { if (it[0] === src) n = it[1]; }); });
     return n;
   }
   function layTheme() { return T.get(state.cfg.theme) || {}; }
+  function layIsSec(where) { return where !== 'cover' && where !== 'hero'; }
   function layBase(where) {
-    var a = layTheme().art || {}, list = where === 'cover' ? a.coverScene || [] : (getPath(state.cfg, 'media.layers') ? [] : a.layers || []);
+    var a = layTheme().art || {};
+    var list = where === 'cover' ? a.coverScene || [] : where === 'hero' ? (getPath(state.cfg, 'media.layers') ? [] : a.layers || []) : [];
     return list.filter(function (l) { return l.role !== 'overture'; });
   }
   function layAll() {
     state.cfg.style = state.cfg.style || {};
-    var L = state.cfg.style.layout = state.cfg.style.layout || {};
-    return L;
+    return (state.cfg.style.layout = state.cfg.style.layout || {});
   }
   function layThemeEntry(where, k) { return (((layTheme().art || {}).layout || {})[where] || {})[k]; }
   function layEff(where, k) {
-    var c = ((getPath(state.cfg, 'style.layout') || {})[where] || {});
     if (/^add\d+$/.test(k)) return layAdds(where, false)[+k.slice(3)] || {};
+    var c = ((getPath(state.cfg, 'style.layout') || {})[where] || {});
     return c[k] || layThemeEntry(where, k) || {};
   }
   function layAdds(where, write) {
@@ -526,15 +533,19 @@
     if (write) { var L = layAll(); L[where] = L[where] || {}; L[where].add = arr; }
     return arr;
   }
+  function layImg(o, fallback) {
+    if (o.file) return resolveMedia(o.file);
+    return 'media/' + (o.src || fallback);
+  }
   function layPieces(where) {
     var seen = {}, out = [];
     layBase(where).forEach(function (l) {
       var r = String(l.role || '').replace(/[^a-z0-9-]/g, ''); seen[r] = (seen[r] || 0) + 1;
       var k = seen[r] > 1 ? r + seen[r] : r, o = layEff(where, k);
-      out.push({ k: k, role: r, src: o.src || l.src, name: (LAY_NAMES[r] || r) + (seen[r] > 1 ? ' ' + seen[r] : ''), o: o });
+      out.push({ k: k, role: r, img: layImg(o, l.src), name: (LAY_NAMES[r] || r) + (seen[r] > 1 ? ' ' + seen[r] : ''), o: o });
     });
     layAdds(where, false).forEach(function (o, i) {
-      if (o && o.src) out.push({ k: 'add' + i, role: 'extra', src: o.src, name: 'Tambahan: ' + (libName(o.src) || o.src.split('/').pop()), o: o, extra: true });
+      if (o && (o.src || o.file)) out.push({ k: 'add' + i, role: 'extra', img: layImg(o), name: 'Tambahan: ' + (o.file ? o.file.replace(/^ornamen-|\.\w+$/g, '') : libName(o.src) || o.src.split('/').pop()), o: o, extra: true });
     });
     return out;
   }
@@ -550,14 +561,37 @@
     layClean();
   }
   function layClean() {
-    var L = getPath(state.cfg, 'style.layout');
-    if (!L) return;
-    Object.keys(L).forEach(function (w) {
-      Object.keys(L[w]).forEach(function (k) { if (k !== 'add' && L[w][k] && !Object.keys(L[w][k]).length && !layThemeEntry(w, k)) delete L[w][k]; });
-      if (!Object.keys(L[w]).length) delete L[w];
-    });
-    if (!Object.keys(L).length) delete state.cfg.style.layout;
+    var st = state.cfg.style || {}, L = st.layout;
+    if (L) {
+      Object.keys(L).forEach(function (w) {
+        Object.keys(L[w]).forEach(function (k) { if (k !== 'add' && L[w][k] && !Object.keys(L[w][k]).length && !layThemeEntry(w, k)) delete L[w][k]; });
+        if (Array.isArray(L[w].add) && !L[w].add.length && !layThemeEntry(w, 'add')) delete L[w].add;
+        if (!Object.keys(L[w]).length) delete L[w];
+      });
+      if (!Object.keys(L).length) delete st.layout;
+    }
+    var X = st.text;
+    if (X) {
+      Object.keys(X).forEach(function (w) {
+        Object.keys(X[w]).forEach(function (k) { if (!X[w][k] || !Object.keys(X[w][k]).length) delete X[w][k]; });
+        if (!Object.keys(X[w]).length) delete X[w];
+      });
+      if (!Object.keys(X).length) delete st.text;
+    }
   }
+  /* ---- teks ---- */
+  function laySlots(where) { var S = T.textSlots || {}; return S[where] || S.section || []; }
+  function laySlotSel(where, sl) { return sl[2].replace('#ID', '#' + where); }
+  function layText(where, k) { return ((getPath(state.cfg, 'style.text') || {})[where] || {})[k] || {}; }
+  function layTextPut(where, k, patch) {
+    state.cfg.style = state.cfg.style || {};
+    var X = state.cfg.style.text = state.cfg.style.text || {};
+    X[where] = X[where] || {};
+    var o = X[where][k] = X[where][k] || {};
+    Object.keys(patch).forEach(function (p) { if (patch[p] == null || patch[p] === '') delete o[p]; else o[p] = patch[p]; });
+    layClean();
+  }
+  /* ---- pratinjau ---- */
   function layStyle(el, o) {
     var dx = +o.dx || 0, dy = +o.dy || 0, s = o.s != null ? +o.s : 1;
     el.style.setProperty('--ox', 'calc(' + dx + ' * 1cqw)');
@@ -569,69 +603,131 @@
     var d = frame && frame.contentDocument;
     return d && d.querySelector('[data-where="' + where + '"] [data-k="' + k + '"]');
   }
+  function laySections() {
+    var d = frame && frame.contentDocument, out = [['cover', 'Sampul'], ['hero', 'Halaman awal']];
+    var ids = d ? $$('#app section.sec[id]', d).map(function (s) { return s.id; }) : [];
+    if (!ids.length) ids = ['couple', 'countdown', 'event', 'story', 'gallery', 'rsvp', 'wishes', 'gift', 'closing'];
+    ids.forEach(function (id) { if (id !== 'cover' && id !== 'home') out.push([id, SEC_NAMES[id] || id]); });
+    if (layIsSec(state.lay.where) && ids.indexOf(state.lay.where) < 0) out.push([state.lay.where, SEC_NAMES[state.lay.where] || state.lay.where]);
+    return out;
+  }
   function layHtml(f) {
-    var L = state.lay, where = L.where;
-    var head = '<div class="lay__bar"><div class="lay__seg">' +
-      '<button type="button" data-act="laywhere" data-w="cover" class="' + (where === 'cover' ? 'is-active' : '') + '">Sampul</button>' +
-      '<button type="button" data-act="laywhere" data-w="hero" class="' + (where === 'hero' ? 'is-active' : '') + '">Halaman awal</button></div>' +
+    var L = state.lay, where = L.where, sec = layIsSec(where);
+    var head = '<div class="lay__bar"><label class="lay__where"><span>Halaman</span><select class="in" data-lwhere>' +
+      laySections().map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === where ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
+      '</select></label>' +
       '<label class="f--check lay__on"><input type="checkbox" data-lon' + (L.on ? ' checked' : '') + '> Atur langsung di pratinjau</label></div>';
     var ps = layPieces(where);
-    if (!ps.length) return '<div class="f">' + head + '<small class="f__h">Tema ini belum punya ornamen berlapis di ' + (where === 'cover' ? 'sampul' : 'halaman awal') + '. Pilih tema seperti <b>Jawa Taman Sari</b>.</small></div>';
     var sel = L.sel && ps.filter(function (p) { return p.k === L.sel; })[0];
     var rows = ps.map(function (p) {
       return '<div class="lay__it' + (sel && sel.k === p.k ? ' is-on' : '') + (p.o.hide ? ' is-off' : '') + '">' +
-        '<button type="button" class="lay__pick" data-act="laysel" data-k="' + esc(p.k) + '"><img src="media/' + esc(p.src) + '" alt="" loading="lazy"><span>' + esc(p.name) + '</span></button>' +
+        '<button type="button" class="lay__pick" data-act="laysel" data-k="' + esc(p.k) + '"><img src="' + esc(p.img) + '" alt="" loading="lazy"><span>' + esc(p.name) + '</span></button>' +
         '<label class="lay__eye" title="Tampilkan / sembunyikan"><input type="checkbox" data-lhide="' + esc(p.k) + '"' + (p.o.hide ? '' : ' checked') + '></label></div>';
     }).join('');
-    var rng = function (key, lab, min, max, step, val) {
-      return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" data-lset="' + key + '" value="' + val + '"></label>';
+    var slots = laySlots(where);
+    var tsel = L.tsel && slots.filter(function (s) { return s[0] === L.tsel; })[0];
+    var trows = slots.map(function (s) {
+      var o = layText(where, s[0]), sw = o.color ? '<i class="lay__sw" style="background:' + esc(o.color) + '"></i>' : '';
+      return '<div class="lay__it' + (tsel && tsel[0] === s[0] ? ' is-on' : '') + '"><button type="button" class="lay__pick" data-act="laytsel" data-k="' + esc(s[0]) + '">' +
+        '<b class="lay__aa"' + (o.font ? ' style="font-family:\'' + esc(o.font) + '\'"' : '') + '>Aa</b><span>' + esc(s[1]) + '</span>' + sw + '</button></div>';
+    }).join('');
+    var rng = function (attr, key, lab, min, max, step, val) {
+      return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" ' + attr + '="' + key + '" value="' + val + '"></label>';
     };
     var det = sel ? '<div class="lay__det"><b>' + esc(sel.name) + '</b>' +
-      rng('s', 'Ukuran', 0.3, 2.5, 0.01, sel.o.s != null ? sel.o.s : 1) +
-      rng('dx', 'Kiri ↔ kanan', -80, 80, 0.5, sel.o.dx || 0) +
-      rng('dy', 'Atas ↕ bawah', -80, 80, 0.5, sel.o.dy || 0) +
+      rng('data-lset', 's', 'Ukuran', 0.2, 3, 0.01, sel.o.s != null ? sel.o.s : 1) +
+      rng('data-lset', 'dx', 'Kiri ↔ kanan', -100, 100, 0.5, sel.o.dx || 0) +
+      rng('data-lset', 'dy', 'Atas ↕ bawah', -100, 100, 0.5, sel.o.dy || 0) +
       '<div class="row row--tight">' +
-      '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="-1">Ke belakang</button>' +
-      '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="1">Ke depan</button>' +
+      (sec ? '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.back ? '' : ' is-on') + '" data-act="layback" data-v="0">Di depan kartu</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.back ? ' is-on' : '') + '" data-act="layback" data-v="1">Di belakang kartu</button>'
+        : '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="-1">Ke belakang</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="1">Ke depan</button>') +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="laypickopen" data-k="' + esc(sel.k) + '">Ganti gambar</button>' +
       (sel.extra ? '<button type="button" class="btn btn--ghost btn--sm" data-act="laydel">Hapus</button>'
-        : '<button type="button" class="btn btn--ghost btn--sm" data-act="layreset1">Reset keping</button>') +
+        : '<button type="button" class="btn btn--ghost btn--sm" data-act="layreset1">Reset</button>') +
       '</div></div>' : '';
-    var pick = L.pick ? '<div class="lay__lib"><div class="lay__libh"><b>' + (L.pick === 'add' ? 'Tambah ornamen' : 'Ganti gambar') + '</b><button type="button" class="btn btn--ghost btn--sm" data-act="laypickclose">Tutup</button></div>' +
-      (T.library || []).map(function (g) {
+    var tdet = '';
+    if (tsel) {
+      var to = layText(where, tsel[0]), fam = T.fontFamilies || [];
+      var groups = { sambung: 'Huruf sambung', serif: 'Huruf klasik (serif)', sans: 'Huruf modern (sans)' };
+      tdet = '<div class="lay__det"><b>' + esc(tsel[1]) + '</b>' +
+        '<label class="archp__rng"><span>Huruf</span><select class="in" data-tset="font"><option value="">Ikuti tema</option>' +
+        Object.keys(groups).map(function (g) {
+          return '<optgroup label="' + groups[g] + '">' + fam.filter(function (x) { return x[1] === g; }).map(function (x) {
+            return '<option value="' + esc(x[0]) + '"' + (to.font === x[0] ? ' selected' : '') + '>' + esc(x[0]) + '</option>';
+          }).join('') + '</optgroup>';
+        }).join('') + '</select></label>' +
+        '<label class="archp__rng"><span>Warna</span><span class="lay__col"><input type="color" data-tset="color" value="' + esc(to.color || '#8c3a50') + '">' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="laytcol">' + (to.color ? 'Kembali ke warna tema' : 'Warna tema') + '</button>' + '</span></label>' +
+        rng('data-tset', 's', 'Ukuran', 0.4, 2.5, 0.01, to.s != null ? to.s : 1) +
+        rng('data-tset', 'dx', 'Kiri ↔ kanan', -50, 50, 0.5, to.dx || 0) +
+        rng('data-tset', 'dy', 'Atas ↕ bawah', -100, 100, 0.5, to.dy || 0) +
+        '<div class="row row--tight"><button type="button" class="btn btn--ghost btn--sm" data-act="laytreset">Reset teks ini</button></div></div>';
+    }
+    var lib = function (attr) {
+      return (T.library || []).map(function (g) {
         return '<div class="lay__g">' + esc(g.g) + '</div><div class="lay__grid">' + g.items.map(function (it) {
           return '<button type="button" data-act="laypick" data-src="' + esc(it[0]) + '" title="' + esc(it[1]) + '"><img src="media/' + esc(it[0]) + '" alt="" loading="lazy"><span>' + esc(it[1]) + '</span></button>';
         }).join('') + '</div>';
-      }).join('') + '</div>' : '';
+      }).join('');
+    };
+    var mine = L.mine.length ? '<div class="lay__g">Ornamen saya (unggahan)</div><div class="lay__grid">' + L.mine.map(function (m) {
+      return '<div class="lay__mine"><button type="button" data-act="laypickmine" data-n="' + esc(m.name) + '" title="' + esc(m.name) + '"><img src="' + esc(m.url) + '" alt=""><span>' + esc(m.name.replace(/^ornamen-|\.\w+$/g, '')) + '</span></button>' +
+        '<button type="button" class="lay__x" data-act="laymydel" data-n="' + esc(m.name) + '" aria-label="Hapus dari Ornamen saya">×</button></div>';
+    }).join('') + '</div>' : '';
+    var pick = L.pick ? '<div class="lay__lib"><div class="lay__libh"><b>' + (L.pick === 'add' ? 'Tambah ornamen' : 'Ganti gambar') + '</b><button type="button" class="btn btn--ghost btn--sm" data-act="laypickclose">Tutup</button></div>' +
+      '<label class="btn btn--sm lay__up">Unggah dari galeri / folder<input type="file" accept="image/png,image/webp,image/*" multiple hidden data-ornup></label>' +
+      '<small class="f__h">Pakai PNG/WebP <b>transparan</b> (tanpa latar). Unggahan tersimpan di <b>Ornamen saya</b> dan bisa dipakai lagi untuk klien lain.</small>' +
+      mine + lib() + '</div>' : '';
     var fav = layFav()[state.cfg.theme];
+    var wname = (laySections().filter(function (o) { return o[0] === where; })[0] || [0, where])[1];
     return '<div class="f lay">' + head +
-      '<small class="f__h">' + (L.on ? '<b>Seret ornamen di pratinjau</b> untuk memindahkan; ketuk untuk memilih. Atur ukuran & lapisan di bawah.' : 'Centang <b>Atur langsung di pratinjau</b>, lalu seret ornamen dengan jari/mouse.') + '</small>' +
-      '<div class="lay__list">' + rows + '</div>' + det +
+      '<small class="f__h">' + (L.on ? '<b>Seret ornamen atau teks di pratinjau</b> untuk memindahkan; ketuk untuk memilih.' : 'Centang <b>Atur langsung di pratinjau</b>, lalu seret ornamen/teks dengan jari atau mouse.') + '</small>' +
+      '<div class="lay__h">Ornamen</div>' +
+      (rows ? '<div class="lay__list">' + rows + '</div>' : '<small class="f__h">Belum ada ornamen di ' + esc(wname) + '. Klik <b>+ Tambah ornamen</b>.</small>') + det +
       '<div class="row row--tight lay__acts">' +
-      '<button type="button" class="btn btn--sm" data-act="laypickopen" data-k="add">+ Tambah ornamen</button>' +
-      '<button type="button" class="btn btn--ghost btn--sm" data-act="layresetall">Reset ' + (where === 'cover' ? 'sampul' : 'halaman awal') + '</button>' +
+      '<button type="button" class="btn btn--sm" data-act="laypickopen" data-k="add">+ Tambah ornamen</button></div>' + pick +
+      '<div class="lay__h">Teks</div><div class="lay__list">' + trows + '</div>' + tdet +
+      '<div class="row row--tight lay__acts">' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layresetall">Reset ' + esc(wname) + '</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="layfavsave">Simpan sbg favorit</button>' +
       (fav ? '<button type="button" class="btn btn--ghost btn--sm" data-act="layfavuse">Pakai favorit</button>' : '') +
-      '<button type="button" class="btn btn--ghost btn--sm" data-act="laycopy">Salin kode</button></div>' + pick +
-      '<small class="f__h">Susunan tersimpan untuk klien ini saja. <b>Favorit</b> = susunan yang bisa dipakai lagi untuk klien lain dengan tema yang sama (tersimpan di HP/laptop ini).</small></div>';
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="laycopy">Salin kode</button></div>' +
+      '<small class="f__h">Susunan tersimpan untuk klien ini saja. <b>Favorit</b> = susunan (ornamen + teks, semua halaman) yang bisa dipakai lagi untuk klien lain dengan tema yang sama.</small></div>';
   }
   function layFav() { try { return JSON.parse(localStorage.getItem(LAY_FAV_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function layAct(act, b) {
+  function laySetPick(src, file) {
     var L = state.lay, where = L.where;
-    if (act === 'laywhere') { L.where = b.getAttribute('data-w'); L.sel = null; L.pick = null; if (L.on) $('#optCover').checked = L.where === 'cover'; renderForm(); return sendPreview(); }
-    if (act === 'laysel') { L.sel = L.sel === b.getAttribute('data-k') ? null : b.getAttribute('data-k'); renderForm(); return layApply(); }
-    if (act === 'laypickopen') { L.pick = b.getAttribute('data-k'); return renderForm(); }
-    if (act === 'laypickclose') { L.pick = null; return renderForm(); }
-    if (act === 'laypick') {
-      var src = b.getAttribute('data-src');
-      if (L.pick === 'add') {
-        var arr = layAdds(where, true); arr.push({ src: src }); L.sel = 'add' + (arr.length - 1);
-      } else if (L.pick) {
+    if (L.pick === 'add') {
+      var arr = layAdds(where, true), o = file ? { file: file } : { src: src };
+      arr.push(o); L.sel = 'add' + (arr.length - 1); L.tsel = null;
+    } else if (L.pick) {
+      if (file) layPut(where, L.pick, { file: file, src: null });
+      else {
         var b0 = null, seen0 = {};
         layBase(where).forEach(function (l) { var r = l.role; seen0[r] = (seen0[r] || 0) + 1; if ((seen0[r] > 1 ? r + seen0[r] : r) === L.pick) b0 = l.src; });
-        layPut(where, L.pick, { src: b0 === src ? null : src });
+        layPut(where, L.pick, { src: b0 === src ? null : src, file: null });
       }
-      L.pick = null;
+    }
+    L.pick = null;
+  }
+  function layAct(act, b) {
+    var L = state.lay, where = L.where;
+    if (act === 'laysel') { L.sel = L.sel === b.getAttribute('data-k') ? null : b.getAttribute('data-k'); L.tsel = null; renderForm(); return layApply(); }
+    if (act === 'laytsel') { L.tsel = L.tsel === b.getAttribute('data-k') ? null : b.getAttribute('data-k'); L.sel = null; renderForm(); return layApply(); }
+    if (act === 'laypickopen') { L.pick = b.getAttribute('data-k'); return renderForm(); }
+    if (act === 'laypickclose') { L.pick = null; return renderForm(); }
+    if (act === 'laypick') laySetPick(b.getAttribute('data-src'));
+    else if (act === 'laypickmine') {
+      var m = L.mine.filter(function (x) { return x.name === b.getAttribute('data-n'); })[0];
+      if (!m) return;
+      putAsset(m.name, m.blob); laySetPick(null, m.name);
+    } else if (act === 'laymydel') {
+      var nm = b.getAttribute('data-n');
+      if (!confirm('Hapus "' + nm + '" dari Ornamen saya? (Undangan yang sudah terbit tidak terpengaruh)')) return;
+      ornDel(nm).then(ornLoad).then(function () { renderForm(); });
+      return;
     } else if (act === 'layz' && L.sel) {
       var el = layEl(where, L.sel), cur = layEff(where, L.sel).z;
       if (cur == null) cur = el ? parseInt(frame.contentWindow.getComputedStyle(el).zIndex, 10) || 0 : 0;
@@ -639,23 +735,34 @@
       if (el) layStyle(el, layEff(where, L.sel));
       toast('Lapisan: ' + layEff(where, L.sel).z);
       saveDraft(); updateExport(); return;
+    } else if (act === 'layback' && L.sel) {
+      layPut(where, L.sel, { back: b.getAttribute('data-v') === '1' });
     } else if (act === 'layreset1' && L.sel) {
       var Lw = layAll()[where]; if (Lw) delete Lw[L.sel]; layClean();
     } else if (act === 'laydel' && L.sel) {
       layAdds(where, true).splice(+L.sel.slice(3), 1); L.sel = null; layClean();
+    } else if (act === 'laytcol' && L.tsel) {
+      layTextPut(where, L.tsel, { color: null });
+    } else if (act === 'laytreset' && L.tsel) {
+      var X = getPath(state.cfg, 'style.text'); if (X && X[where]) delete X[where][L.tsel]; layClean();
     } else if (act === 'layresetall') {
-      if (!confirm('Kembalikan semua ornamen ' + (where === 'cover' ? 'sampul' : 'halaman awal') + ' ke susunan bawaan tema?')) return;
-      var La = getPath(state.cfg, 'style.layout'); if (La) delete La[where]; L.sel = null; layClean();
+      if (!confirm('Kembalikan semua ornamen & teks di halaman ini ke bawaan tema?')) return;
+      var La = getPath(state.cfg, 'style.layout'); if (La) delete La[where];
+      var Xa = getPath(state.cfg, 'style.text'); if (Xa) delete Xa[where];
+      L.sel = L.tsel = null; layClean();
     } else if (act === 'layfavsave') {
-      var fv = layFav(); fv[state.cfg.theme] = clone(getPath(state.cfg, 'style.layout') || {});
+      var fv = layFav(); fv[state.cfg.theme] = { layout: clone(getPath(state.cfg, 'style.layout') || {}), text: clone(getPath(state.cfg, 'style.text') || {}) };
       try { localStorage.setItem(LAY_FAV_KEY, JSON.stringify(fv)); toast('Susunan favorit tema ini tersimpan'); } catch (e) { toast('Gagal menyimpan'); }
       return renderForm();
     } else if (act === 'layfavuse') {
       var f2 = layFav()[state.cfg.theme]; if (!f2) return;
-      state.cfg.style = state.cfg.style || {}; state.cfg.style.layout = clone(f2); layClean(); L.sel = null;
+      state.cfg.style = state.cfg.style || {};
+      state.cfg.style.layout = clone(f2.layout || (f2.text ? {} : f2));
+      state.cfg.style.text = clone(f2.text || {});
+      layClean(); layRestoreFiles(); L.sel = L.tsel = null;
       toast('Susunan favorit dipakai');
     } else if (act === 'laycopy') {
-      var txt = JSON.stringify(getPath(state.cfg, 'style.layout') || {});
+      var txt = JSON.stringify({ layout: getPath(state.cfg, 'style.layout') || {}, text: getPath(state.cfg, 'style.text') || {} });
       navigator.clipboard.writeText(txt).then(function () { toast('Kode susunan disalin'); }, function () { prompt('Salin kode ini:', txt); });
       return;
     } else return;
@@ -665,7 +772,12 @@
     var L = state.lay;
     if (el.hasAttribute('data-lon')) {
       L.on = el.checked;
-      if (L.on) { $('#optCover').checked = L.where === 'cover'; }
+      if (L.on) $('#optCover').checked = L.where === 'cover';
+      renderForm(); sendPreview(); return true;
+    }
+    if (el.hasAttribute('data-lwhere')) {
+      L.where = el.value; L.sel = L.tsel = null; L.pick = null;
+      if (L.on) $('#optCover').checked = L.where === 'cover';
       renderForm(); sendPreview(); return true;
     }
     if (el.hasAttribute('data-lhide')) {
@@ -679,7 +791,103 @@
       var e2 = layEl(L.where, L.sel); if (e2) layStyle(e2, layEff(L.where, L.sel));
       saveDraft(); updateExport(); return true;
     }
+    if (el.hasAttribute('data-tset') && L.tsel) {
+      var tk = el.getAttribute('data-tset'), tp = {}, tv = el.value;
+      if (tk === 's' || tk === 'dx' || tk === 'dy') { tv = Math.round(parseFloat(tv) * 100) / 100; if ((tk === 's' && tv === 1) || (tk !== 's' && !tv)) tv = null; }
+      tp[tk] = tv;
+      layTextPut(L.where, L.tsel, tp);
+      if (tk === 'font') renderForm();
+      changed(); return true;
+    }
     return false;
+  }
+  /* ---- Ornamen saya: unggahan tersimpan di IndexedDB browser ini, bisa dipakai lintas klien ---- */
+  function ornDb() {
+    return new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej(new Error('no idb'));
+      var r = indexedDB.open('inv-ornamen', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('o', { keyPath: 'name' }); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function ornTx(mode, fn) {
+    return ornDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('o', mode), q = fn(tx.objectStore('o'));
+        tx.oncomplete = function () { res(q && q.result); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function ornLoad() {
+    return ornTx('readonly', function (s) { return s.getAll(); }).then(function (list) {
+      state.lay.mine.forEach(function (m) { URL.revokeObjectURL(m.url); });
+      state.lay.mine = (list || []).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).map(function (r) { return { name: r.name, blob: r.blob, url: URL.createObjectURL(r.blob) }; });
+    }).catch(function () { state.lay.mine = []; });
+  }
+  function ornDel(name) { return ornTx('readwrite', function (s) { return s.delete(name); }).catch(function () {}); }
+  function layFiles() {
+    var out = [], L = getPath(state.cfg, 'style.layout') || {};
+    Object.keys(L).forEach(function (w) {
+      Object.keys(L[w]).forEach(function (k) {
+        (k === 'add' && Array.isArray(L[w].add) ? L[w].add : [L[w][k]]).forEach(function (o) { if (o && o.file) out.push(o.file); });
+      });
+    });
+    return out;
+  }
+  function layRestoreFiles() {
+    var n = 0;
+    layFiles().forEach(function (f) {
+      if (state.assets[f]) return;
+      var m = state.lay.mine.filter(function (x) { return x.name === f; })[0];
+      if (m) { putAsset(m.name, m.blob); n++; }
+    });
+    return n;
+  }
+  function compressAlpha(file, max) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          if (b && b.type === 'image/webp') return resolve({ blob: b, ext: 'webp' });
+          c.toBlob(function (p) { p ? resolve({ blob: p, ext: 'png' }) : reject(new Error('encode')); }, 'image/png');
+        }, 'image/webp', 0.9);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Gambar tidak bisa dibaca')); };
+      img.src = url;
+    });
+  }
+  function ornUpload(el) {
+    var files = Array.prototype.slice.call(el.files || []);
+    el.value = '';
+    if (!files.length) return;
+    toast('Memproses ' + files.length + ' ornamen…');
+    var names = [];
+    files.reduce(function (p, f) {
+      return p.then(function () {
+        return compressAlpha(f, 1000).then(function (r) {
+          var base = 'ornamen-' + (slugify(f.name.replace(/\.[^.]+$/, '')) || 'baru').slice(0, 32), name = base + '.' + r.ext, i = 2;
+          var taken = function (n) { return state.lay.mine.some(function (m) { return m.name === n; }) || names.indexOf(n) >= 0; };
+          while (taken(name)) name = base + '-' + (i++) + '.' + r.ext;
+          names.push(name);
+          return ornTx('readwrite', function (s) { return s.put({ name: name, blob: r.blob, ts: Date.now() }); }).catch(function () {
+            putAsset(name, r.blob); state.lay.mine.unshift({ name: name, blob: r.blob, url: URL.createObjectURL(r.blob) });
+          });
+        });
+      });
+    }, Promise.resolve()).then(ornLoad).then(function () {
+      if (names.length && state.lay.pick) {
+        var m = state.lay.mine.filter(function (x) { return x.name === names[0]; })[0];
+        if (m) { putAsset(m.name, m.blob); laySetPick(null, m.name); }
+        renderForm(); changed();
+      } else renderForm();
+      toast(names.length + ' ornamen tersimpan di Ornamen saya');
+    }).catch(function (err) { toast(err.message || 'Gagal mengunggah'); });
   }
   var LAY_CSS = 'html.inv-edit .cscene,html.inv-edit .layers,html.inv-edit .layers__box{pointer-events:auto!important}' +
     'html.inv-edit [data-k]{pointer-events:auto!important;cursor:grab;touch-action:none;animation:none!important}' +
@@ -687,40 +895,64 @@
     'html.inv-edit .layers.is-in .ly{translate:var(--ox,0px) var(--oy,0px)!important}' +
     'html.inv-edit .cs--frame,html.inv-edit .ly--frame,html.inv-edit .cs--frame img,html.inv-edit .ly--frame img{pointer-events:none!important}' +
     'html.inv-edit .ly--overture{display:none!important}' +
-    'html.inv-edit .cover__inner,html.inv-edit .hero__inner,html.inv-edit .fauna,html.inv-edit .cover__shade,html.inv-edit .sbg{pointer-events:none!important}' +
-    'html.inv-edit [data-k].is-sel{outline:2px dashed #e0457b;outline-offset:-1px;background:rgba(224,69,123,.10)}' +
+    'html.inv-edit .reveal{opacity:1!important;transform:none!important;transition:none!important}' +
+    'html.inv-edit [data-k].is-sel,html.inv-edit .inv-tsel{outline:2px dashed #e0457b;outline-offset:2px;background-color:rgba(224,69,123,.08)}' +
+    'html.inv-edit .inv-tslot{cursor:move}' +
     'html.inv-edit [data-k].is-drag{cursor:grabbing}';
+  function layWhereEl(d) {
+    var w = state.lay.where;
+    return w === 'cover' ? d.getElementById('cover') : w === 'hero' ? d.getElementById('home') : d.querySelector('section#' + w);
+  }
   function layApply() {
     var d = frame && frame.contentDocument;
     if (!d || !d.documentElement) return;
     var on = state.lay.on;
     d.documentElement.classList.toggle('inv-edit', on);
     if (!d.getElementById('inv-edit-css')) { var st = d.createElement('style'); st.id = 'inv-edit-css'; st.textContent = LAY_CSS; d.head.appendChild(st); }
-    $$('[data-k].is-sel', d).forEach(function (x) { x.classList.remove('is-sel'); });
+    $$('.is-sel,.inv-tsel,.inv-tslot', d).forEach(function (x) { x.classList.remove('is-sel', 'inv-tsel', 'inv-tslot'); });
     if (!on) return;
+    var where = state.lay.where;
     var box = d.getElementById('layers');
-    if (state.lay.where === 'hero' && box) { box.classList.add('is-in', 'is-still'); var h = box.closest('.hero'); if (h) h.classList.add('is-text'); }
-    var s = state.lay.sel && layEl(state.lay.where, state.lay.sel);
+    if (where === 'hero' && box) { box.classList.add('is-in', 'is-still'); var h = box.closest('.hero'); if (h) h.classList.add('is-text'); }
+    laySlots(where).forEach(function (sl) {
+      $$(laySlotSel(where, sl), d).forEach(function (x) { x.classList.add('inv-tslot'); if (state.lay.tsel === sl[0]) x.classList.add('inv-tsel'); });
+    });
+    var s = state.lay.sel && layEl(where, state.lay.sel);
     if (s) s.classList.add('is-sel');
-    frame.contentWindow.scrollTo(0, 0);
+    var target = layWhereEl(d);
+    if (where === 'cover' || where === 'hero' || !target) frame.contentWindow.scrollTo(0, 0);
+    else if (!state.lay.scrolled || state.lay.scrolled !== where) { target.scrollIntoView({ block: 'start' }); }
+    state.lay.scrolled = layIsSec(where) ? where : null;
   }
   function layBind() {
     var w = frame.contentWindow, d = w.document, drag = null;
     if (d._layBound) return; d._layBound = true;
     d.addEventListener('pointerdown', function (e) {
       if (!state.lay.on) return;
-      var where = state.lay.where, seen = [];
+      var where = state.lay.where, seen = [], texts = [];
+      laySlots(where).forEach(function (sl) {
+        $$(laySlotSel(where, sl), d).forEach(function (x) {
+          var r = x.getBoundingClientRect();
+          if (r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) texts.push({ k: sl[0], el: x, sel: laySlotSel(where, sl) });
+        });
+      });
       d.elementsFromPoint(e.clientX, e.clientY).forEach(function (x) {
         var p = x.closest && x.closest('[data-k]');
         if (p && seen.indexOf(p) < 0 && p.parentElement.getAttribute('data-where') === where && !/--(frame|overture)\b/.test(p.className)) seen.push(p);
       });
-      if (!seen.length) return;
-      var cur = seen.filter(function (p) { return p.getAttribute('data-k') === state.lay.sel; })[0], el = cur || seen[0];
-      var k = el.getAttribute('data-k'), o = layEff(where, k);
-      drag = { el: el, k: k, sx: e.clientX, sy: e.clientY, dx: +o.dx || 0, dy: +o.dy || 0, r: el.parentElement.getBoundingClientRect(), moved: false };
-      if (state.lay.sel !== k) { state.lay.sel = k; layApply(); }
-      el.classList.add('is-drag');
-      try { el.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+      var cur = seen.filter(function (p) { return p.getAttribute('data-k') === state.lay.sel; })[0];
+      var tcur = texts.filter(function (t) { return t.k === state.lay.tsel; })[0];
+      var useText = tcur || (!cur && texts.length);
+      if (useText) {
+        var t = tcur || texts[texts.length - 1], o = layText(where, t.k), cont = t.el.closest('#cover,#home,section.sec') || d.body;
+        drag = { text: true, k: t.k, els: $$(t.sel, d), sx: e.clientX, sy: e.clientY, dx: +o.dx || 0, dy: +o.dy || 0, cw: cont.clientWidth, moved: false };
+        if (state.lay.tsel !== t.k) { state.lay.tsel = t.k; state.lay.sel = null; layApply(); }
+      } else if (seen.length) {
+        var el = cur || seen[0], k = el.getAttribute('data-k'), o2 = layEff(where, k);
+        drag = { el: el, k: k, sx: e.clientX, sy: e.clientY, dx: +o2.dx || 0, dy: +o2.dy || 0, r: (el.closest('.layers') || el.parentElement).getBoundingClientRect(), moved: false };
+        if (state.lay.sel !== k) { state.lay.sel = k; state.lay.tsel = null; layApply(); }
+        el.classList.add('is-drag');
+      } else return;
       e.preventDefault();
     });
     d.addEventListener('pointermove', function (e) {
@@ -728,6 +960,12 @@
       var mx = e.clientX - drag.sx, my = e.clientY - drag.sy;
       if (!drag.moved && Math.abs(mx) + Math.abs(my) < 3) return;
       drag.moved = true;
+      if (drag.text) {
+        drag.nx = Math.round((drag.dx + mx / drag.cw * 100) * 10) / 10;
+        drag.ny = Math.round((drag.dy + my / drag.cw * 100) * 10) / 10;
+        drag.els.forEach(function (x) { x.style.translate = 'calc(' + drag.nx + ' * 1cqw) calc(' + drag.ny + ' * 1cqw)'; });
+        return;
+      }
       drag.nx = Math.round((drag.dx + mx / drag.r.width * 100) * 10) / 10;
       drag.ny = Math.round((drag.dy + my / drag.r.height * 100) * 10) / 10;
       drag.el.style.setProperty('--ox', 'calc(' + drag.nx + ' * 1cqw)');
@@ -735,8 +973,10 @@
     });
     var end = function () {
       if (!drag) return;
-      var g = drag; drag = null; g.el.classList.remove('is-drag');
-      if (g.moved) { layPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
+      var g = drag; drag = null;
+      if (g.el) g.el.classList.remove('is-drag');
+      if (g.moved && g.text) { layTextPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
+      else if (g.moved) { layPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
       renderForm();
     };
     d.addEventListener('pointerup', end);
@@ -980,6 +1220,7 @@
     var files = Array.prototype.slice.call(el.files || []);
     if (!files.length) return;
     var max = parseInt(el.getAttribute('data-max'), 10) || 1400;
+    if (el.hasAttribute('data-ornup')) return ornUpload(el);
 
     if (el.hasAttribute('data-img')) {
       toast('Mengompres foto…');
@@ -1036,6 +1277,12 @@
       c.media.galleryCrop = gc;
     }
     c.media.gallery = (c.media.gallery || []).map(resolveMedia).filter(Boolean);
+    var cl = getPath(c, 'style.layout');
+    if (cl) Object.keys(cl).forEach(function (w) {
+      Object.keys(cl[w]).forEach(function (k) {
+        (k === 'add' && Array.isArray(cl[w].add) ? cl[w].add : [cl[w][k]]).forEach(function (o) { if (o && o.file) o.file = resolveMedia(o.file); });
+      });
+    });
     if (c.media.bg) Object.keys(c.media.bg).forEach(function (k) { if (c.media.bg[k] && c.media.bg[k] !== '-') c.media.bg[k] = resolveMedia(c.media.bg[k]); });
     if (c.media.video && !/^https?:/.test(c.media.video)) c.media.video = resolveMedia(c.media.video);
     ['groom', 'bride'].forEach(function (k) {
@@ -1048,7 +1295,7 @@
   }
   function sendPreview() {
     if (!frameReady) return;
-    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: state.lay.on ? state.lay.where === 'hero' : !$('#optCover').checked, keepTitle: true } }, '*');
+    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: state.lay.on ? state.lay.where !== 'cover' : !$('#optCover').checked, keepTitle: true } }, '*');
   }
   function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 350); }
 
@@ -1090,6 +1337,7 @@
     if (m.bg) Object.keys(m.bg).forEach(function (k) { if (m.bg[k] && m.bg[k] !== '-') list.push(m.bg[k]); });
     if (m.video && !/^https?:/.test(m.video)) list.push(m.video);
     ['groom', 'bride'].forEach(function (k) { var ph = getPath(state.cfg, 'couple.' + k + '.photo'); if (ph) list.push(ph); });
+    layFiles().forEach(function (f) { list.push(f); });
     return list.filter(function (v, i, a) { return a.indexOf(v) === i; });
   }
   function liveUrl() {
@@ -1555,6 +1803,7 @@
     if (state.cfg.rsvp && state.cfg.rsvp.enabled !== false && !state.cfg.rsvp.endpoint) state.cfg.rsvp.endpoint = DEFAULT_ENDPOINT;
     renderForm();
     updateExport();
+    ornLoad().then(function () { if (layRestoreFiles()) schedulePreview(); renderForm(); });
 
     var form = $('#form');
     form.addEventListener('input', onInput);
