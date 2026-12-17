@@ -6,10 +6,10 @@
 <title>Preview</title>
 <meta name="robots" content="noindex">
 <!-- Halaman ini hanya dipakai oleh generator.html untuk live preview. -->
-<link rel="stylesheet" href="engine/invitation.css?v=2.6.1">
+<link rel="stylesheet" href="engine/invitation.css?v=2.6.2">
 <script>window.INVITATION_MANUAL = true;</script>
-<script src="engine/themes.js?v=2.6.1"></script>
-<script src="engine/invitation.js?v=2.6.1"></script>
+<script src="engine/themes.js?v=2.6.2"></script>
+<script src="engine/invitation.js?v=2.6.2"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -21,7 +21,7 @@
     if (d.type !== 'inv:render' || !d.config) return;
     var y = window.scrollY;
     window.Invitation.mount(d.config, d.options || {});
-    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+    if (!(d.options && d.options.liveReveal)) document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
     document.documentElement.style.scrollBehavior = 'auto';
     window.scrollTo(0, y);
     document.documentElement.style.scrollBehavior = '';

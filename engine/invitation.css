@@ -1235,3 +1235,33 @@ textarea.input { min-height: 110px; resize: vertical; }
 /* foto klien sebagai latar sampul */
 .cover__veil { position: absolute; inset: 0; background: var(--p-light); pointer-events: none; }
 .cover--photo .cover__bg { background-color: var(--p-dark); }
+
+/* efek gerak ornamen (style.layout … a) */
+.fxa > img, .fxa > .fxw { will-change: transform; }
+.fxw { display: block; position: relative; transform-style: preserve-3d; transform: perspective(500px) rotateX(28deg); }
+.fxw img { display: block; width: 100%; height: auto; }
+.fxw .fxw-r { position: absolute; inset: 0; }
+.fxw-l { clip-path: inset(0 50% 0 0); transform-origin: 50% 50%; animation: fa-flap-l .3s ease-in-out infinite alternate !important; }
+.fxw-r { clip-path: inset(0 0 0 50%); transform-origin: 50% 50%; animation: fa-flap-r .3s ease-in-out infinite alternate !important; }
+.fxa--flap > .fxw { animation: fxa-bob 1.8s ease-in-out infinite alternate !important; }
+.fxa--flutter > .fxw { animation: fxa-wander 7s ease-in-out infinite !important; }
+.fxa--float > img { animation: fxa-float 3.2s ease-in-out infinite alternate !important; }
+.fxa--sway > img { transform-origin: 50% 100%; animation: fxa-sway 3.6s ease-in-out infinite alternate !important; }
+.fxa--pulse > img { animation: fxa-pulse 2.8s ease-in-out infinite alternate !important; }
+.fxa--spin > img { animation: fxa-spin 24s linear infinite !important; }
+.fxa--shine > img { animation: fxa-shine 2.4s ease-in-out infinite alternate !important; }
+@keyframes fxa-bob { from { transform: perspective(500px) rotateX(28deg) translateY(0); } to { transform: perspective(500px) rotateX(34deg) translateY(-8%); } }
+@keyframes fxa-wander {
+  0% { transform: perspective(500px) rotateX(28deg) translate(0, 0) rotate(0); }
+  25% { transform: perspective(500px) rotateX(30deg) translate(18%, -22%) rotate(12deg); }
+  50% { transform: perspective(500px) rotateX(26deg) translate(-6%, -34%) rotate(-8deg); }
+  75% { transform: perspective(500px) rotateX(32deg) translate(-20%, -12%) rotate(-14deg); }
+  100% { transform: perspective(500px) rotateX(28deg) translate(0, 0) rotate(0); }
+}
+@keyframes fxa-float { from { transform: translateY(0); } to { transform: translateY(-9%); } }
+@keyframes fxa-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes fxa-pulse { from { transform: scale(.96); } to { transform: scale(1.05); } }
+@keyframes fxa-spin { to { transform: rotate(360deg); } }
+@keyframes fxa-shine { from { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 230, 160, 0)); } to { filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 230, 160, .85)); } }
+@media (prefers-reduced-motion: reduce) { .fxa > img, .fxa > .fxw, .fxw img { animation: none !important; } }
+.cscene--extra { z-index: 3; }

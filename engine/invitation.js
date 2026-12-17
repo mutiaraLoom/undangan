@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.6.1';
+  var VERSION = '2.6.2';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -308,7 +308,8 @@
       if (o.fx) st += '--fx:-1;';
       if (o.z != null && isFinite(o.z)) st += 'z-index:' + Math.round(o.z) + ';';
       var s2 = o.file ? safeUrl(o.file) : o.src ? safeUrl(base + o.src) : src;
-      return s2 ? { src: s2, role: role, key: key, st: st, back: !!o.back } : null;
+      var fxa = /^(flap|flutter|float|sway|pulse|spin|shine)$/.test(o.a || '') ? o.a : '';
+      return s2 ? { src: s2, role: role, key: key, st: st, back: !!o.back, a: fxa } : null;
     };
     list.forEach(function (l) {
       var r = l.role; seen[r] = (seen[r] || 0) + 1;
@@ -320,8 +321,12 @@
     if (fr) out.push(fr);
     return out;
   }
+  /* Efek gerak per ornamen (a): flap = kupu-kupu mengepak (gambar dibelah 2 sayap), flutter = mengepak sambil terbang kecil,
+     float = melayang naik-turun, sway = bergoyang, pulse = bernapas, spin = berputar pelan, shine = berkilau. */
   function piece(cls, p, i) {
-    return '<span class="' + cls + ' ' + cls + '--' + p.role + '" data-k="' + esc(p.key) + '" style="--i:' + i + ';--src:' + cssUrl(p.src).replace(/"/g, '') + ';' + p.st + '" aria-hidden="true"><img src="' + esc(p.src) + '" alt="" decoding="async"></span>';
+    var src = esc(p.src), inner = '<img src="' + src + '" alt="" decoding="async">';
+    if (p.a === 'flap' || p.a === 'flutter') inner = '<span class="fxw"><img class="fxw-l" src="' + src + '" alt="" decoding="async"><img class="fxw-r" src="' + src + '" alt="" decoding="async"></span>';
+    return '<span class="' + cls + ' ' + cls + '--' + p.role + (p.a ? ' fxa fxa--' + p.a : '') + '" data-k="' + esc(p.key) + '" style="--i:' + i + ';--src:' + cssUrl(p.src).replace(/"/g, '') + ';' + p.st + '" aria-hidden="true">' + inner + '</span>';
   }
   /* Ornamen tambahan di bagian lain (mempelai, acara, galeri, …): bawaan di depan kartu/teks; back = di belakang. */
   function decorate(app, cfg) {
@@ -354,6 +359,11 @@
         if (sc !== 1) r += 'scale:' + Math.max(0.3, Math.min(4, sc)) + ';';
         if (o.font) { var f = clean(o.font); fams[f] = 1; c += 'font-family:"' + f + '",serif!important;'; }
         if (/^#[0-9a-f]{3,8}$/i.test(o.color || '')) c += 'color:' + o.color + '!important;-webkit-text-fill-color:' + o.color + '!important;';
+        var TT = { up: 'uppercase', low: 'lowercase', cap: 'capitalize', none: 'none' };
+        if (TT[o.tt]) c += 'text-transform:' + TT[o.tt] + '!important;';
+        if (o.b === true) c += 'font-weight:700!important;'; else if (o.b === false) c += 'font-weight:400!important;';
+        if (o.it === true) c += 'font-style:italic!important;'; else if (o.it === false) c += 'font-style:normal!important;';
+        if (o.ls != null && isFinite(o.ls)) c += 'letter-spacing:' + Math.max(-0.1, Math.min(1, +o.ls)) + 'em!important;';
         if (r) css += sel + '{' + r + '}';
         if (c) css += sel + ',' + sel + ' *{' + c + '}';
       });
@@ -462,12 +472,14 @@
     // Adegan sampul dari paket tema (rumah, pohon, bunga) — tiap keping punya peran & posisi sendiri di CSS tema.
     var scn = state.orn && (!cph || cph.scene !== false) && themeOf(cfg).art && themeOf(cfg).art.coverScene || [];
     var base = cfg.mediaBase || '../../media/';
-    var scene = scn.length ? '<div class="cscene" data-where="cover" aria-hidden="true">' + arrange(cfg, 'cover', scn.map(function (l) {
+    // Tema tanpa adegan sampul tetap bisa diberi ornamen tambahan sendiri (style.layout.cover.add).
+    var pcs = state.orn ? arrange(cfg, 'cover', scn.map(function (l) {
       return { src: safeUrl(base + l.src), role: String(l.role || '').replace(/[^a-z0-9-]/g, '') };
-    })).map(function (p, i) { return piece('cs', p, i); }).join('') + '</div>' : '';
-    if (scene) top = '';
-    var gl = top || scene ? '' : garland();
-    return '<section class="cover cover--text' + (cph ? ' cover--photo' : '') + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + (scene ? ' cover--scene' : '') + '" id="cover" aria-label="Sampul undangan">' +
+    })) : [];
+    var scene = pcs.length ? '<div class="cscene' + (scn.length ? '' : ' cscene--extra') + '" data-where="cover" aria-hidden="true">' + pcs.map(function (p, i) { return piece('cs', p, i); }).join('') + '</div>' : '';
+    if (scn.length) top = '';
+    var gl = top || scn.length ? '' : garland();
+    return '<section class="cover cover--text' + (cph ? ' cover--photo' : '') + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + (scn.length ? ' cover--scene' : '') + '" id="cover" aria-label="Sampul undangan">' +
       '<div class="cover__bg"' + (bgSt ? ' style="' + bgSt + '"' : '') + '></div>' +
       (cph ? '<div class="cover__veil" style="opacity:' + Math.max(0, Math.min(0.95, num(cph.veil, 0.2))) + '"></div>' : '') +
       '<div class="cover__shade"></div>' + scene + fauna(cfg, 'cover') + gl + top + (scene ? '' : corners(top ? 'bl br' : 'tl br')) +

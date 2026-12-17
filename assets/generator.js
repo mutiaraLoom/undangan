@@ -502,7 +502,7 @@
     cover: 'Sampul', hero: 'Halaman awal', couple: 'Mempelai', groom: 'Mempelai pria', bride: 'Mempelai wanita', quote: 'Kutipan', countdown: 'Hitung mundur',
     event: 'Acara', events: 'Acara', map: 'Peta', story: 'Love story', gallery: 'Galeri', video: 'Video', rsvp: 'RSVP', wishes: 'Ucapan', gift: 'Hadiah', closing: 'Penutup'
   };
-  state.lay = { on: false, where: 'cover', sel: null, tsel: null, pick: null, mine: [], fontPick: false };
+  state.lay = { on: false, where: 'cover', sel: null, tsel: null, pick: null, mine: [], fontPick: false, anim: localStorage.getItem('inv-gen-anim') !== '0' };
   /* Riwayat untuk Batalkan / Ulangi (ornamen, teks, foto sampul). */
   var layHist = { u: [], r: [], t: 0 };
   function laySnap() {
@@ -671,6 +671,7 @@
       laySections().map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === where ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
       '</select></label>' +
       '<label class="f--check lay__on"><input type="checkbox" data-lon' + (L.on ? ' checked' : '') + '> Atur langsung di pratinjau</label>' +
+      '<button type="button" class="btn btn--ghost btn--sm lay__anim' + (L.anim ? ' is-on' : '') + '" data-act="layanim" title="Lihat efek 3D, parallax & animasi saat mengedit">' + (L.anim ? '▶ Animasi hidup' : '⏸ Animasi dibekukan') + '</button>' +
       '<span class="lay__undo"><button type="button" class="btn btn--ghost btn--sm" data-act="layundo" title="Batalkan (Ctrl+Z)"' + (layHist.u.length ? '' : ' disabled') + '>↶ Batalkan</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="layredo" title="Ulangi (Ctrl+Y)"' + (layHist.r.length ? '' : ' disabled') + '>↷ Ulangi</button></span></div>';
     var rng = function (attr, key, lab, min, max, step, val) {
@@ -716,6 +717,9 @@
       rng('data-lset', 'dx', 'Kiri ↔ kanan', -100, 100, 0.5, sel.o.dx || 0) +
       rng('data-lset', 'dy', 'Atas ↕ bawah', -100, 100, 0.5, sel.o.dy || 0) +
       rng('data-lset', 'r', 'Miringkan', -180, 180, 1, sel.o.r || 0) +
+      '<label class="archp__rng"><span>Efek gerak</span><select class="in" data-lfx>' + [['', 'Diam (ikut tema)'], ['flap', 'Kupu-kupu mengepak'], ['flutter', 'Kupu-kupu terbang kecil'], ['float', 'Melayang naik-turun'], ['sway', 'Bergoyang'], ['pulse', 'Bernapas (membesar-mengecil)'], ['spin', 'Berputar pelan'], ['shine', 'Berkilau']].map(function (x) {
+        return '<option value="' + x[0] + '"' + ((sel.o.a || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>';
+      }).join('') + '</select></label>' +
       '<div class="row row--tight">' +
       '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.fx ? ' is-on' : '') + '" data-act="layflip">⇋ Cerminkan</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="layrot0">Tegakkan</button>' +
@@ -741,6 +745,13 @@
           }).join('') + '</div>' : '') +
         '<label class="archp__rng"><span>Warna</span><span class="lay__col"><input type="color" data-tset="color" value="' + esc(to.color || '#8c3a50') + '">' +
         '<button type="button" class="btn btn--ghost btn--sm" data-act="laytcol">' + (to.color ? 'Kembali ke warna tema' : 'Warna tema') + '</button>' + '</span></label>' +
+        '<div class="archp__rng"><span>Bentuk</span><span class="lay__tt">' +
+        [['', 'Aa', 'Ikuti tema'], ['up', 'AA', 'HURUF BESAR'], ['low', 'aa', 'huruf kecil'], ['cap', 'Ab', 'Kapital Tiap Kata'], ['none', 'Ab·', 'Sesuai ketikan']].map(function (x) {
+          return '<button type="button" class="btn btn--ghost btn--sm' + ((to.tt || '') === x[0] ? ' is-on' : '') + '" data-act="layttcase" data-v="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>';
+        }).join('') +
+        '<button type="button" class="btn btn--ghost btn--sm' + (to.b === true ? ' is-on' : '') + '" data-act="layttb" title="Tebal"><b>B</b></button>' +
+        '<button type="button" class="btn btn--ghost btn--sm' + (to.it === true ? ' is-on' : '') + '" data-act="laytti" title="Miring"><i>I</i></button></span></div>' +
+        rng('data-tset', 'ls', 'Jarak huruf', -0.05, 0.6, 0.01, to.ls != null ? to.ls : 0) +
         rng('data-tset', 's', 'Ukuran', 0.4, 2.5, 0.01, to.s != null ? to.s : 1) +
         rng('data-tset', 'dx', 'Kiri ↔ kanan', -50, 50, 0.5, to.dx || 0) +
         rng('data-tset', 'dy', 'Atas ↕ bawah', -100, 100, 0.5, to.dy || 0) +
@@ -780,10 +791,13 @@
   function layFav() { try { return JSON.parse(localStorage.getItem(LAY_FAV_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function laySetPick(src, file) {
     var L = state.lay, where = L.where;
+    var autoA = /kupu|butterfl/i.test(file || src || '') ? 'flap' : /merpati|burung|bird|dove|kawanan/i.test(file || src || '') ? 'float' : '';
     if (L.pick === 'add') {
       var arr = layAdds(where, true), o = file ? { file: file } : { src: src };
+      if (autoA) o.a = autoA;
       arr.push(o); L.sel = 'add' + (arr.length - 1); L.tsel = null;
     } else if (L.pick) {
+      if (autoA && !layEff(where, L.pick).a) layPut(where, L.pick, { a: autoA });
       if (file) layPut(where, L.pick, { file: file, src: null });
       else {
         var b0 = null, seen0 = {};
@@ -795,6 +809,12 @@
   }
   function layAct(act, b) {
     var L = state.lay, where = L.where;
+    if (act === 'layanim') {
+      L.anim = !L.anim;
+      try { localStorage.setItem('inv-gen-anim', L.anim ? '1' : '0'); } catch (e) { /* abaikan */ }
+      renderForm(); return sendPreview();
+    }
+    if (act === 'layreplay') return sendPreview();
     if (act === 'layundo') return layUndo(false);
     if (act === 'layredo') return layUndo(true);
     if (act === 'layfontopen') { L.fontPick = !L.fontPick; if (L.fontPick) layLoadFonts(); return renderForm(); }
@@ -848,6 +868,12 @@
       var Lw = layAll()[where]; if (Lw) delete Lw[L.sel]; layClean();
     } else if (act === 'laydel' && L.sel) {
       layAdds(where, true).splice(+L.sel.slice(3), 1); L.sel = null; layClean();
+    } else if ((act === 'layttcase' || act === 'layttb' || act === 'laytti') && L.tsel) {
+      var tc = layText(where, L.tsel), tp2 = {};
+      if (act === 'layttcase') tp2.tt = b.getAttribute('data-v') || null;
+      if (act === 'layttb') tp2.b = tc.b === true ? null : true;
+      if (act === 'laytti') tp2.it = tc.it === true ? null : true;
+      layTextPut(where, L.tsel, tp2); renderForm(); return layTextLive();
     } else if (act === 'laytcol' && L.tsel) {
       layTextPut(where, L.tsel, { color: null }); renderForm(); return layTextLive();
     } else if (act === 'laytreset' && L.tsel) {
@@ -901,6 +927,9 @@
       if (L.on) $('#optCover').checked = L.where === 'cover';
       renderForm(); sendPreview(); return true;
     }
+    if (el.hasAttribute('data-lfx') && L.sel) {
+      layMark(); layPut(L.where, L.sel, { a: el.value || null }); renderForm(); changed(); return true;
+    }
     if (el.hasAttribute('data-lhide')) {
       layPut(L.where, el.getAttribute('data-lhide'), { hide: !el.checked });
       renderForm(); changed(); return true;
@@ -914,7 +943,7 @@
     }
     if (el.hasAttribute('data-tset') && L.tsel) {
       var tk = el.getAttribute('data-tset'), tp = {}, tv = el.value;
-      if (tk === 's' || tk === 'dx' || tk === 'dy') { tv = Math.round(parseFloat(tv) * 100) / 100; if ((tk === 's' && tv === 1) || (tk !== 's' && !tv)) tv = null; }
+      if (tk === 's' || tk === 'dx' || tk === 'dy' || tk === 'ls') { tv = Math.round(parseFloat(tv) * 100) / 100; if ((tk === 's' && tv === 1) || (tk !== 's' && !tv)) tv = null; }
       tp[tk] = tv;
       layTextPut(L.where, L.tsel, tp);
       layTextLive(); return true;
@@ -1027,17 +1056,19 @@
     }).catch(function (err) { toast(err.message || 'Gagal mengunggah'); });
   }
   var LAY_CSS = 'html.inv-edit .cscene,html.inv-edit .layers,html.inv-edit .layers__box{pointer-events:auto!important}' +
-    'html.inv-edit [data-k]{pointer-events:auto!important;cursor:grab;touch-action:none;animation:none!important}' +
-    'html.inv-edit [data-k] img{animation:none!important;pointer-events:auto!important;-webkit-user-drag:none;user-select:none}' +
-    'html.inv-edit .layers.is-in .ly{translate:var(--ox,0px) var(--oy,0px)!important}' +
+    'html.inv-edit [data-k]{pointer-events:auto!important;cursor:grab;touch-action:none}' +
+    'html.inv-edit [data-k] img{pointer-events:auto!important;-webkit-user-drag:none;user-select:none}' +
+    'html.inv-freeze [data-k],html.inv-freeze [data-k] img,html.inv-freeze [data-k] .fxw{animation:none!important}' +
+    'html.inv-freeze .layers.is-in .ly,html.inv-dragging .layers.is-in .ly{translate:var(--ox,0px) var(--oy,0px)!important}' +
+    'html.inv-dragging .is-drag,html.inv-dragging .is-drag *{animation-play-state:paused!important}' +
     'html.inv-edit .cs--frame,html.inv-edit .ly--frame,html.inv-edit .cs--frame img,html.inv-edit .ly--frame img{pointer-events:none!important}' +
-    'html.inv-edit .ly--overture{display:none!important}' +
-    'html.inv-edit .reveal{opacity:1!important;transform:none!important;transition:none!important}' +
+    'html.inv-freeze .ly--overture{display:none!important}' +
+    'html.inv-freeze .reveal{opacity:1!important;transform:none!important;transition:none!important}' +
     'html.inv-edit [data-k].is-sel,html.inv-edit .inv-tsel{outline:2px dashed #e0457b;outline-offset:2px;background-color:rgba(224,69,123,.08)}' +
     'html.inv-edit .inv-tslot{cursor:move}' +
     'html.inv-edit [data-k].is-drag{cursor:grabbing}' +
-    'html.inv-edit *,html.inv-edit *::before,html.inv-edit *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}' +
-    'html.inv-edit .fauna,html.inv-edit .petals,html.inv-edit .scroll-hint{display:none!important}' +
+    'html.inv-freeze *,html.inv-freeze *::before,html.inv-freeze *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}' +
+    'html.inv-freeze .fauna,html.inv-freeze .petals,html.inv-edit .scroll-hint{display:none!important}' +
     'html.inv-edit #cover.cover--photo{cursor:move}' +
     '#inv-guides{position:fixed;inset:0;pointer-events:none;z-index:2147483647}#inv-guides i{position:absolute;background:#e0457b;box-shadow:0 0 0 1px rgba(255,255,255,.7)}';
   function layGuides(d, lines) {
@@ -1057,12 +1088,13 @@
     if (!d || !d.documentElement) return;
     var on = state.lay.on;
     d.documentElement.classList.toggle('inv-edit', on);
+    d.documentElement.classList.toggle('inv-freeze', on && !state.lay.anim);
     if (!d.getElementById('inv-edit-css')) { var st = d.createElement('style'); st.id = 'inv-edit-css'; st.textContent = LAY_CSS; d.head.appendChild(st); }
     $$('.is-sel,.inv-tsel,.inv-tslot', d).forEach(function (x) { x.classList.remove('is-sel', 'inv-tsel', 'inv-tslot'); });
     if (!on) return;
     var where = state.lay.where;
     var box = d.getElementById('layers');
-    if (where === 'hero' && box) { box.classList.add('is-in', 'is-still'); var h = box.closest('.hero'); if (h) h.classList.add('is-text'); }
+    if (where === 'hero' && box && !state.lay.anim) { box.classList.add('is-in', 'is-still'); var h = box.closest('.hero'); if (h) h.classList.add('is-text'); }
     laySlots(where).forEach(function (sl) {
       $$(laySlotSel(where, sl), d).forEach(function (x) { x.classList.add('inv-tslot'); if (state.lay.tsel === sl[0]) x.classList.add('inv-tsel'); });
     });
@@ -1090,6 +1122,7 @@
         var p = x.closest && x.closest('[data-k]');
         if (p && seen.indexOf(p) < 0 && p.parentElement.getAttribute('data-where') === where && !/--(frame|overture)\b/.test(p.className) && p.style.display !== 'none') seen.push(p);
       });
+      d.documentElement.classList.add('inv-dragging'); void d.body.offsetWidth;
       var cur = seen.filter(function (p) { return p.getAttribute('data-k') === state.lay.sel; })[0];
       var tcur = texts.filter(function (t) { return t.k === state.lay.tsel; })[0];
       var useText = tcur || (!cur && texts.length);
@@ -1106,7 +1139,7 @@
       } else if (where === 'cover' && d.querySelector('#cover.cover--photo')) {
         var cp = getPath(state.cfg, 'style.coverPhoto') || {}, cv = d.getElementById('cover').getBoundingClientRect();
         drag = { photo: true, sx: e.clientX, sy: e.clientY, x: cp.x != null ? cp.x : 50, y: cp.y != null ? cp.y : 40, z: cp.z || 1, w: cv.width, h: cv.height, moved: false };
-      } else return;
+      } else { d.documentElement.classList.remove('inv-dragging'); return; }
       layMark();
       e.preventDefault();
     });
@@ -1154,6 +1187,7 @@
       if (!drag) return;
       var g = drag; drag = null;
       layGuides(d, []);
+      d.documentElement.classList.remove('inv-dragging');
       if (g.el) g.el.classList.remove('is-drag');
       if (g.moved && g.photo) { saveDraft(); updateExport(); }
       else if (g.moved && g.text) { layTextPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
@@ -1501,7 +1535,7 @@
   }
   function sendPreview() {
     if (!frameReady) return;
-    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: state.lay.on ? state.lay.where !== 'cover' : !$('#optCover').checked, keepTitle: true } }, '*');
+    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: state.lay.on ? state.lay.where !== 'cover' : !$('#optCover').checked, keepTitle: true, liveReveal: state.lay.on && state.lay.anim } }, '*');
   }
   function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 350); }
 
