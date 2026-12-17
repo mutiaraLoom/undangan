@@ -286,3 +286,6 @@ textarea.in { resize: vertical; }
 .lay__fopt:hover { border-color: #e0457b; }
 .lay__fopt.is-on { border-color: #e0457b; box-shadow: 0 0 0 2px rgba(224, 69, 123, .2); }
 .lay__fonts > .lay__fopt { width: 100%; font-size: 14px; font-family: system-ui, sans-serif; }
+.lay__sub { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: 10px 0 2px; }
+.lay__order { margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; background: #fffdf9; }
+.lay__order .lay__h { margin-top: 0; }

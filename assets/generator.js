@@ -665,6 +665,12 @@
     if (layIsSec(state.lay.where) && ids.indexOf(state.lay.where) < 0) out.push([state.lay.where, SEC_NAMES[state.lay.where] || state.lay.where]);
     return out;
   }
+  var LAY_ENTERS = [['', 'Ikuti tema'], ['zoominout', 'Zoom masuk lalu keluar'], ['zoomoutin', 'Zoom keluar lalu masuk'], ['zoomin', 'Zoom masuk (dari kecil)'], ['zoomout', 'Zoom keluar (dari besar)'], ['fade', 'Muncul pelan'], ['rise', 'Naik dari bawah'], ['drop', 'Turun dari atas'], ['left', 'Masuk dari kiri'], ['right', 'Masuk dari kanan'], ['bloom', 'Mekar'], ['pop', 'Meletup'], ['flip', 'Berputar'], ['none', 'Langsung tampil']];
+  function layStar(where) {
+    var ps = layPieces(where).filter(function (p) { return !p.o.hide; });
+    var hit = ps.filter(function (p) { return p.o.t === 0 && p.o.e; })[0] || ps.filter(function (p) { return /house|rumah|joglo/.test(p.role); })[0] || ps.filter(function (p) { return p.role === 'gate'; })[0];
+    return hit ? hit.k : ps[0] && ps[0].k;
+  }
   function layHtml(f) {
     var L = state.lay, where = L.where, sec = layIsSec(where);
     var head = '<div class="lay__bar"><label class="lay__where"><span>Halaman</span><select class="in" data-lwhere>' +
@@ -720,6 +726,13 @@
       '<label class="archp__rng"><span>Efek gerak</span><select class="in" data-lfx>' + [['', 'Diam (ikut tema)'], ['flap', 'Kupu-kupu mengepak'], ['flutter', 'Kupu-kupu terbang kecil'], ['float', 'Melayang naik-turun'], ['sway', 'Bergoyang'], ['pulse', 'Bernapas (membesar-mengecil)'], ['spin', 'Berputar pelan'], ['shine', 'Berkilau']].map(function (x) {
         return '<option value="' + x[0] + '"' + ((sel.o.a || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>';
       }).join('') + '</select></label>' +
+      (sel.extra ? '<div class="row row--tight"><button type="button" class="btn btn--ghost btn--sm" data-act="layfxall" title="Samakan efek gerak untuk gambar yang sama di semua halaman">Efek ini ke semua halaman</button></div>' : '') +
+      '<div class="lay__sub">Saat muncul</div>' +
+      '<label class="archp__rng"><span>Efek muncul</span><select class="in" data-lenter>' + LAY_ENTERS.map(function (x) {
+        return '<option value="' + x[0] + '"' + ((sel.o.e || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>';
+      }).join('') + '</select></label>' +
+      rng('data-lanim', 't', 'Mulai detik ke-' + (sel.o.t != null ? ' (' + sel.o.t + ')' : ' (otomatis)'), 0, 8, 0.1, sel.o.t != null ? sel.o.t : 0) +
+      rng('data-lanim', 'ed', 'Lama efek' + (sel.o.ed != null ? ' (' + sel.o.ed + ' dtk)' : ''), 0.3, 4, 0.1, sel.o.ed != null ? sel.o.ed : 1.3) +
       '<div class="row row--tight">' +
       '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.fx ? ' is-on' : '') + '" data-act="layflip">⇋ Cerminkan</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="layrot0">Tegakkan</button>' +
@@ -780,6 +793,20 @@
       (rows ? '<div class="lay__list">' + rows + '</div>' : '<small class="f__h">Belum ada ornamen di ' + esc(wname) + '. Klik <b>+ Tambah ornamen</b>.</small>') + det +
       '<div class="row row--tight lay__acts">' +
       '<button type="button" class="btn btn--sm" data-act="laypickopen" data-k="add">+ Tambah ornamen</button></div>' + pick +
+      (ps.length > 1 ? '<div class="lay__order"><div class="lay__h">Urutan muncul (motion)</div>' +
+        '<label class="archp__rng"><span>Tampil pertama</span><select class="in" data-lorder-k>' + ps.filter(function (p) { return !p.o.hide; }).map(function (p) {
+          return '<option value="' + esc(p.k) + '"' + (p.k === layStar(where) ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+        }).join('') + '</select></label>' +
+        '<label class="archp__rng"><span>Dengan efek</span><select class="in" data-lorder-e>' + LAY_ENTERS.filter(function (x) { return x[0]; }).map(function (x) {
+          return '<option value="' + x[0] + '"' + (x[0] === 'zoominout' ? ' selected' : '') + '>' + x[1] + '</option>';
+        }).join('') + '</select></label>' +
+        '<label class="archp__rng"><span>Lainnya menyusul</span><select class="in" data-lorder-o><option value="">Efek bawaan tema</option>' + LAY_ENTERS.filter(function (x) { return x[0] && x[0] !== 'none'; }).map(function (x) {
+          return '<option value="' + x[0] + '">' + x[1] + '</option>';
+        }).join('') + '</select></label>' +
+        '<div class="row row--tight"><button type="button" class="btn btn--sm" data-act="layorder">Terapkan urutan</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="layreplay">▶ Putar ulang</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="layorder0">Urutan bawaan</button></div>' +
+        '<small class="f__h">' + (where === 'hero' ? 'Di tema dengan gunungan, hitungan detik dimulai setelah gunungan pembuka.' : layIsSec(where) ? 'Di halaman ini efek berjalan saat tamu menggulir sampai halaman ini.' : 'Efek berjalan saat sampul pertama kali tampil.') + ' Atur detail tiap ornamen di bagian <b>Saat muncul</b>.</small></div>' : '') +
       '<div class="lay__h">Teks</div><div class="lay__list">' + trows + '</div>' + tdet +
       '<div class="row row--tight lay__acts">' +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="layresetall">Reset ' + esc(wname) + '</button>' +
@@ -791,7 +818,7 @@
   function layFav() { try { return JSON.parse(localStorage.getItem(LAY_FAV_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function laySetPick(src, file) {
     var L = state.lay, where = L.where;
-    var autoA = /kupu|butterfl/i.test(file || src || '') ? 'flap' : /merpati|burung|bird|dove|kawanan/i.test(file || src || '') ? 'float' : '';
+    var autoA = /kupu|butterfl/i.test(file || src || '') ? 'flap' : /merpati|burung|bird|dove|kawanan/i.test(file || src || '') ? 'float' : /bunga|flower|buket|sudut|ranting|mawar|peon|daun|rose|floral/i.test(file || src || '') ? 'sway' : '';
     if (L.pick === 'add') {
       var arr = layAdds(where, true), o = file ? { file: file } : { src: src };
       if (autoA) o.a = autoA;
@@ -809,6 +836,30 @@
   }
   function layAct(act, b) {
     var L = state.lay, where = L.where;
+    if (act === 'layorder' || act === 'layorder0') {
+      layMark();
+      var star = act === 'layorder' && ($('[data-lorder-k]') || {}).value, se = ($('[data-lorder-e]') || {}).value || 'zoominout', oe = ($('[data-lorder-o]') || {}).value || null;
+      var gap = 0.28, n = 0, first = star ? Math.max(1.2, Math.min(2.6, se === 'none' ? 0.3 : 1.9)) : 0;
+      layPieces(where).forEach(function (p) {
+        if (act === 'layorder0') return layPut(where, p.k, { e: null, t: null, ed: null });
+        if (p.o.hide) return;
+        if (p.k === star) layPut(where, p.k, { e: se, t: 0, ed: se === 'none' ? null : 1.9 });
+        else { layPut(where, p.k, { e: oe, t: Math.round((first + n * gap) * 100) / 100, ed: null }); n++; }
+      });
+      if (!L.anim) { L.anim = true; try { localStorage.setItem('inv-gen-anim', '1'); } catch (e) { /* abaikan */ } }
+      toast(act === 'layorder' ? 'Urutan diterapkan — lihat di pratinjau.' : 'Kembali ke urutan bawaan tema.');
+      saveDraft(); updateExport(); renderForm(); return sendPreview();
+    }
+    if (act === 'layfxall' && L.sel) {
+      var me = layEff(where, L.sel), img = me.file || me.src, cnt = 0, LA = layAll();
+      Object.keys(LA).forEach(function (w) {
+        (Array.isArray(LA[w].add) ? LA[w].add : []).forEach(function (o) {
+          if (o && (o.file || o.src) === img) { if (me.a) o.a = me.a; else delete o.a; cnt++; }
+        });
+      });
+      toast('Efek gerak disamakan di ' + cnt + ' ornamen (semua halaman).');
+      renderForm(); return changed();
+    }
     if (act === 'layanim') {
       L.anim = !L.anim;
       try { localStorage.setItem('inv-gen-anim', L.anim ? '1' : '0'); } catch (e) { /* abaikan */ }
@@ -926,6 +977,19 @@
       L.where = el.value; L.sel = L.tsel = null; L.pick = null;
       if (L.on) $('#optCover').checked = L.where === 'cover';
       renderForm(); sendPreview(); return true;
+    }
+    if (el.hasAttribute('data-lenter') && L.sel) {
+      layMark(); layPut(L.where, L.sel, { e: el.value || null });
+      if (!L.anim) L.anim = true;
+      renderForm(); changed(); return true;
+    }
+    if (el.hasAttribute('data-lanim') && L.sel) {
+      layMark();
+      var ak = el.getAttribute('data-lanim'), ap = {}; ap[ak] = Math.round(parseFloat(el.value) * 10) / 10;
+      layPut(L.where, L.sel, ap);
+      var lab = el.closest('.archp__rng'), sp = lab && lab.querySelector('span');
+      if (sp) sp.textContent = ak === 't' ? 'Mulai detik ke- (' + ap[ak] + ')' : 'Lama efek (' + ap[ak] + ' dtk)';
+      saveDraft(); updateExport(); schedulePreview(); return true;
     }
     if (el.hasAttribute('data-lfx') && L.sel) {
       layMark(); layPut(L.where, L.sel, { a: el.value || null }); renderForm(); changed(); return true;

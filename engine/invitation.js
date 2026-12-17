@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.6.2';
+  var VERSION = '2.6.3';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -309,7 +309,12 @@
       if (o.z != null && isFinite(o.z)) st += 'z-index:' + Math.round(o.z) + ';';
       var s2 = o.file ? safeUrl(o.file) : o.src ? safeUrl(base + o.src) : src;
       var fxa = /^(flap|flutter|float|sway|pulse|spin|shine)$/.test(o.a || '') ? o.a : '';
-      return s2 ? { src: s2, role: role, key: key, st: st, back: !!o.back, a: fxa } : null;
+      // Efek muncul (e), mulai detik ke- (t, dihitung setelah gunungan pembuka), durasi (ed).
+      var fxe = /^(fade|zoomin|zoomout|zoominout|zoomoutin|rise|drop|left|right|bloom|flip|pop|none)$/.test(o.e || '') ? o.e : '', et = o.t != null && isFinite(o.t) ? Math.max(0, Math.min(20, +o.t)) : null, ed = o.ed != null && isFinite(o.ed) ? Math.max(0.2, Math.min(6, +o.ed)) : null;
+      if (fxe) st += '--enter:ly-e-' + fxe + ';';
+      if (et != null) st += '--d:calc(' + et + 's + var(--d0, 0s));';
+      if (ed != null) st += '--ed:' + ed + 's;';
+      return s2 ? { src: s2, role: role, key: key, st: st, back: !!o.back, a: fxa, e: !!(fxe || et != null || ed != null) } : null;
     };
     list.forEach(function (l) {
       var r = l.role; seen[r] = (seen[r] || 0) + 1;
@@ -326,7 +331,7 @@
   function piece(cls, p, i) {
     var src = esc(p.src), inner = '<img src="' + src + '" alt="" decoding="async">';
     if (p.a === 'flap' || p.a === 'flutter') inner = '<span class="fxw"><img class="fxw-l" src="' + src + '" alt="" decoding="async"><img class="fxw-r" src="' + src + '" alt="" decoding="async"></span>';
-    return '<span class="' + cls + ' ' + cls + '--' + p.role + (p.a ? ' fxa fxa--' + p.a : '') + '" data-k="' + esc(p.key) + '" style="--i:' + i + ';--src:' + cssUrl(p.src).replace(/"/g, '') + ';' + p.st + '" aria-hidden="true">' + inner + '</span>';
+    return '<span class="' + cls + ' ' + cls + '--' + p.role + (p.a ? ' fxa fxa--' + p.a : '') + (p.e ? ' fxe' : '') + '" data-k="' + esc(p.key) + '" style="--i:' + i + ';--src:' + cssUrl(p.src).replace(/"/g, '') + ';' + p.st + '" aria-hidden="true">' + inner + '</span>';
   }
   /* Ornamen tambahan di bagian lain (mempelai, acara, galeri, …): bawaan di depan kartu/teks; back = di belakang. */
   function decorate(app, cfg) {
@@ -1085,7 +1090,7 @@
   }
 
   function setupReveal(app) {
-    var els = app.querySelectorAll('.reveal');
+    var els = app.querySelectorAll('.reveal, .sdeco');
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-visible'); }); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });

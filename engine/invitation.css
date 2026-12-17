@@ -916,7 +916,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .ly img { display: block; width: 100%; height: auto; transform-origin: inherit; filter: drop-shadow(0 6px 10px rgba(60, 35, 10, .18)); }
 .layers.is-in .ly {
   translate: calc(var(--px) * var(--z) * -1px) calc(var(--py) * var(--z) * -1px);
-  animation: var(--enter, ly-fade) 1.25s var(--d) cubic-bezier(.2, .8, .25, 1) both;
+  animation: var(--enter, ly-fade) var(--ed, 1.25s) var(--d) cubic-bezier(.2, .8, .25, 1) both;
 }
 .layers.is-in .ly img { animation: var(--sway, none) var(--sw-t, 6s) calc(var(--d) + 1.2s) ease-in-out infinite alternate; }
 .layers.is-still .ly { opacity: 1; animation: none; }
@@ -1265,3 +1265,22 @@ textarea.input { min-height: 110px; resize: vertical; }
 @keyframes fxa-shine { from { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 230, 160, 0)); } to { filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 230, 160, .85)); } }
 @media (prefers-reduced-motion: reduce) { .fxa > img, .fxa > .fxw, .fxw img { animation: none !important; } }
 .cscene--extra { z-index: 3; }
+
+/* Efek muncul yang diatur sendiri di editor (fxe): urutan & jeda per ornamen, semua halaman */
+.layers--overture { --d0: 1.6s; }
+.cs.fxe { animation: var(--enter, cs-in) var(--ed, 1.4s) var(--d, calc(var(--i) * .16s + .15s)) cubic-bezier(.2, .8, .25, 1) both; }
+.sd.fxe { animation: var(--enter, ly-e-fade) var(--ed, 1.2s) var(--d, 0s) cubic-bezier(.2, .8, .25, 1) both; }
+.sdeco:not(.is-visible) .sd.fxe { animation-play-state: paused; }
+@keyframes ly-e-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ly-e-none { from { opacity: 1; } to { opacity: 1; } }
+@keyframes ly-e-zoomin { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-zoomout { from { opacity: 0; transform: scale(1.9); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-zoominout { 0% { opacity: 0; transform: scale(.35); } 45% { opacity: 1; transform: scale(1.28); } 72% { transform: scale(.94); } 100% { opacity: 1; transform: none; } }
+@keyframes ly-e-zoomoutin { 0% { opacity: 0; transform: scale(2.3); } 50% { opacity: 1; transform: scale(.84); } 76% { transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
+@keyframes ly-e-rise { from { opacity: 0; transform: translateY(45%); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-drop { from { opacity: 0; transform: translateY(-60%); } 70% { opacity: 1; transform: translateY(4%); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-left { from { opacity: 0; transform: translateX(-70%); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-right { from { opacity: 0; transform: translateX(70%); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-bloom { from { opacity: 0; transform: scale(.2) rotate(-25deg); } 70% { opacity: 1; transform: scale(1.06) rotate(3deg); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-flip { from { opacity: 0; transform: perspective(600px) rotateY(-180deg) scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes ly-e-pop { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
