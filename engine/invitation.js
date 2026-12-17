@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.5.9';
+  var VERSION = '2.6.1';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -284,14 +284,28 @@
     Object.keys(c).forEach(function (k) { o[k] = c[k]; });
     return o;
   }
+  // Menempel ke tepi kotak adegan: ax l/r/c (kiri/kanan/tengah), ay t/b (atas/bawah). Titik skala ikut tepi itu.
+  function anchorCss(o) {
+    var s = '', ax = o.ax, ay = o.ay;
+    if (ax === 'l') s += 'left:0;right:auto;margin-left:0;';
+    else if (ax === 'r') s += 'right:0;left:auto;margin-right:0;';
+    else if (ax === 'c') s += 'left:0;right:0;margin-left:auto;margin-right:auto;';
+    if (ay === 't') s += 'top:0;bottom:auto;';
+    else if (ay === 'b') s += 'bottom:0;top:auto;';
+    if (s) s += 'transform-origin:' + (ax === 'l' ? '0%' : ax === 'r' ? '100%' : '50%') + ' ' + (ay === 't' ? '0%' : ay === 'b' ? '100%' : '50%') + ';';
+    return s;
+  }
   function arrange(cfg, where, list) {
     var L = sceneLayout(cfg, where), seen = {}, out = [], base = cfg.mediaBase || '../../media/';
     var mk = function (src, role, key, o) {
       o = o && typeof o === 'object' ? o : {};
       var st = '', dx = num(o.dx, 0), dy = num(o.dy, 0), sc = num(o.s, 1);
       if (o.hide) st += 'display:none;';
+      st += anchorCss(o);
       if (dx || dy) st += '--ox:calc(' + dx + ' * 1cqw);--oy:calc(' + dy + ' * 1cqh);';
       if (sc !== 1) st += '--os:' + Math.max(0.1, Math.min(5, sc)) + ';';
+      if (num(o.r, 0)) st += 'rotate:' + Math.max(-180, Math.min(180, num(o.r, 0))) + 'deg;';
+      if (o.fx) st += '--fx:-1;';
       if (o.z != null && isFinite(o.z)) st += 'z-index:' + Math.round(o.z) + ';';
       var s2 = o.file ? safeUrl(o.file) : o.src ? safeUrl(base + o.src) : src;
       return s2 ? { src: s2, role: role, key: key, st: st, back: !!o.back } : null;
@@ -427,6 +441,12 @@
     // Sampul klasik = TEKS SAJA di atas latar ilustrasi tema (tanpa foto/karakter pengantin).
     var own = get(cfg, 'media.bg.cover');
     var bg = own === '-' ? '' : safeUrl(own || illustration(cfg));
+    // Foto klien sebagai latar sampul: posisi/zoom/lapisan terang dari style.coverPhoto { x, y, z, veil, scene }.
+    var cph = own && own !== '-' ? get(cfg, 'style.coverPhoto') || {} : null, bgSt = bg ? 'background-image:' + cssUrl(bg) + ';' : '';
+    if (cph) {
+      var px = num(cph.x, 50), py = num(cph.y, 40), pz = num(cph.z, 1);
+      bgSt += 'background-position:' + px + '% ' + py + '%;' + (pz !== 1 ? 'scale:' + pz + ';transform-origin:' + px + '% ' + py + '%;' : '');
+    }
     var wd = (function () {
       if (!ev.date) return '';
       var d = new Date(ev.date + 'T12:00:00Z');
@@ -440,15 +460,16 @@
       (ct[2] ? '<img class="ctop__h" src="' + esc(safeUrl(ct[2])) + '" alt="">' : '') +
       (ct[3] ? '<img class="ctop__c" src="' + esc(safeUrl(ct[3])) + '" alt="">' : '') + '</div>' : '';
     // Adegan sampul dari paket tema (rumah, pohon, bunga) — tiap keping punya peran & posisi sendiri di CSS tema.
-    var scn = state.orn && !get(cfg, 'media.bg.cover') && themeOf(cfg).art && themeOf(cfg).art.coverScene || [];
+    var scn = state.orn && (!cph || cph.scene !== false) && themeOf(cfg).art && themeOf(cfg).art.coverScene || [];
     var base = cfg.mediaBase || '../../media/';
     var scene = scn.length ? '<div class="cscene" data-where="cover" aria-hidden="true">' + arrange(cfg, 'cover', scn.map(function (l) {
       return { src: safeUrl(base + l.src), role: String(l.role || '').replace(/[^a-z0-9-]/g, '') };
     })).map(function (p, i) { return piece('cs', p, i); }).join('') + '</div>' : '';
     if (scene) top = '';
     var gl = top || scene ? '' : garland();
-    return '<section class="cover cover--text' + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + (scene ? ' cover--scene' : '') + '" id="cover" aria-label="Sampul undangan">' +
-      '<div class="cover__bg"' + (bg ? ' style="background-image:' + cssUrl(bg) + '"' : '') + '></div>' +
+    return '<section class="cover cover--text' + (cph ? ' cover--photo' : '') + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + (scene ? ' cover--scene' : '') + '" id="cover" aria-label="Sampul undangan">' +
+      '<div class="cover__bg"' + (bgSt ? ' style="' + bgSt + '"' : '') + '></div>' +
+      (cph ? '<div class="cover__veil" style="opacity:' + Math.max(0, Math.min(0.95, num(cph.veil, 0.2))) + '"></div>' : '') +
       '<div class="cover__shade"></div>' + scene + fauna(cfg, 'cover') + gl + top + (scene ? '' : corners(top ? 'bl br' : 'tl br')) +
       '<div class="cover__inner"><div class="cover__top">' +
       '<p class="eyebrow">' + esc(t('coverEyebrow')) + '</p>' +
@@ -1305,7 +1326,7 @@
     if (btn) btn.hidden = false;
   }
 
-  window.Invitation = { mount: mount, version: VERSION, labels: LABELS, calendarLink: calendarLink, mapsLink: mapsLink };
+  window.Invitation = { mount: mount, textCss: textStyles, version: VERSION, labels: LABELS, calendarLink: calendarLink, mapsLink: mapsLink };
 
   function boot() {
     if (window.INVITATION_MANUAL) return;

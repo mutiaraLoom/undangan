@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generator Undangan Digital</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="assets/generator.css?v=2.5.9">
-<script src="engine/themes.js?v=2.5.9"></script>
-<script src="engine/page-template.js?v=2.5.9"></script>
-<script src="assets/generator.js?v=2.5.9" defer></script>
+<link rel="stylesheet" href="assets/generator.css?v=2.6.1">
+<script src="engine/themes.js?v=2.6.1"></script>
+<script src="engine/page-template.js?v=2.6.1"></script>
+<script src="assets/generator.js?v=2.6.1" defer></script>
 </head>
 <body>
 <!--
@@ -186,14 +186,23 @@
   <section class="stage">
     <div class="stage__bar">
       <label class="toggle"><input type="checkbox" id="optCover"> Tampilkan cover</label>
-      <div class="seg">
-        <button type="button" class="is-active" data-w="390">Mobile</button>
-        <button type="button" data-w="768">Tablet</button>
+      <div class="seg" id="devSeg">
+        <button type="button" class="is-active" data-dev="iphone">iPhone</button>
+        <button type="button" data-dev="android">Android</button>
+        <button type="button" data-dev="tablet">Tablet</button>
       </div>
+      <small class="dev-vp" id="devVp" title="Ukuran layar browser di HP (lebar x tinggi)"></small>
       <button type="button" class="btn btn--ghost btn--sm" id="btnRefresh">Muat ulang</button>
     </div>
-    <div class="stage__frame">
-      <div class="device" id="device"><iframe id="preview" src="preview.html?v=2.5.9" title="Preview undangan"></iframe></div>
+    <div class="stage__frame" id="stageFrame">
+      <div class="device-wrap" id="deviceWrap"><div class="device device--iphone" id="device">
+        <div class="device__screen">
+          <div class="device__status"><span class="device__time">9:41</span><i class="device__cam"></i><span class="device__icons"><i></i><i></i><i></i></span></div>
+          <div class="device__url"><span>mutiaraloom.github.io</span></div>
+          <iframe id="preview" src="preview.html?v=2.6.1" title="Preview undangan"></iframe>
+          <div class="device__nav"><i></i></div>
+        </div>
+      </div></div>
     </div>
   </section>
 </div>

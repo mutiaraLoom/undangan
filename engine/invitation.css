@@ -1218,7 +1218,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 
 /* ---------- Susunan ornamen yang diatur di generator (geser/skala per keping) ---------- */
 .cscene { container-type: size; }
-.cs, .ly { scale: var(--os, 1); }
+.cs, .ly { scale: calc(var(--os, 1) * var(--fx, 1)) var(--os, 1); }
 .cs { translate: var(--ox, 0px) var(--oy, 0px); }
 .ly { translate: var(--ox, 0px) var(--oy, 0px); }
 .layers.is-in .ly { translate: calc(var(--ox, 0px) + var(--px) * var(--z) * -1px) calc(var(--oy, 0px) + var(--py) * var(--z) * -1px); }
@@ -1230,5 +1230,8 @@ textarea.input { min-height: 110px; resize: vertical; }
 .sec--deco { isolation: isolate; }
 .sdeco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; container-type: size; }
 .sdeco--front { z-index: 6; }
-.sd { position: absolute; left: 35%; top: 10%; width: 30%; display: block; transform-origin: 50% 50%; scale: var(--os, 1); translate: var(--ox, 0px) var(--oy, 0px); }
+.sd { position: absolute; left: 35%; top: 10%; width: 30%; display: block; transform-origin: 50% 50%; scale: calc(var(--os, 1) * var(--fx, 1)) var(--os, 1); translate: var(--ox, 0px) var(--oy, 0px); }
 .sd img { display: block; width: 100%; height: auto; }
+/* foto klien sebagai latar sampul */
+.cover__veil { position: absolute; inset: 0; background: var(--p-light); pointer-events: none; }
+.cover--photo .cover__bg { background-color: var(--p-dark); }

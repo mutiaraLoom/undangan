@@ -502,7 +502,36 @@
     cover: 'Sampul', hero: 'Halaman awal', couple: 'Mempelai', groom: 'Mempelai pria', bride: 'Mempelai wanita', quote: 'Kutipan', countdown: 'Hitung mundur',
     event: 'Acara', events: 'Acara', map: 'Peta', story: 'Love story', gallery: 'Galeri', video: 'Video', rsvp: 'RSVP', wishes: 'Ucapan', gift: 'Hadiah', closing: 'Penutup'
   };
-  state.lay = { on: false, where: 'cover', sel: null, tsel: null, pick: null, mine: [] };
+  state.lay = { on: false, where: 'cover', sel: null, tsel: null, pick: null, mine: [], fontPick: false };
+  /* Riwayat untuk Batalkan / Ulangi (ornamen, teks, foto sampul). */
+  var layHist = { u: [], r: [], t: 0 };
+  function laySnap() {
+    var st = state.cfg.style || {};
+    return JSON.stringify({ l: st.layout || null, t: st.text || null, p: st.coverPhoto || null, b: getPath(state.cfg, 'media.bg.cover') || null });
+  }
+  function layMark() {
+    var now = Date.now();
+    if (now - layHist.t > 800) {
+      var s0 = laySnap();
+      if (layHist.u[layHist.u.length - 1] !== s0) layHist.u.push(s0);
+      if (layHist.u.length > 80) layHist.u.shift();
+      layHist.r = [];
+    }
+    layHist.t = now;
+  }
+  function layRestore(snap) {
+    var o = JSON.parse(snap);
+    state.cfg.style = state.cfg.style || {};
+    [['layout', 'l'], ['text', 't'], ['coverPhoto', 'p']].forEach(function (k) { if (o[k[1]]) state.cfg.style[k[0]] = o[k[1]]; else delete state.cfg.style[k[0]]; });
+    setPath(state.cfg, 'media.bg.cover', o.b || '');
+  }
+  function layUndo(redo) {
+    var from = redo ? layHist.r : layHist.u, to = redo ? layHist.u : layHist.r;
+    if (!from.length) return toast(redo ? 'Tidak ada yang bisa diulangi' : 'Tidak ada yang bisa dibatalkan');
+    to.push(laySnap()); layRestore(from.pop()); layHist.t = 0;
+    renderForm(); changed();
+    toast(redo ? 'Diulangi' : 'Dibatalkan');
+  }
   function libName(src) {
     var n = '';
     (T.library || []).forEach(function (g) { g.items.forEach(function (it) { if (it[0] === src) n = it[1]; }); });
@@ -591,12 +620,37 @@
     Object.keys(patch).forEach(function (p) { if (patch[p] == null || patch[p] === '') delete o[p]; else o[p] = patch[p]; });
     layClean();
   }
+  function layTextLive() {
+    var w = frame && frame.contentWindow, d = frame && frame.contentDocument;
+    if (!w || !w.Invitation || !w.Invitation.textCss) return changed();
+    $$('.inv-tslot', d).forEach(function (x) { x.style.translate = ''; });
+    w.Invitation.textCss(previewConfig());
+    saveDraft(); updateExport();
+  }
+  var genFontsLoaded = false;
+  function layLoadFonts() {
+    if (genFontsLoaded) return; genFontsLoaded = true;
+    var fam = T.fontFamilies || [], chars = {};
+    (fam.map(function (x) { return x[0]; }).join('') + 'Ikuti tema').split('').forEach(function (c) { chars[c] = 1; });
+    var l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' + fam.map(function (x) { return 'family=' + x[0].replace(/\s+/g, '+'); }).join('&') + '&text=' + encodeURIComponent(Object.keys(chars).join('')) + '&display=swap';
+    document.head.appendChild(l);
+  }
   /* ---- pratinjau ---- */
   function layStyle(el, o) {
-    var dx = +o.dx || 0, dy = +o.dy || 0, s = o.s != null ? +o.s : 1;
+    var dx = +o.dx || 0, dy = +o.dy || 0, s = o.s != null ? +o.s : 1, ax = o.ax, ay = o.ay;
+    ['left', 'right', 'top', 'bottom', 'margin-left', 'margin-right', 'transform-origin'].forEach(function (p) { el.style.removeProperty(p); });
+    if (ax === 'l') { el.style.left = '0'; el.style.right = 'auto'; el.style.marginLeft = '0'; }
+    else if (ax === 'r') { el.style.right = '0'; el.style.left = 'auto'; el.style.marginRight = '0'; }
+    else if (ax === 'c') { el.style.left = '0'; el.style.right = '0'; el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
+    if (ay === 't') { el.style.top = '0'; el.style.bottom = 'auto'; }
+    else if (ay === 'b') { el.style.bottom = '0'; el.style.top = 'auto'; }
+    if (ax || ay) el.style.transformOrigin = (ax === 'l' ? '0%' : ax === 'r' ? '100%' : '50%') + ' ' + (ay === 't' ? '0%' : ay === 'b' ? '100%' : '50%');
     el.style.setProperty('--ox', 'calc(' + dx + ' * 1cqw)');
     el.style.setProperty('--oy', 'calc(' + dy + ' * 1cqh)');
     el.style.setProperty('--os', String(s));
+    el.style.rotate = +o.r ? o.r + 'deg' : '';
+    if (o.fx) el.style.setProperty('--fx', '-1'); else el.style.removeProperty('--fx');
     el.style.zIndex = o.z != null ? String(Math.round(o.z)) : '';
   }
   function layEl(where, k) {
@@ -616,7 +670,27 @@
     var head = '<div class="lay__bar"><label class="lay__where"><span>Halaman</span><select class="in" data-lwhere>' +
       laySections().map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === where ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
       '</select></label>' +
-      '<label class="f--check lay__on"><input type="checkbox" data-lon' + (L.on ? ' checked' : '') + '> Atur langsung di pratinjau</label></div>';
+      '<label class="f--check lay__on"><input type="checkbox" data-lon' + (L.on ? ' checked' : '') + '> Atur langsung di pratinjau</label>' +
+      '<span class="lay__undo"><button type="button" class="btn btn--ghost btn--sm" data-act="layundo" title="Batalkan (Ctrl+Z)"' + (layHist.u.length ? '' : ' disabled') + '>↶ Batalkan</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layredo" title="Ulangi (Ctrl+Y)"' + (layHist.r.length ? '' : ' disabled') + '>↷ Ulangi</button></span></div>';
+    var rng = function (attr, key, lab, min, max, step, val) {
+      return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" ' + attr + '="' + key + '" value="' + val + '"></label>';
+    };
+    var photo = '';
+    if (where === 'cover') {
+      var own = getPath(state.cfg, 'media.bg.cover'), has = own && own !== '-', cp = getPath(state.cfg, 'style.coverPhoto') || {};
+      var dv = function (v, d) { return v != null ? v : d; };
+      photo = '<div class="lay__h">Latar sampul</div><div class="lay__photo"><div class="lay__pthumb">' +
+        (has ? '<img src="' + esc(resolveMedia(own)) + '" alt="" style="object-position:' + dv(cp.x, 50) + '% ' + dv(cp.y, 40) + '%">' : '<span>Ilustrasi tema</span>') + '</div><div class="lay__pctl">' +
+        '<div class="row row--tight"><label class="btn btn--sm">' + (has ? 'Ganti foto' : 'Pakai foto klien') + '<input type="file" accept="image/*" hidden data-img="media.bg.cover" data-file="bg-cover" data-max="1800"></label>' +
+        (has ? '<button type="button" class="btn btn--ghost btn--sm" data-act="layphotooff">Kembali ke ilustrasi</button>' : '') + '</div>' +
+        (has ? rng('data-cph', 'x', 'Geser ↔', 0, 100, 0.5, dv(cp.x, 50)) + rng('data-cph', 'y', 'Geser ↕', 0, 100, 0.5, dv(cp.y, 40)) +
+          rng('data-cph', 'z', 'Zoom', 1, 2.5, 0.01, dv(cp.z, 1)) + rng('data-cph', 'veil', 'Lapisan terang', 0, 0.9, 0.01, dv(cp.veil, 0.2)) +
+          '<label class="f--check"><input type="checkbox" data-cphscene' + (cp.scene === false ? '' : ' checked') + '> Tampilkan ornamen di atas foto</label>' +
+          '<small class="f__h">Tips: seret <b>area kosong</b> di pratinjau untuk menggeser foto. Lapisan terang membuat tulisan lebih terbaca.</small>'
+          : '<small class="f__h">Foto dari klien (mis. foto prewedding) dijadikan latar sampul. Ornamen tetap bisa diatur.</small>') +
+        '</div></div>';
+    }
     var ps = layPieces(where);
     var sel = L.sel && ps.filter(function (p) { return p.k === L.sel; })[0];
     var rows = ps.map(function (p) {
@@ -631,14 +705,20 @@
       return '<div class="lay__it' + (tsel && tsel[0] === s[0] ? ' is-on' : '') + '"><button type="button" class="lay__pick" data-act="laytsel" data-k="' + esc(s[0]) + '">' +
         '<b class="lay__aa"' + (o.font ? ' style="font-family:\'' + esc(o.font) + '\'"' : '') + '>Aa</b><span>' + esc(s[1]) + '</span>' + sw + '</button></div>';
     }).join('');
-    var rng = function (attr, key, lab, min, max, step, val) {
-      return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" ' + attr + '="' + key + '" value="' + val + '"></label>';
+    var anc = function (o) {
+      var t = [];
+      if (o.ax) t.push({ l: 'kiri', r: 'kanan', c: 'tengah' }[o.ax]);
+      if (o.ay) t.push({ t: 'atas', b: 'bawah' }[o.ay]);
+      return t.length ? '<small class="lay__anc">📌 Menempel ke tepi ' + t.join(' & ') + ' <button type="button" class="btn btn--ghost btn--sm" data-act="layunpin">Lepas</button></small>' : '';
     };
-    var det = sel ? '<div class="lay__det"><b>' + esc(sel.name) + '</b>' +
+    var det = sel ? '<div class="lay__det"><b>' + esc(sel.name) + '</b>' + anc(sel.o) +
       rng('data-lset', 's', 'Ukuran', 0.2, 3, 0.01, sel.o.s != null ? sel.o.s : 1) +
       rng('data-lset', 'dx', 'Kiri ↔ kanan', -100, 100, 0.5, sel.o.dx || 0) +
       rng('data-lset', 'dy', 'Atas ↕ bawah', -100, 100, 0.5, sel.o.dy || 0) +
+      rng('data-lset', 'r', 'Miringkan', -180, 180, 1, sel.o.r || 0) +
       '<div class="row row--tight">' +
+      '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.fx ? ' is-on' : '') + '" data-act="layflip">⇋ Cerminkan</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layrot0">Tegakkan</button>' +
       (sec ? '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.back ? '' : ' is-on') + '" data-act="layback" data-v="0">Di depan kartu</button>' +
         '<button type="button" class="btn btn--ghost btn--sm' + (sel.o.back ? ' is-on' : '') + '" data-act="layback" data-v="1">Di belakang kartu</button>'
         : '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="-1">Ke belakang</button>' +
@@ -652,12 +732,13 @@
       var to = layText(where, tsel[0]), fam = T.fontFamilies || [];
       var groups = { sambung: 'Huruf sambung', serif: 'Huruf klasik (serif)', sans: 'Huruf modern (sans)' };
       tdet = '<div class="lay__det"><b>' + esc(tsel[1]) + '</b>' +
-        '<label class="archp__rng"><span>Huruf</span><select class="in" data-tset="font"><option value="">Ikuti tema</option>' +
-        Object.keys(groups).map(function (g) {
-          return '<optgroup label="' + groups[g] + '">' + fam.filter(function (x) { return x[1] === g; }).map(function (x) {
-            return '<option value="' + esc(x[0]) + '"' + (to.font === x[0] ? ' selected' : '') + '>' + esc(x[0]) + '</option>';
-          }).join('') + '</optgroup>';
-        }).join('') + '</select></label>' +
+        '<div class="archp__rng"><span>Huruf</span><button type="button" class="in lay__fbtn" data-act="layfontopen"' + (to.font ? ' style="font-family:\'' + esc(to.font) + '\',serif"' : '') + '>' + esc(to.font || 'Ikuti tema') + ' <i>▾</i></button></div>' +
+        (L.fontPick ? '<div class="lay__fonts"><button type="button" class="lay__fopt' + (to.font ? '' : ' is-on') + '" data-act="layfont" data-f="">Ikuti tema</button>' +
+          Object.keys(groups).map(function (g) {
+            return '<div class="lay__g">' + groups[g] + '</div><div class="lay__fgrid">' + fam.filter(function (x) { return x[1] === g; }).map(function (x) {
+              return '<button type="button" class="lay__fopt' + (to.font === x[0] ? ' is-on' : '') + '" data-act="layfont" data-f="' + esc(x[0]) + '" style="font-family:\'' + esc(x[0]) + '\',serif">' + esc(x[0]) + '</button>';
+            }).join('') + '</div>';
+          }).join('') + '</div>' : '') +
         '<label class="archp__rng"><span>Warna</span><span class="lay__col"><input type="color" data-tset="color" value="' + esc(to.color || '#8c3a50') + '">' +
         '<button type="button" class="btn btn--ghost btn--sm" data-act="laytcol">' + (to.color ? 'Kembali ke warna tema' : 'Warna tema') + '</button>' + '</span></label>' +
         rng('data-tset', 's', 'Ukuran', 0.4, 2.5, 0.01, to.s != null ? to.s : 1) +
@@ -682,8 +763,8 @@
       mine + lib() + '</div>' : '';
     var fav = layFav()[state.cfg.theme];
     var wname = (laySections().filter(function (o) { return o[0] === where; })[0] || [0, where])[1];
-    return '<div class="f lay">' + head +
-      '<small class="f__h">' + (L.on ? '<b>Seret ornamen atau teks di pratinjau</b> untuk memindahkan; ketuk untuk memilih.' : 'Centang <b>Atur langsung di pratinjau</b>, lalu seret ornamen/teks dengan jari atau mouse.') + '</small>' +
+    return '<div class="f lay">' + head + photo +
+      '<small class="f__h">' + (L.on ? '<b>Seret ornamen atau teks di pratinjau.</b> Dekat tepi layar HP, ornamen otomatis <b>menempel</b> (garis pink). Tombol panah = geser halus, Ctrl+Z = batalkan.' : 'Centang <b>Atur langsung di pratinjau</b>, lalu seret ornamen/teks dengan jari atau mouse.') + '</small>' +
       '<div class="lay__h">Ornamen</div>' +
       (rows ? '<div class="lay__list">' + rows + '</div>' : '<small class="f__h">Belum ada ornamen di ' + esc(wname) + '. Klik <b>+ Tambah ornamen</b>.</small>') + det +
       '<div class="row row--tight lay__acts">' +
@@ -714,6 +795,28 @@
   }
   function layAct(act, b) {
     var L = state.lay, where = L.where;
+    if (act === 'layundo') return layUndo(false);
+    if (act === 'layredo') return layUndo(true);
+    if (act === 'layfontopen') { L.fontPick = !L.fontPick; if (L.fontPick) layLoadFonts(); return renderForm(); }
+    if (act === 'layfont' && L.tsel) { layMark(); layTextPut(where, L.tsel, { font: b.getAttribute('data-f') || null }); L.fontPick = false; renderForm(); return layTextLive(); }
+    if (!/^lay(sel|tsel|pickopen|pickclose|copy|favsave)$/.test(act)) layMark();
+    if (act === 'layphotooff') {
+      var cp0 = getPath(state.cfg, 'style.coverPhoto') || {};
+      (cp0.autoHid || []).forEach(function (k) { layPut('cover', k, { hide: null }); });
+      setPath(state.cfg, 'media.bg.cover', ''); if (state.cfg.style) delete state.cfg.style.coverPhoto;
+      renderForm(); return changed();
+    }
+    if (act === 'layunpin' && L.sel) {
+      var ue = layEl(where, L.sel), uo = layEff(where, L.sel);
+      if (ue) {
+        var R1 = ue.getBoundingClientRect(), U = (ue.closest('.layers, .cscene, .sdeco') || ue.parentElement).getBoundingClientRect();
+        layStyle(ue, { s: uo.s, z: uo.z, r: uo.r, fx: uo.fx });
+        var R2 = ue.getBoundingClientRect();
+        layPut(where, L.sel, { ax: null, ay: null, dx: Math.round((R1.left - R2.left) / U.width * 1000) / 10 || null, dy: Math.round((R1.top - R2.top) / U.height * 1000) / 10 || null });
+        layStyle(ue, layEff(where, L.sel));
+      } else layPut(where, L.sel, { ax: null, ay: null });
+      saveDraft(); updateExport(); return renderForm();
+    }
     if (act === 'laysel') { L.sel = L.sel === b.getAttribute('data-k') ? null : b.getAttribute('data-k'); L.tsel = null; renderForm(); return layApply(); }
     if (act === 'laytsel') { L.tsel = L.tsel === b.getAttribute('data-k') ? null : b.getAttribute('data-k'); L.sel = null; renderForm(); return layApply(); }
     if (act === 'laypickopen') { L.pick = b.getAttribute('data-k'); return renderForm(); }
@@ -737,14 +840,18 @@
       saveDraft(); updateExport(); return;
     } else if (act === 'layback' && L.sel) {
       layPut(where, L.sel, { back: b.getAttribute('data-v') === '1' });
+    } else if ((act === 'layflip' || act === 'layrot0') && L.sel) {
+      layPut(where, L.sel, act === 'layflip' ? { fx: !layEff(where, L.sel).fx } : { r: null });
+      var fe = layEl(where, L.sel); if (fe) layStyle(fe, layEff(where, L.sel));
+      saveDraft(); updateExport(); return renderForm();
     } else if (act === 'layreset1' && L.sel) {
       var Lw = layAll()[where]; if (Lw) delete Lw[L.sel]; layClean();
     } else if (act === 'laydel' && L.sel) {
       layAdds(where, true).splice(+L.sel.slice(3), 1); L.sel = null; layClean();
     } else if (act === 'laytcol' && L.tsel) {
-      layTextPut(where, L.tsel, { color: null });
+      layTextPut(where, L.tsel, { color: null }); renderForm(); return layTextLive();
     } else if (act === 'laytreset' && L.tsel) {
-      var X = getPath(state.cfg, 'style.text'); if (X && X[where]) delete X[where][L.tsel]; layClean();
+      var X = getPath(state.cfg, 'style.text'); if (X && X[where]) delete X[where][L.tsel]; layClean(); renderForm(); return layTextLive();
     } else if (act === 'layresetall') {
       if (!confirm('Kembalikan semua ornamen & teks di halaman ini ke bawaan tema?')) return;
       var La = getPath(state.cfg, 'style.layout'); if (La) delete La[where];
@@ -770,6 +877,20 @@
   }
   function layInput(el) {
     var L = state.lay;
+    if (el.hasAttribute('data-lhide') || el.hasAttribute('data-lset') || el.hasAttribute('data-tset') || el.hasAttribute('data-cph') || el.hasAttribute('data-cphscene')) layMark();
+    if (el.hasAttribute('data-cph')) {
+      var ck = el.getAttribute('data-cph'), cv = Math.round(parseFloat(el.value) * 100) / 100;
+      state.cfg.style = state.cfg.style || {};
+      var cp = state.cfg.style.coverPhoto = state.cfg.style.coverPhoto || {};
+      cp[ck] = cv;
+      layPhotoLive(); saveDraft(); updateExport(); return true;
+    }
+    if (el.hasAttribute('data-cphscene')) {
+      state.cfg.style = state.cfg.style || {};
+      var cp2 = state.cfg.style.coverPhoto = state.cfg.style.coverPhoto || {};
+      if (el.checked) delete cp2.scene; else cp2.scene = false;
+      renderForm(); changed(); return true;
+    }
     if (el.hasAttribute('data-lon')) {
       L.on = el.checked;
       if (L.on) $('#optCover').checked = L.where === 'cover';
@@ -796,10 +917,26 @@
       if (tk === 's' || tk === 'dx' || tk === 'dy') { tv = Math.round(parseFloat(tv) * 100) / 100; if ((tk === 's' && tv === 1) || (tk !== 's' && !tv)) tv = null; }
       tp[tk] = tv;
       layTextPut(L.where, L.tsel, tp);
-      if (tk === 'font') renderForm();
-      changed(); return true;
+      layTextLive(); return true;
     }
     return false;
+  }
+  function layPhotoLive() {
+    var d = frame && frame.contentDocument, cp = getPath(state.cfg, 'style.coverPhoto') || {};
+    var bg = d && d.querySelector('#cover .cover__bg'), v = d && d.querySelector('#cover .cover__veil');
+    var x = cp.x != null ? cp.x : 50, y = cp.y != null ? cp.y : 40, z = cp.z != null ? cp.z : 1;
+    if (bg) { bg.style.backgroundPosition = x + '% ' + y + '%'; bg.style.scale = String(z); bg.style.transformOrigin = x + '% ' + y + '%'; }
+    if (v) v.style.opacity = String(cp.veil != null ? cp.veil : 0.2);
+    var th = $('.lay__pthumb img'); if (th) th.style.objectPosition = x + '% ' + y + '%';
+  }
+  // Foto klien pertama kali dipasang di sampul: rumah & pohon disembunyikan supaya foto terlihat (bunga & bingkai tetap).
+  function layPhotoHook() {
+    if (getPath(state.cfg, 'style.coverPhoto')) return;
+    state.cfg.style = state.cfg.style || {};
+    var hid = [];
+    layPieces('cover').forEach(function (p) { if (/^(house|tree|palm)/.test(p.role) && !p.o.hide) { layPut('cover', p.k, { hide: true }); hid.push(p.k); } });
+    state.cfg.style.coverPhoto = { veil: 0.2 };
+    if (hid.length) { state.cfg.style.coverPhoto.autoHid = hid; setTimeout(function () { toast('Rumah & pohon disembunyikan agar foto terlihat. Centang lagi di daftar bila ingin ditampilkan.'); }, 2700); }
   }
   /* ---- Ornamen saya: unggahan tersimpan di IndexedDB browser ini, bisa dipakai lintas klien ---- */
   function ornDb() {
@@ -898,7 +1035,19 @@
     'html.inv-edit .reveal{opacity:1!important;transform:none!important;transition:none!important}' +
     'html.inv-edit [data-k].is-sel,html.inv-edit .inv-tsel{outline:2px dashed #e0457b;outline-offset:2px;background-color:rgba(224,69,123,.08)}' +
     'html.inv-edit .inv-tslot{cursor:move}' +
-    'html.inv-edit [data-k].is-drag{cursor:grabbing}';
+    'html.inv-edit [data-k].is-drag{cursor:grabbing}' +
+    'html.inv-edit *,html.inv-edit *::before,html.inv-edit *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}' +
+    'html.inv-edit .fauna,html.inv-edit .petals,html.inv-edit .scroll-hint{display:none!important}' +
+    'html.inv-edit #cover.cover--photo{cursor:move}' +
+    '#inv-guides{position:fixed;inset:0;pointer-events:none;z-index:2147483647}#inv-guides i{position:absolute;background:#e0457b;box-shadow:0 0 0 1px rgba(255,255,255,.7)}';
+  function layGuides(d, lines) {
+    var g = d.getElementById('inv-guides');
+    if (!g) { g = d.createElement('div'); g.id = 'inv-guides'; d.body.appendChild(g); }
+    g.innerHTML = (lines || []).map(function (l) {
+      return l.v ? '<i style="left:' + (l.x - 1) + 'px;top:' + l.a + 'px;width:2px;height:' + (l.b - l.a) + 'px"></i>'
+        : '<i style="top:' + (l.y - 1) + 'px;left:' + l.a + 'px;height:2px;width:' + (l.b - l.a) + 'px"></i>';
+    }).join('');
+  }
   function layWhereEl(d) {
     var w = state.lay.where;
     return w === 'cover' ? d.getElementById('cover') : w === 'hero' ? d.getElementById('home') : d.querySelector('section#' + w);
@@ -925,8 +1074,9 @@
     state.lay.scrolled = layIsSec(where) ? where : null;
   }
   function layBind() {
-    var w = frame.contentWindow, d = w.document, drag = null;
+    var w = frame.contentWindow, d = w.document, drag = null, SNAP = 9;
     if (d._layBound) return; d._layBound = true;
+    d.addEventListener('keydown', layKey);
     d.addEventListener('pointerdown', function (e) {
       if (!state.lay.on) return;
       var where = state.lay.where, seen = [], texts = [];
@@ -938,21 +1088,26 @@
       });
       d.elementsFromPoint(e.clientX, e.clientY).forEach(function (x) {
         var p = x.closest && x.closest('[data-k]');
-        if (p && seen.indexOf(p) < 0 && p.parentElement.getAttribute('data-where') === where && !/--(frame|overture)\b/.test(p.className)) seen.push(p);
+        if (p && seen.indexOf(p) < 0 && p.parentElement.getAttribute('data-where') === where && !/--(frame|overture)\b/.test(p.className) && p.style.display !== 'none') seen.push(p);
       });
       var cur = seen.filter(function (p) { return p.getAttribute('data-k') === state.lay.sel; })[0];
       var tcur = texts.filter(function (t) { return t.k === state.lay.tsel; })[0];
       var useText = tcur || (!cur && texts.length);
       if (useText) {
         var t = tcur || texts[texts.length - 1], o = layText(where, t.k), cont = t.el.closest('#cover,#home,section.sec') || d.body;
-        drag = { text: true, k: t.k, els: $$(t.sel, d), sx: e.clientX, sy: e.clientY, dx: +o.dx || 0, dy: +o.dy || 0, cw: cont.clientWidth, moved: false };
+        drag = { text: true, k: t.k, els: $$(t.sel, d), sx: e.clientX, sy: e.clientY, dx: +o.dx || 0, dy: +o.dy || 0, cw: cont.clientWidth, cont: cont, R0: t.el.getBoundingClientRect(), moved: false };
         if (state.lay.tsel !== t.k) { state.lay.tsel = t.k; state.lay.sel = null; layApply(); }
       } else if (seen.length) {
         var el = cur || seen[0], k = el.getAttribute('data-k'), o2 = layEff(where, k);
-        drag = { el: el, k: k, sx: e.clientX, sy: e.clientY, dx: +o2.dx || 0, dy: +o2.dy || 0, r: (el.closest('.layers') || el.parentElement).getBoundingClientRect(), moved: false };
+        drag = { el: el, k: k, sx: e.clientX, sy: e.clientY, o: o2, dx: +o2.dx || 0, dy: +o2.dy || 0, R0: el.getBoundingClientRect(),
+          C: el.parentElement.getBoundingClientRect(), U: (el.closest('.layers, .cscene, .sdeco') || el.parentElement).getBoundingClientRect(), moved: false };
         if (state.lay.sel !== k) { state.lay.sel = k; state.lay.tsel = null; layApply(); }
         el.classList.add('is-drag');
+      } else if (where === 'cover' && d.querySelector('#cover.cover--photo')) {
+        var cp = getPath(state.cfg, 'style.coverPhoto') || {}, cv = d.getElementById('cover').getBoundingClientRect();
+        drag = { photo: true, sx: e.clientX, sy: e.clientY, x: cp.x != null ? cp.x : 50, y: cp.y != null ? cp.y : 40, z: cp.z || 1, w: cv.width, h: cv.height, moved: false };
       } else return;
+      layMark();
       e.preventDefault();
     });
     d.addEventListener('pointermove', function (e) {
@@ -960,27 +1115,77 @@
       var mx = e.clientX - drag.sx, my = e.clientY - drag.sy;
       if (!drag.moved && Math.abs(mx) + Math.abs(my) < 3) return;
       drag.moved = true;
-      if (drag.text) {
-        drag.nx = Math.round((drag.dx + mx / drag.cw * 100) * 10) / 10;
-        drag.ny = Math.round((drag.dy + my / drag.cw * 100) * 10) / 10;
-        drag.els.forEach(function (x) { x.style.translate = 'calc(' + drag.nx + ' * 1cqw) calc(' + drag.ny + ' * 1cqw)'; });
-        return;
+      if (drag.photo) {
+        state.cfg.style = state.cfg.style || {};
+        var cp = state.cfg.style.coverPhoto = state.cfg.style.coverPhoto || {};
+        cp.x = Math.round(Math.max(0, Math.min(100, drag.x - mx / drag.w * 120 / drag.z)) * 10) / 10;
+        cp.y = Math.round(Math.max(0, Math.min(100, drag.y - my / drag.h * 120 / drag.z)) * 10) / 10;
+        return layPhotoLive();
       }
-      drag.nx = Math.round((drag.dx + mx / drag.r.width * 100) * 10) / 10;
-      drag.ny = Math.round((drag.dy + my / drag.r.height * 100) * 10) / 10;
-      drag.el.style.setProperty('--ox', 'calc(' + drag.nx + ' * 1cqw)');
-      drag.el.style.setProperty('--oy', 'calc(' + drag.ny + ' * 1cqh)');
+      if (drag.text) {
+        var tx = drag.dx + mx / drag.cw * 100, ty = drag.dy + my / drag.cw * 100, lines = [];
+        // menempel ke garis tengah halaman
+        var cb = drag.cont.getBoundingClientRect(), mid = cb.left + cb.width / 2, tc = (drag.R0.left + drag.R0.right) / 2 + mx;
+        if (Math.abs(tc - mid) < SNAP) { tx += (mid - tc) / drag.cw * 100; lines.push({ v: 1, x: mid, a: Math.max(0, cb.top), b: Math.min(w.innerHeight, cb.bottom) }); }
+        drag.nx = Math.round(tx * 10) / 10; drag.ny = Math.round(ty * 10) / 10;
+        drag.els.forEach(function (x) { x.style.translate = 'calc(' + drag.nx + ' * 1cqw) calc(' + drag.ny + ' * 1cqw)'; });
+        return layGuides(d, lines);
+      }
+      var C = drag.C, U = drag.U, R = drag.R0, o = drag.o, g = [];
+      var L1 = R.left + mx, R1 = R.right + mx, T1 = R.top + my, B1 = R.bottom + my, cx = (L1 + R1) / 2, ccx = C.left + C.width / 2;
+      var ax, ox, ay, oy;
+      if (Math.abs(L1 - C.left) < SNAP) { ax = 'l'; ox = 0; g.push({ v: 1, x: C.left + 1, a: C.top, b: C.bottom }); }
+      else if (Math.abs(R1 - C.right) < SNAP) { ax = 'r'; ox = 0; g.push({ v: 1, x: C.right - 1, a: C.top, b: C.bottom }); }
+      else if (Math.abs(cx - ccx) < SNAP) { ax = 'c'; ox = 0; g.push({ v: 1, x: ccx, a: C.top, b: C.bottom }); }
+      else if (o.ax === 'l') { ax = 'l'; ox = (L1 - C.left) / U.width * 100; }
+      else if (o.ax === 'r') { ax = 'r'; ox = (R1 - C.right) / U.width * 100; }
+      else if (o.ax === 'c') { ax = 'c'; ox = (cx - ccx) / U.width * 100; }
+      else { ax = null; ox = drag.dx + mx / U.width * 100; }
+      if (Math.abs(T1 - C.top) < SNAP) { ay = 't'; oy = 0; g.push({ x: 0, y: C.top + 1, a: C.left, b: C.right }); }
+      else if (Math.abs(B1 - C.bottom) < SNAP) { ay = 'b'; oy = 0; g.push({ x: 0, y: C.bottom - 1, a: C.left, b: C.right }); }
+      else if (o.ay === 't') { ay = 't'; oy = (T1 - C.top) / U.height * 100; }
+      else if (o.ay === 'b') { ay = 'b'; oy = (B1 - C.bottom) / U.height * 100; }
+      else { ay = null; oy = drag.dy + my / U.height * 100; }
+      drag.ax = ax; drag.ay = ay; drag.nx = Math.round(ox * 10) / 10; drag.ny = Math.round(oy * 10) / 10;
+      layStyle(drag.el, { ax: ax, ay: ay, dx: drag.nx, dy: drag.ny, s: o.s, z: o.z, r: o.r, fx: o.fx });
+      layGuides(d, g);
     });
     var end = function () {
       if (!drag) return;
       var g = drag; drag = null;
+      layGuides(d, []);
       if (g.el) g.el.classList.remove('is-drag');
-      if (g.moved && g.text) { layTextPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
-      else if (g.moved) { layPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
+      if (g.moved && g.photo) { saveDraft(); updateExport(); }
+      else if (g.moved && g.text) { layTextPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
+      else if (g.moved) { layPut(state.lay.where, g.k, { ax: g.ax || null, ay: g.ay || null, dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
       renderForm();
     };
     d.addEventListener('pointerup', end);
     d.addEventListener('pointercancel', end);
+  }
+  /* Keyboard: Ctrl+Z / Ctrl+Y, panah = geser halus (Shift = 5x). */
+  function layKey(e) {
+    var L = state.lay;
+    if (!L.on) return;
+    var tg = e.target, tag = tg && tg.tagName;
+    if (tag === 'INPUT' && tg.type !== 'range' && tg.type !== 'checkbox' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable)) return;
+    var mod = e.ctrlKey || e.metaKey, key = e.key;
+    if (mod && (key === 'z' || key === 'Z')) { e.preventDefault(); return layUndo(e.shiftKey); }
+    if (mod && (key === 'y' || key === 'Y')) { e.preventDefault(); return layUndo(true); }
+    var dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+    if (!dir || mod || (!L.sel && !L.tsel) || tag === 'INPUT') return;
+    e.preventDefault(); layMark();
+    var st = e.shiftKey ? 2.5 : 0.5;
+    if (L.sel) {
+      var o = layEff(L.where, L.sel);
+      layPut(L.where, L.sel, { dx: Math.round(((+o.dx || 0) + dir[0] * st) * 10) / 10 || null, dy: Math.round(((+o.dy || 0) + dir[1] * st) * 10) / 10 || null });
+      var el = layEl(L.where, L.sel); if (el) layStyle(el, layEff(L.where, L.sel));
+      saveDraft(); updateExport();
+    } else {
+      var t = layText(L.where, L.tsel);
+      layTextPut(L.where, L.tsel, { dx: Math.round(((+t.dx || 0) + dir[0] * st) * 10) / 10 || null, dy: Math.round(((+t.dy || 0) + dir[1] * st) * 10) / 10 || null });
+      layTextLive();
+    }
   }
 
   function cropStyle(c) {
@@ -1227,6 +1432,7 @@
       compressImage(files[0], max).then(function (r) {
         var name = el.getAttribute('data-file') + '.' + r.ext;
         putAsset(name, r.blob);
+        if (el.getAttribute('data-img') === 'media.bg.cover') { layMark(); layPhotoHook(); }
         setPath(state.cfg, el.getAttribute('data-img'), name);
         toast('Foto siap: ' + name + ' (' + kb(r.blob.size) + ')');
         renderForm(); changed();
@@ -1796,6 +2002,35 @@
     if (name === 'rsvp') renderRsvpTab();
   }
 
+  /* ======================= Bingkai HP pratinjau (ukuran asli, diskalakan agar muat) ======================= */
+  var DEVICES = {
+    iphone: { w: 393, h: 852, bz: 12, br: 62, sr: 52, sb: 54, ub: 46, nb: 30, cls: 'device--iphone' },
+    android: { w: 360, h: 800, bz: 10, br: 42, sr: 34, sb: 30, ub: 56, nb: 40, cls: 'device--android' },
+    tablet: { w: 768, h: 1024, bz: 18, br: 40, sr: 24, sb: 26, ub: 50, nb: 22, cls: 'device--tablet' }
+  };
+  var curDev = 'iphone';
+  function setDevice(id) {
+    var D = DEVICES[id] || DEVICES.iphone, dev = $('#device');
+    if (!dev) return;
+    curDev = DEVICES[id] ? id : 'iphone';
+    try { localStorage.setItem('inv-gen-device', curDev); } catch (e) { /* abaikan */ }
+    $$('#devSeg button').forEach(function (x) { x.classList.toggle('is-active', x.getAttribute('data-dev') === curDev); });
+    dev.className = 'device ' + D.cls;
+    ['w', 'h', 'bz', 'br', 'sr', 'sb', 'ub', 'nb'].forEach(function (k) { dev.style.setProperty('--d' + k, D[k] + 'px'); });
+    var vp = $('#devVp'); if (vp) vp.textContent = 'Layar ' + D.w + ' x ' + (D.h - D.sb - D.ub - D.nb);
+    fitDevice();
+  }
+  function fitDevice() {
+    var D = DEVICES[curDev], box = $('#stageFrame'), wrap = $('#deviceWrap'), dev = $('#device');
+    if (!D || !box || !wrap) return;
+    var tw = D.w + D.bz * 2, th = D.h + D.bz * 2;
+    var k = Math.min(1, (box.clientWidth - 32) / tw, (box.clientHeight - 32) / th);
+    if (!(k > 0)) k = 1;
+    k = Math.max(0.35, k);
+    wrap.style.width = Math.round(tw * k) + 'px'; wrap.style.height = Math.round(th * k) + 'px';
+    dev.style.transform = 'scale(' + k + ')';
+  }
+
   /* ======================= Init ======================= */
   function init() {
     loadDraft();
@@ -1816,6 +2051,10 @@
     form.addEventListener('toggle', function (e) {
       var d = e.target.closest('details');
       if (d) state.openSections[d.getAttribute('data-sec')] = d.open;
+      // Bagian tata letak dibuka -> langsung mode atur di pratinjau.
+      if (d && d.open && d.querySelector('.lay') && !state.lay.on) setTimeout(function () {
+        state.lay.on = true; $('#optCover').checked = state.lay.where === 'cover'; renderForm(); sendPreview();
+      }, 0);
     }, true);
 
     $$('.tab').forEach(function (t) { t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); }); });
@@ -1882,12 +2121,12 @@
     });
     $('#optCover').addEventListener('change', sendPreview);
     $('#btnRefresh').addEventListener('click', function () { frameReady = false; frame.src = 'preview.html?_=' + Date.now(); });
-    $$('.seg button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        $$('.seg button').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-        $('#device').style.width = b.getAttribute('data-w') + 'px';
-      });
+    document.addEventListener('keydown', layKey);
+    $$('#devSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { setDevice(b.getAttribute('data-dev')); });
     });
+    setDevice(localStorage.getItem('inv-gen-device') || 'iphone');
+    window.addEventListener('resize', fitDevice);
   }
 
   init();
