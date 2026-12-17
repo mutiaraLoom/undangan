@@ -207,3 +207,27 @@ textarea.in { resize: vertical; }
 .galed__frame.is-drag { cursor: grabbing; }
 .galed__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 @media (max-width: 520px) { .galed { flex-direction: column; align-items: center; } .galed .archp__ctl { width: 100%; } }
+
+/* Tata letak ornamen */
+.lay__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.lay__seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lay__seg button { padding: 6px 12px; border: 0; background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.lay__seg button.is-active { background: var(--acc); color: #fff; }
+.lay__on { margin: 0; font-weight: 600; }
+.lay__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 8px 0; }
+.lay__it { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 3px 6px 3px 3px; }
+.lay__it.is-on { border-color: #e0457b; box-shadow: 0 0 0 2px rgba(224, 69, 123, .18); }
+.lay__it.is-off { opacity: .5; }
+.lay__pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; font: inherit; font-size: 12px; }
+.lay__pick img { width: 34px; height: 34px; object-fit: contain; background: #f4efe6; border-radius: 7px; flex: 0 0 auto; }
+.lay__pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lay__eye input { width: 16px; height: 16px; }
+.lay__det { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; margin-bottom: 8px; }
+.lay__acts { flex-wrap: wrap; margin-bottom: 6px; }
+.lay__lib { border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; padding: 10px; margin: 6px 0; max-height: 420px; overflow: auto; }
+.lay__libh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.lay__g { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: 8px 0 4px; }
+.lay__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.lay__grid button { display: grid; gap: 3px; justify-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 5px; cursor: pointer; font: inherit; font-size: 10.5px; line-height: 1.2; text-align: center; }
+.lay__grid button:hover { border-color: #e0457b; }
+.lay__grid img { width: 100%; height: 64px; object-fit: contain; background: #f4efe6; border-radius: 6px; }

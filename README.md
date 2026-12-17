@@ -25,7 +25,7 @@ https://<username>.github.io/<repo>/klien/dimas-sekar/?to=Bapak%20Joko  → link
 │   ├── invitation.css      Layout dasar semua tema
 │   ├── themes.js           Daftar tema (nama, font, warna, ornamen)
 │   └── page-template.js    Pembuat index.html klien (dipakai generator)
-├── themes/                 4 file CSS tema (1-jawa, 2-sunda, 3-genz, 4-elegan)
+├── themes/                 5 file CSS tema (1-jawa, 2-sunda, 3-genz, 4-elegan, 5-jawa-taman)
 ├── demo/<tema>/            4 demo live (index.html + config.js)
 ├── klien/<slug>/           Satu folder per klien: index.html + config.js + foto + musik
 ├── media/demo/             Foto & musik contoh untuk demo

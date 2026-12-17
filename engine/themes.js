@@ -248,7 +248,8 @@
     { id: 'pink-coquette', name: 'Pink Coquette', c: { dark: '#b25670', accent: '#f1b6c4', light: '#fff6f8', ink: '#6b3442' } },
     { id: 'lilac', name: 'Lilac', c: { dark: '#6c5a8f', accent: '#cdb8e8', light: '#faf6fe', ink: '#4a3e60' } },
     { id: 'dusty-blue', name: 'Dusty Blue', c: { dark: '#43607b', accent: '#b8cadb', light: '#f5f8fb', ink: '#33475a' } },
-    { id: 'champagne', name: 'Champagne', c: { dark: '#7b6448', accent: '#e4cfa6', light: '#fdfaf3', ink: '#54452f' } }
+    { id: 'champagne', name: 'Champagne', c: { dark: '#7b6448', accent: '#e4cfa6', light: '#fdfaf3', ink: '#54452f' } },
+    { id: 'sage-rose', name: 'Sage & Rose (taman)', c: { dark: '#4f6a4c', accent: '#c99a5b', light: '#faf6ee', ink: '#3c4a39' } }
   ];
 
   /* ======================= Pasangan huruf ======================= */
@@ -266,7 +267,9 @@
     { id: 'modern', name: 'Modern (Bodoni + Parisienne)', display: "'Bodoni Moda', Georgia, serif", script: "'Parisienne', cursive", body: "'Manrope', system-ui, sans-serif", w: 500,
       g: 'Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400&family=Parisienne&family=Manrope:wght@300;400;500' },
     { id: 'islami', name: 'Islami (Amiri + Great Vibes)', display: "'Amiri', Georgia, serif", script: "'Great Vibes', cursive", body: "'Poppins', system-ui, sans-serif", w: 700,
-      g: 'Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500' }
+      g: 'Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500' },
+    { id: 'taman', name: 'Taman (Cormorant + Great Vibes)', display: "'Cormorant Garamond', Georgia, serif", script: "'Great Vibes', cursive", body: "'Jost', system-ui, sans-serif", caps: "'Marcellus', Georgia, serif", w: 600, q: "'Cormorant Garamond', Georgia, serif",
+      g: 'Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&family=Marcellus' }
   ];
 
   var ORNAMENTS = [
@@ -342,6 +345,55 @@
       intro: 'tirai', petals: 'none', emblem: 'crown', divider: 'star',
       pattern: 'deco',
       thumb: 'media/demo/couple-2.webp'
+    },
+    {
+      id: '5-jawa-taman',
+      name: 'Jawa Taman Sari',
+      tagline: 'Lukisan pegunungan Jawa, joglo di tengah taman, peoni & kupu-kupu yang hidup.',
+      palette: 'sage-rose', font: 'taman', ornament: 'jawa', backdrop: 'ilustrasi',
+      intro: 'gunungan', petals: 'none', emblem: 'gunungan', divider: 'flower',
+      pattern: 'kawung',
+      art: {
+        ornament: 'theme/taman/sudut.webp',
+        ornamentBottom: 'theme/taman/sudut-bawah.webp',
+        backdrop: 'theme/taman/latar.webp',
+        // Bingkai garis emas untuk kartu kotak (9-slice, ikut tinggi kartu).
+        frame: 'theme/taman/bingkai.webp',
+        // Sampul = adegan taman: tiap keping punya posisi sendiri (lihat themes/5-jawa-taman.css).
+        coverScene: [
+          { src: 'theme/taman/kelapa.webp', role: 'palm-a' },
+          { src: 'theme/taman/palem.webp', role: 'palm-b' },
+          { src: 'theme/taman/pohon-dedalu.webp', role: 'tree-far-l' },
+          { src: 'theme/taman/pohon-ramping.webp', role: 'tree-far-r' },
+          { src: 'theme/taman/pohon-beringin.webp', role: 'tree-r' },
+          { src: 'ornamen/jawa/joglo.webp', role: 'house' },
+          { src: 'theme/taman/pohon-bunga.webp', role: 'tree-l' },
+          { src: 'theme/taman/bunga-sisi.webp', role: 'side-l' },
+          { src: 'theme/taman/bunga-sisi.webp', role: 'side-r' },
+          { src: 'theme/taman/padang-bunga.webp', role: 'meadow' },
+          { src: 'theme/taman/bingkai-tipis.webp', role: 'frame' }
+        ],
+        emblem: 'ornamen/jawa/gunungan-emblem.webp',
+        // Kupu-kupu, kabut & kilau hanya setelah undangan dibuka (tanpa merpati & bunga jatuh).
+        fauna: { fly: 'theme/taman/kupu.webp', mist: 'theme/taman/kabut.webp', sparks: true },
+        layers: [
+          { src: 'ornamen/jawa/gunungan-pembuka.webp', role: 'overture' },
+          { src: 'theme/taman/kelapa.webp', role: 'palm-a' },
+          { src: 'theme/taman/palem.webp', role: 'palm-b' },
+          { src: 'theme/taman/pisang.webp', role: 'palm-c' },
+          { src: 'theme/taman/pohon-dedalu.webp', role: 'tree-far-l' },
+          { src: 'theme/taman/pohon-ramping.webp', role: 'tree-far-r' },
+          { src: 'theme/taman/pohon-beringin.webp', role: 'tree-r' },
+          { src: 'ornamen/jawa/joglo.webp', role: 'house' },
+          { src: 'theme/taman/pohon-bunga.webp', role: 'tree-l' },
+          { src: 'theme/taman/bunga-sisi.webp', role: 'side-l' },
+          { src: 'theme/taman/bunga-sisi.webp', role: 'side-r' },
+          { src: 'theme/taman/padang-bunga.webp', role: 'meadow' },
+          { src: 'theme/taman/garis-bunga.webp', role: 'flourish' },
+          { src: 'theme/taman/bingkai-tipis.webp', role: 'frame' }
+        ]
+      },
+      thumb: 'media/theme/taman/thumb.webp'
     }
   ];
 
@@ -392,9 +444,17 @@
     { id: 'none', name: 'Tanpa efek' }
   ];
 
+  // Pustaka ornamen untuk editor tata letak di generator (Tambah / Ganti keping). src relatif ke media/.
+  var LIBRARY = [
+    { g: 'Bunga', items: [['theme/taman/bunga-sisi.webp', 'Rangkaian bunga tegak'], ['theme/taman/padang-bunga.webp', 'Hamparan bunga'], ['theme/taman/hamparan.webp', 'Hamparan bunga 2'], ['theme/taman/buket.webp', 'Buket'], ['theme/taman/ranting.webp', 'Ranting bunga'], ['theme/taman/sudut.webp', 'Sudut bunga'], ['theme/taman/sudut-bawah.webp', 'Sudut bunga bawah'], ['ornamen/jawa/bunga-bawah.webp', 'Bunga bawah Jawa'], ['ornamen/jawa/magnolia.webp', 'Magnolia'], ['ornamen/jawa/cempaka.webp', 'Cempaka'], ['ornamen/jawa/melati-tangkai.webp', 'Melati setangkai'], ['ornamen/jawa/kembar-mayang.webp', 'Kembar mayang'], ['ornamen/jawa/untaian.webp', 'Untaian melati'], ['ornamen/jawa/sudut.webp', 'Sudut Jawa'], ['ornamen/jawa/sudut-2.webp', 'Sudut Jawa 2']] },
+    { g: 'Pohon', items: [['theme/taman/pohon-bunga.webp', 'Pohon berbunga'], ['theme/taman/pohon-beringin.webp', 'Beringin'], ['theme/taman/pohon-dedalu.webp', 'Dedalu'], ['theme/taman/pohon-ramping.webp', 'Pohon ramping'], ['theme/taman/pohon-bulat.webp', 'Pohon bulat'], ['theme/taman/kelapa.webp', 'Siluet kelapa'], ['theme/taman/palem.webp', 'Siluet palem'], ['theme/taman/pisang.webp', 'Siluet pisang'], ['theme/taman/pohon-siluet.webp', 'Siluet pohon']] },
+    { g: 'Bangunan & Jawa', items: [['ornamen/jawa/joglo.webp', 'Rumah joglo'], ['ornamen/jawa/gerbang.webp', 'Gapura'], ['ornamen/jawa/tiang-kiri.webp', 'Tiang kiri'], ['ornamen/jawa/tiang-kanan.webp', 'Tiang kanan'], ['ornamen/jawa/gunungan.webp', 'Gunungan'], ['ornamen/jawa/gunungan-wayang.webp', 'Gunungan wayang'], ['ornamen/jawa/wayang-pria.webp', 'Wayang pria'], ['ornamen/jawa/wayang-putri.webp', 'Wayang putri'], ['ornamen/jawa/tirai.webp', 'Tirai']] },
+    { g: 'Garis & bingkai', items: [['theme/taman/garis-bunga.webp', 'Garis bunga emas'], ['theme/taman/garis.webp', 'Garis emas'], ['ornamen/jawa/pembatas.webp', 'Pembatas Jawa'], ['theme/taman/bingkai-tipis.webp', 'Bingkai tipis'], ['theme/taman/bingkai.webp', 'Bingkai daun']] }
+  ];
+
   var api = {
     list: THEMES, intros: INTROS, petals: PETALS, palettes: PALETTES, fonts: FONTS, ornaments: ORNAMENTS, backdrops: BACKDROPS,
-    svg: SVG, ornament: ornament, get: getTheme, palette: getPalette, font: getFont, resolveStyle: resolveStyle, fontsUrl: fontsUrl
+    library: LIBRARY, svg: SVG, ornament: ornament, get: getTheme, palette: getPalette, font: getFont, resolveStyle: resolveStyle, fontsUrl: fontsUrl
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.INVITATION_THEMES = api;

@@ -249,6 +249,9 @@
     { title: 'Mempelai Pria', prefix: 'couple.groom', fields: personFields('groom') },
     { title: 'Mempelai Wanita', prefix: 'couple.bride', fields: personFields('bride') },
     { title: 'Acara', lists: ['events'] },
+    { title: 'Tata letak ornamen (geser sendiri)', fields: [
+      { p: 'style.layout', label: 'Susunan ornamen', type: 'layout' }
+    ] },
     { title: 'Foto, Musik & Video', fields: [
       { p: 'media.hero', label: 'Foto halaman utama setelah dibuka (opsional, tema tanpa gapura)', type: 'image', file: 'hero', max: 1600 },
       { p: 'media.closing', label: 'Foto penutup (opsional)', type: 'image', file: 'closing', max: 1000 },
@@ -402,6 +405,8 @@
           rng('z', 'Zoom', 1, 3, 0.01, 1) + rng('x', 'Kiri ↔ kanan', 0, 100, 1, 50) + rng('y', 'Atas ↕ bawah', 0, 100, 1, 15) +
           '<small class="f__h">Seret foto di bingkai untuk menggeser. Bagian di luar lengkung otomatis terpotong (crop).</small>' +
           '</div></div></div>';
+      case 'layout':
+        return layHtml(f);
       case 'gallery':
         var list = Array.isArray(v) ? v : [];
         if (state.galEdit != null && !list[state.galEdit]) state.galEdit = null;
@@ -480,6 +485,264 @@
       '<div class="row row--tight"><button type="button" class="btn btn--ghost btn--sm" data-act="galreset" data-i="' + i + '">Reset</button><button type="button" class="btn btn--sm" data-act="galdone">Selesai</button></div>' +
       '</div></div>';
   }
+  /* ======================= Tata letak ornamen (seret langsung di pratinjau) =======================
+     Disimpan di cfg.style.layout[where] — where: 'cover' (adegan sampul) / 'hero' (halaman awal).
+     Tiap keping: { dx, dy (geser, % kotak adegan), s (skala), z (lapisan), hide, src (ganti gambar) }.
+     Keping tambahan: layout[where].add = [ {src, dx, dy, s, z, hide} ]. Sama persis dengan engine (arrange). */
+  var LAY_FAV_KEY = 'inv-layout-fav-v1';
+  var LAY_NAMES = {
+    house: 'Rumah joglo', 'tree-l': 'Pohon depan kiri', 'tree-r': 'Pohon kanan', 'tree-far-l': 'Pohon jauh kiri', 'tree-far-r': 'Pohon jauh kanan',
+    'palm-a': 'Kelapa jauh 1', 'palm-b': 'Kelapa jauh 2', 'palm-c': 'Pisang jauh', 'side-l': 'Bunga sisi kiri', 'side-r': 'Bunga sisi kanan',
+    meadow: 'Hamparan bunga bawah', flourish: 'Garis emas', frame: 'Bingkai', gate: 'Gapura', 'pillar-l': 'Tiang kiri', 'pillar-r': 'Tiang kanan',
+    curtain: 'Tirai', 'bloom-l': 'Bunga kiri', 'bloom-r': 'Bunga kanan', 'corner-tl': 'Sudut kiri atas', 'corner-tr': 'Sudut kanan atas', gunungan: 'Gunungan'
+  };
+  state.lay = { on: false, where: 'cover', sel: null, pick: null };
+  function libName(src) {
+    var n = '';
+    (T.library || []).forEach(function (g) { g.items.forEach(function (it) { if (it[0] === src) n = it[1]; }); });
+    return n;
+  }
+  function layTheme() { return T.get(state.cfg.theme) || {}; }
+  function layBase(where) {
+    var a = layTheme().art || {}, list = where === 'cover' ? a.coverScene || [] : (getPath(state.cfg, 'media.layers') ? [] : a.layers || []);
+    return list.filter(function (l) { return l.role !== 'overture'; });
+  }
+  function layAll() {
+    state.cfg.style = state.cfg.style || {};
+    var L = state.cfg.style.layout = state.cfg.style.layout || {};
+    return L;
+  }
+  function layThemeEntry(where, k) { return (((layTheme().art || {}).layout || {})[where] || {})[k]; }
+  function layEff(where, k) {
+    var c = ((getPath(state.cfg, 'style.layout') || {})[where] || {});
+    if (/^add\d+$/.test(k)) return layAdds(where, false)[+k.slice(3)] || {};
+    return c[k] || layThemeEntry(where, k) || {};
+  }
+  function layAdds(where, write) {
+    var c = ((getPath(state.cfg, 'style.layout') || {})[where] || {});
+    if (Array.isArray(c.add)) return c.add;
+    var t = layThemeEntry(where, 'add');
+    var arr = Array.isArray(t) ? clone(t) : [];
+    if (write) { var L = layAll(); L[where] = L[where] || {}; L[where].add = arr; }
+    return arr;
+  }
+  function layPieces(where) {
+    var seen = {}, out = [];
+    layBase(where).forEach(function (l) {
+      var r = String(l.role || '').replace(/[^a-z0-9-]/g, ''); seen[r] = (seen[r] || 0) + 1;
+      var k = seen[r] > 1 ? r + seen[r] : r, o = layEff(where, k);
+      out.push({ k: k, role: r, src: o.src || l.src, name: (LAY_NAMES[r] || r) + (seen[r] > 1 ? ' ' + seen[r] : ''), o: o });
+    });
+    layAdds(where, false).forEach(function (o, i) {
+      if (o && o.src) out.push({ k: 'add' + i, role: 'extra', src: o.src, name: 'Tambahan: ' + (libName(o.src) || o.src.split('/').pop()), o: o, extra: true });
+    });
+    return out;
+  }
+  function layPut(where, k, patch) {
+    var o;
+    if (/^add\d+$/.test(k)) o = layAdds(where, true)[+k.slice(3)];
+    else {
+      var L = layAll(); L[where] = L[where] || {};
+      o = L[where][k] = L[where][k] || clone(layThemeEntry(where, k) || {});
+    }
+    if (!o) return;
+    Object.keys(patch).forEach(function (p) { if (patch[p] == null || patch[p] === false) delete o[p]; else o[p] = patch[p]; });
+    layClean();
+  }
+  function layClean() {
+    var L = getPath(state.cfg, 'style.layout');
+    if (!L) return;
+    Object.keys(L).forEach(function (w) {
+      Object.keys(L[w]).forEach(function (k) { if (k !== 'add' && L[w][k] && !Object.keys(L[w][k]).length && !layThemeEntry(w, k)) delete L[w][k]; });
+      if (!Object.keys(L[w]).length) delete L[w];
+    });
+    if (!Object.keys(L).length) delete state.cfg.style.layout;
+  }
+  function layStyle(el, o) {
+    var dx = +o.dx || 0, dy = +o.dy || 0, s = o.s != null ? +o.s : 1;
+    el.style.setProperty('--ox', 'calc(' + dx + ' * 1cqw)');
+    el.style.setProperty('--oy', 'calc(' + dy + ' * 1cqh)');
+    el.style.setProperty('--os', String(s));
+    el.style.zIndex = o.z != null ? String(Math.round(o.z)) : '';
+  }
+  function layEl(where, k) {
+    var d = frame && frame.contentDocument;
+    return d && d.querySelector('[data-where="' + where + '"] [data-k="' + k + '"]');
+  }
+  function layHtml(f) {
+    var L = state.lay, where = L.where;
+    var head = '<div class="lay__bar"><div class="lay__seg">' +
+      '<button type="button" data-act="laywhere" data-w="cover" class="' + (where === 'cover' ? 'is-active' : '') + '">Sampul</button>' +
+      '<button type="button" data-act="laywhere" data-w="hero" class="' + (where === 'hero' ? 'is-active' : '') + '">Halaman awal</button></div>' +
+      '<label class="f--check lay__on"><input type="checkbox" data-lon' + (L.on ? ' checked' : '') + '> Atur langsung di pratinjau</label></div>';
+    var ps = layPieces(where);
+    if (!ps.length) return '<div class="f">' + head + '<small class="f__h">Tema ini belum punya ornamen berlapis di ' + (where === 'cover' ? 'sampul' : 'halaman awal') + '. Pilih tema seperti <b>Jawa Taman Sari</b>.</small></div>';
+    var sel = L.sel && ps.filter(function (p) { return p.k === L.sel; })[0];
+    var rows = ps.map(function (p) {
+      return '<div class="lay__it' + (sel && sel.k === p.k ? ' is-on' : '') + (p.o.hide ? ' is-off' : '') + '">' +
+        '<button type="button" class="lay__pick" data-act="laysel" data-k="' + esc(p.k) + '"><img src="media/' + esc(p.src) + '" alt="" loading="lazy"><span>' + esc(p.name) + '</span></button>' +
+        '<label class="lay__eye" title="Tampilkan / sembunyikan"><input type="checkbox" data-lhide="' + esc(p.k) + '"' + (p.o.hide ? '' : ' checked') + '></label></div>';
+    }).join('');
+    var rng = function (key, lab, min, max, step, val) {
+      return '<label class="archp__rng"><span>' + lab + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" data-lset="' + key + '" value="' + val + '"></label>';
+    };
+    var det = sel ? '<div class="lay__det"><b>' + esc(sel.name) + '</b>' +
+      rng('s', 'Ukuran', 0.3, 2.5, 0.01, sel.o.s != null ? sel.o.s : 1) +
+      rng('dx', 'Kiri ↔ kanan', -80, 80, 0.5, sel.o.dx || 0) +
+      rng('dy', 'Atas ↕ bawah', -80, 80, 0.5, sel.o.dy || 0) +
+      '<div class="row row--tight">' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="-1">Ke belakang</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layz" data-d="1">Ke depan</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="laypickopen" data-k="' + esc(sel.k) + '">Ganti gambar</button>' +
+      (sel.extra ? '<button type="button" class="btn btn--ghost btn--sm" data-act="laydel">Hapus</button>'
+        : '<button type="button" class="btn btn--ghost btn--sm" data-act="layreset1">Reset keping</button>') +
+      '</div></div>' : '';
+    var pick = L.pick ? '<div class="lay__lib"><div class="lay__libh"><b>' + (L.pick === 'add' ? 'Tambah ornamen' : 'Ganti gambar') + '</b><button type="button" class="btn btn--ghost btn--sm" data-act="laypickclose">Tutup</button></div>' +
+      (T.library || []).map(function (g) {
+        return '<div class="lay__g">' + esc(g.g) + '</div><div class="lay__grid">' + g.items.map(function (it) {
+          return '<button type="button" data-act="laypick" data-src="' + esc(it[0]) + '" title="' + esc(it[1]) + '"><img src="media/' + esc(it[0]) + '" alt="" loading="lazy"><span>' + esc(it[1]) + '</span></button>';
+        }).join('') + '</div>';
+      }).join('') + '</div>' : '';
+    var fav = layFav()[state.cfg.theme];
+    return '<div class="f lay">' + head +
+      '<small class="f__h">' + (L.on ? '<b>Seret ornamen di pratinjau</b> untuk memindahkan; ketuk untuk memilih. Atur ukuran & lapisan di bawah.' : 'Centang <b>Atur langsung di pratinjau</b>, lalu seret ornamen dengan jari/mouse.') + '</small>' +
+      '<div class="lay__list">' + rows + '</div>' + det +
+      '<div class="row row--tight lay__acts">' +
+      '<button type="button" class="btn btn--sm" data-act="laypickopen" data-k="add">+ Tambah ornamen</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layresetall">Reset ' + (where === 'cover' ? 'sampul' : 'halaman awal') + '</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="layfavsave">Simpan sbg favorit</button>' +
+      (fav ? '<button type="button" class="btn btn--ghost btn--sm" data-act="layfavuse">Pakai favorit</button>' : '') +
+      '<button type="button" class="btn btn--ghost btn--sm" data-act="laycopy">Salin kode</button></div>' + pick +
+      '<small class="f__h">Susunan tersimpan untuk klien ini saja. <b>Favorit</b> = susunan yang bisa dipakai lagi untuk klien lain dengan tema yang sama (tersimpan di HP/laptop ini).</small></div>';
+  }
+  function layFav() { try { return JSON.parse(localStorage.getItem(LAY_FAV_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function layAct(act, b) {
+    var L = state.lay, where = L.where;
+    if (act === 'laywhere') { L.where = b.getAttribute('data-w'); L.sel = null; L.pick = null; if (L.on) $('#optCover').checked = L.where === 'cover'; renderForm(); return sendPreview(); }
+    if (act === 'laysel') { L.sel = L.sel === b.getAttribute('data-k') ? null : b.getAttribute('data-k'); renderForm(); return layApply(); }
+    if (act === 'laypickopen') { L.pick = b.getAttribute('data-k'); return renderForm(); }
+    if (act === 'laypickclose') { L.pick = null; return renderForm(); }
+    if (act === 'laypick') {
+      var src = b.getAttribute('data-src');
+      if (L.pick === 'add') {
+        var arr = layAdds(where, true); arr.push({ src: src }); L.sel = 'add' + (arr.length - 1);
+      } else if (L.pick) {
+        var b0 = null, seen0 = {};
+        layBase(where).forEach(function (l) { var r = l.role; seen0[r] = (seen0[r] || 0) + 1; if ((seen0[r] > 1 ? r + seen0[r] : r) === L.pick) b0 = l.src; });
+        layPut(where, L.pick, { src: b0 === src ? null : src });
+      }
+      L.pick = null;
+    } else if (act === 'layz' && L.sel) {
+      var el = layEl(where, L.sel), cur = layEff(where, L.sel).z;
+      if (cur == null) cur = el ? parseInt(frame.contentWindow.getComputedStyle(el).zIndex, 10) || 0 : 0;
+      layPut(where, L.sel, { z: Math.max(0, Math.min(30, cur + parseInt(b.getAttribute('data-d'), 10))) });
+      if (el) layStyle(el, layEff(where, L.sel));
+      toast('Lapisan: ' + layEff(where, L.sel).z);
+      saveDraft(); updateExport(); return;
+    } else if (act === 'layreset1' && L.sel) {
+      var Lw = layAll()[where]; if (Lw) delete Lw[L.sel]; layClean();
+    } else if (act === 'laydel' && L.sel) {
+      layAdds(where, true).splice(+L.sel.slice(3), 1); L.sel = null; layClean();
+    } else if (act === 'layresetall') {
+      if (!confirm('Kembalikan semua ornamen ' + (where === 'cover' ? 'sampul' : 'halaman awal') + ' ke susunan bawaan tema?')) return;
+      var La = getPath(state.cfg, 'style.layout'); if (La) delete La[where]; L.sel = null; layClean();
+    } else if (act === 'layfavsave') {
+      var fv = layFav(); fv[state.cfg.theme] = clone(getPath(state.cfg, 'style.layout') || {});
+      try { localStorage.setItem(LAY_FAV_KEY, JSON.stringify(fv)); toast('Susunan favorit tema ini tersimpan'); } catch (e) { toast('Gagal menyimpan'); }
+      return renderForm();
+    } else if (act === 'layfavuse') {
+      var f2 = layFav()[state.cfg.theme]; if (!f2) return;
+      state.cfg.style = state.cfg.style || {}; state.cfg.style.layout = clone(f2); layClean(); L.sel = null;
+      toast('Susunan favorit dipakai');
+    } else if (act === 'laycopy') {
+      var txt = JSON.stringify(getPath(state.cfg, 'style.layout') || {});
+      navigator.clipboard.writeText(txt).then(function () { toast('Kode susunan disalin'); }, function () { prompt('Salin kode ini:', txt); });
+      return;
+    } else return;
+    renderForm(); changed();
+  }
+  function layInput(el) {
+    var L = state.lay;
+    if (el.hasAttribute('data-lon')) {
+      L.on = el.checked;
+      if (L.on) { $('#optCover').checked = L.where === 'cover'; }
+      renderForm(); sendPreview(); return true;
+    }
+    if (el.hasAttribute('data-lhide')) {
+      layPut(L.where, el.getAttribute('data-lhide'), { hide: !el.checked });
+      renderForm(); changed(); return true;
+    }
+    if (el.hasAttribute('data-lset') && L.sel) {
+      var p = {}, k = el.getAttribute('data-lset'), v = Math.round(parseFloat(el.value) * 100) / 100;
+      p[k] = (k === 's' && v === 1) || (k !== 's' && !v) ? null : v;
+      layPut(L.where, L.sel, p);
+      var e2 = layEl(L.where, L.sel); if (e2) layStyle(e2, layEff(L.where, L.sel));
+      saveDraft(); updateExport(); return true;
+    }
+    return false;
+  }
+  var LAY_CSS = 'html.inv-edit .cscene,html.inv-edit .layers,html.inv-edit .layers__box{pointer-events:auto!important}' +
+    'html.inv-edit [data-k]{pointer-events:auto!important;cursor:grab;touch-action:none;animation:none!important}' +
+    'html.inv-edit [data-k] img{animation:none!important;pointer-events:auto!important;-webkit-user-drag:none;user-select:none}' +
+    'html.inv-edit .layers.is-in .ly{translate:var(--ox,0px) var(--oy,0px)!important}' +
+    'html.inv-edit .cs--frame,html.inv-edit .ly--frame,html.inv-edit .cs--frame img,html.inv-edit .ly--frame img{pointer-events:none!important}' +
+    'html.inv-edit .ly--overture{display:none!important}' +
+    'html.inv-edit .cover__inner,html.inv-edit .hero__inner,html.inv-edit .fauna,html.inv-edit .cover__shade,html.inv-edit .sbg{pointer-events:none!important}' +
+    'html.inv-edit [data-k].is-sel{outline:2px dashed #e0457b;outline-offset:-1px;background:rgba(224,69,123,.10)}' +
+    'html.inv-edit [data-k].is-drag{cursor:grabbing}';
+  function layApply() {
+    var d = frame && frame.contentDocument;
+    if (!d || !d.documentElement) return;
+    var on = state.lay.on;
+    d.documentElement.classList.toggle('inv-edit', on);
+    if (!d.getElementById('inv-edit-css')) { var st = d.createElement('style'); st.id = 'inv-edit-css'; st.textContent = LAY_CSS; d.head.appendChild(st); }
+    $$('[data-k].is-sel', d).forEach(function (x) { x.classList.remove('is-sel'); });
+    if (!on) return;
+    var box = d.getElementById('layers');
+    if (state.lay.where === 'hero' && box) { box.classList.add('is-in', 'is-still'); var h = box.closest('.hero'); if (h) h.classList.add('is-text'); }
+    var s = state.lay.sel && layEl(state.lay.where, state.lay.sel);
+    if (s) s.classList.add('is-sel');
+    frame.contentWindow.scrollTo(0, 0);
+  }
+  function layBind() {
+    var w = frame.contentWindow, d = w.document, drag = null;
+    if (d._layBound) return; d._layBound = true;
+    d.addEventListener('pointerdown', function (e) {
+      if (!state.lay.on) return;
+      var where = state.lay.where, seen = [];
+      d.elementsFromPoint(e.clientX, e.clientY).forEach(function (x) {
+        var p = x.closest && x.closest('[data-k]');
+        if (p && seen.indexOf(p) < 0 && p.parentElement.getAttribute('data-where') === where && !/--(frame|overture)\b/.test(p.className)) seen.push(p);
+      });
+      if (!seen.length) return;
+      var cur = seen.filter(function (p) { return p.getAttribute('data-k') === state.lay.sel; })[0], el = cur || seen[0];
+      var k = el.getAttribute('data-k'), o = layEff(where, k);
+      drag = { el: el, k: k, sx: e.clientX, sy: e.clientY, dx: +o.dx || 0, dy: +o.dy || 0, r: el.parentElement.getBoundingClientRect(), moved: false };
+      if (state.lay.sel !== k) { state.lay.sel = k; layApply(); }
+      el.classList.add('is-drag');
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+      e.preventDefault();
+    });
+    d.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var mx = e.clientX - drag.sx, my = e.clientY - drag.sy;
+      if (!drag.moved && Math.abs(mx) + Math.abs(my) < 3) return;
+      drag.moved = true;
+      drag.nx = Math.round((drag.dx + mx / drag.r.width * 100) * 10) / 10;
+      drag.ny = Math.round((drag.dy + my / drag.r.height * 100) * 10) / 10;
+      drag.el.style.setProperty('--ox', 'calc(' + drag.nx + ' * 1cqw)');
+      drag.el.style.setProperty('--oy', 'calc(' + drag.ny + ' * 1cqh)');
+    });
+    var end = function () {
+      if (!drag) return;
+      var g = drag; drag = null; g.el.classList.remove('is-drag');
+      if (g.moved) { layPut(state.lay.where, g.k, { dx: g.nx || null, dy: g.ny || null }); saveDraft(); updateExport(); }
+      renderForm();
+    };
+    d.addEventListener('pointerup', end);
+    d.addEventListener('pointercancel', end);
+  }
+
   function cropStyle(c) {
     c = c || {};
     var n = function (v, d) { v = parseFloat(v); return isFinite(v) ? v : d; };
@@ -580,6 +843,7 @@
       else state.cfg.sections[sk] = false;
       return changed();
     }
+    if (layInput(el)) return;
     if (el.hasAttribute('data-crop')) return setCrop(el.getAttribute('data-crop'), parseFloat(el.value));
     if (el.hasAttribute('data-gcrop') && state.galEdit != null) {
       var gp = {}; gp[el.getAttribute('data-gcrop')] = Math.round(parseFloat(el.value) * 100) / 100;
@@ -621,6 +885,7 @@
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
+    if (act.indexOf('lay') === 0) return layAct(act, b);
     var key = b.getAttribute('data-list');
     var i = parseInt(b.getAttribute('data-i'), 10);
     var arr = key ? (getPath(state.cfg, key) || []) : null;
@@ -783,7 +1048,7 @@
   }
   function sendPreview() {
     if (!frameReady) return;
-    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: !$('#optCover').checked, keepTitle: true } }, '*');
+    frame.contentWindow.postMessage({ type: 'inv:render', config: previewConfig(), options: { skipCover: state.lay.on ? state.lay.where === 'hero' : !$('#optCover').checked, keepTitle: true } }, '*');
   }
   function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 350); }
 
@@ -1362,7 +1627,9 @@
     // Preview
     frame = $('#preview');
     window.addEventListener('message', function (e) {
-      if (e.source === frame.contentWindow && e.data && e.data.type === 'inv:ready') { frameReady = true; sendPreview(); }
+      if (e.source !== frame.contentWindow || !e.data) return;
+      if (e.data.type === 'inv:ready') { frameReady = true; layBind(); sendPreview(); }
+      if (e.data.type === 'inv:rendered') layApply();
     });
     $('#optCover').addEventListener('change', sendPreview);
     $('#btnRefresh').addEventListener('click', function () { frameReady = false; frame.src = 'preview.html?_=' + Date.now(); });

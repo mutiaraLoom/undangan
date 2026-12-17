@@ -8,7 +8,7 @@
 
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/engine\/invitation\.js(\?.*)?$/, '') : '../../';
-  var VERSION = '2.5.3';
+  var VERSION = '2.5.7';
   var TZ = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
   var THEMES = window.INVITATION_THEMES;
 
@@ -187,6 +187,8 @@
   function divider(theme) { return '<span class="divider reveal">' + svg(theme.divider) + '</span>'; }
   /** Ornamen sudut: SVG bawaan (sprite) atau PNG ornamen kustom dari klien. */
   function orn(pos) {
+    // Sudut bawah bisa punya gambar sendiri (bunga tegak), supaya bunga tidak tampak terbalik.
+    if (state.ornImgB && (pos === 'bl' || pos === 'br')) return '<span class="orn orn--img orn--up orn--' + pos + '" aria-hidden="true"><img src="' + esc(state.ornImgB) + '" alt="" decoding="async"></span>';
     if (state.ornImg) return '<span class="orn orn--img orn--' + pos + '" aria-hidden="true"><img src="' + esc(state.ornImg) + '" alt="" decoding="async"></span>';
     if (!state.orn) return '';
     return '<svg class="orn orn--' + pos + '" viewBox="0 0 200 200" aria-hidden="true"><use href="#o-corner"/></svg>';
@@ -272,12 +274,64 @@
       '<div class="cover__bottom"><div class="cover__guest"><span>' + esc(t('coverTo')) + '</span><strong>' + esc(guest || 'Tamu Undangan') + '</strong>' + (guest ? '<small>' + esc(t('coverNote')) + '</small>' : '') + '</div>' +
       '<button type="button" class="btn btn--glow btn--open" id="openBtn">' + esc(t('openButton')) + '</button></div></div>';
   }
-  function renderLayers(layers) {
+  /* Susunan ornamen adegan (sampul / halaman awal) yang bisa diatur sendiri di generator.
+     Bawaan tema: art.layout[where]; per klien: style.layout[where] (menimpa per keping).
+     Tiap keping: { dx, dy (geser, % kotak), s (skala), z (lapisan), hide, src (ganti gambar) };
+     keping tambahan: layout[where].add = [{ src, dx, dy, s, z, hide }]. */
+  function sceneLayout(cfg, where) {
+    var a = ((themeOf(cfg).art || {}).layout || {})[where] || {}, c = (get(cfg, 'style.layout') || {})[where] || {}, o = {};
+    Object.keys(a).forEach(function (k) { o[k] = a[k]; });
+    Object.keys(c).forEach(function (k) { o[k] = c[k]; });
+    return o;
+  }
+  function arrange(cfg, where, list) {
+    var L = sceneLayout(cfg, where), seen = {}, out = [], base = cfg.mediaBase || '../../media/';
+    var mk = function (src, role, key, o) {
+      o = o && typeof o === 'object' ? o : {};
+      var st = '', dx = num(o.dx, 0), dy = num(o.dy, 0), sc = num(o.s, 1);
+      if (o.hide) st += 'display:none;';
+      if (dx || dy) st += '--ox:calc(' + dx + ' * 1cqw);--oy:calc(' + dy + ' * 1cqh);';
+      if (sc !== 1) st += '--os:' + Math.max(0.1, Math.min(5, sc)) + ';';
+      if (o.z != null && isFinite(o.z)) st += 'z-index:' + Math.round(o.z) + ';';
+      var s2 = o.src ? safeUrl(base + o.src) : src;
+      return s2 ? { src: s2, role: role, key: key, st: st } : null;
+    };
+    list.forEach(function (l) {
+      var r = l.role; seen[r] = (seen[r] || 0) + 1;
+      var k = seen[r] > 1 ? r + seen[r] : r, p = mk(l.src, r, k, L[k]);
+      if (p) out.push(p);
+    });
+    var fr = out.length && /frame$/.test(out[out.length - 1].role) ? out.pop() : null;
+    (Array.isArray(L.add) ? L.add : []).forEach(function (o, i) { var p = o && o.src && mk('', 'extra', 'add' + i, o); if (p) out.push(p); });
+    if (fr) out.push(fr);
+    return out;
+  }
+  function piece(cls, p, i) {
+    return '<span class="' + cls + ' ' + cls + '--' + p.role + '" data-k="' + esc(p.key) + '" style="--i:' + i + ';--src:' + cssUrl(p.src).replace(/"/g, '') + ';' + p.st + '" aria-hidden="true"><img src="' + esc(p.src) + '" alt="" decoding="async"></span>';
+  }
+  function renderLayers(layers, cfg) {
     var over = layers.some(function (l) { return l.role === 'overture'; });
-    return '<div class="layers' + (over ? ' layers--overture' : '') + '" id="layers" aria-hidden="true"><div class="layers__box">' +
-      layers.map(function (l, i) {
-        return '<span class="ly ly--' + l.role + '" style="--i:' + i + '" aria-hidden="true"><img src="' + esc(l.src) + '" alt="" decoding="async"></span>';
-      }).join('') + '</div></div>';
+    return '<div class="layers' + (over ? ' layers--overture' : '') + '" id="layers" aria-hidden="true"><div class="layers__box" data-where="hero">' +
+      arrange(cfg, 'hero', layers).map(function (p, i) { return piece('ly', p, i); }).join('') + '</div></div>';
+  }
+  /* Hewan bergerak dari paket tema (art.fauna): kupu-kupu mengepak (satu gambar dibelah dua sayap),
+     merpati melintas, kawanan burung jauh. Hanya hiasan, tidak bisa diklik. */
+  function fauna(cfg, where) {
+    var f = themeOf(cfg).art && themeOf(cfg).art.fauna;
+    if (!f || get(cfg, 'style.fauna') === false) return '';
+    if (where === 'cover' && !f.cover) return ''; // bawaan: hewan baru muncul setelah undangan dibuka
+    var base = cfg.mediaBase || '../../media/';
+    var u = function (k) { return f[k] ? esc(safeUrl(base + f[k])) : ''; };
+    var fly = u('fly'), bird = u('bird'), flock = u('flock'), mist = u('mist'), h = '';
+    // Gerak suasana (halaman awal): kabut bergeser, kilau cahaya melayang.
+    if (mist && where === 'hero') h += '<span class="fa-mist" style="--src:url(' + mist + ')"></span><span class="fa-mist fa-mist--2" style="--src:url(' + mist + ')"></span>';
+    if (f.sparks && where === 'hero') for (var k = 0; k < 14; k++) h += '<i class="fa-spark" style="--k:' + k + '"></i>';
+    if (flock && where === 'cover') h += '<span class="fa-flock"><img src="' + flock + '" alt=""></span>';
+    if (bird) h += '<span class="fa-bird fa-bird--' + where + '"><img src="' + bird + '" alt=""></span>';
+    if (fly) [1, 2, 3].forEach(function (n) {
+      h += '<span class="fa-fly fa-fly--' + n + '"><span class="fa-fly__b"><img class="fa-w fa-w--l" src="' + fly + '" alt=""><img class="fa-w fa-w--r" src="' + fly + '" alt=""></span></span>';
+    });
+    return h ? '<div class="fauna fauna--' + where + '" aria-hidden="true">' + h + '</div>' : '';
   }
   function illustration(cfg) { return safeUrl(get(cfg, 'media.backdrop') || themeArt(cfg, 'backdrop') || get(cfg, 'media.sceneBg')); }
   /* Latar per bagian (foto atau video), bisa diatur sendiri lewat media.bg.<bagian>.
@@ -335,16 +389,23 @@
       return isNaN(d) ? '' : new Intl.DateTimeFormat(cfg.locale || 'id-ID', { weekday: 'long', timeZone: 'UTC' }).format(d);
     })();
     var ct = state.orn ? themeArt(cfg, 'coverTop') : [];
-    var top = ct.length ? '<div class="ctop" aria-hidden="true">' +
-      '<img class="ctop__m" src="' + esc(safeUrl(ct[1])) + '" alt="">' +
+    var top = ct.length ? '<div class="ctop' + (ct.length === 1 ? ' ctop--solo' : '') + '" aria-hidden="true">' +
+      (ct[1] ? '<img class="ctop__m" src="' + esc(safeUrl(ct[1])) + '" alt="">' : '') +
       '<img class="ctop__l" src="' + esc(safeUrl(ct[0])) + '" alt="">' +
       '<img class="ctop__r" src="' + esc(safeUrl(ct[0])) + '" alt="">' +
       (ct[2] ? '<img class="ctop__h" src="' + esc(safeUrl(ct[2])) + '" alt="">' : '') +
       (ct[3] ? '<img class="ctop__c" src="' + esc(safeUrl(ct[3])) + '" alt="">' : '') + '</div>' : '';
-    var gl = top ? '' : garland();
-    return '<section class="cover cover--text' + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + '" id="cover" aria-label="Sampul undangan">' +
+    // Adegan sampul dari paket tema (rumah, pohon, bunga) — tiap keping punya peran & posisi sendiri di CSS tema.
+    var scn = state.orn && !get(cfg, 'media.bg.cover') && themeOf(cfg).art && themeOf(cfg).art.coverScene || [];
+    var base = cfg.mediaBase || '../../media/';
+    var scene = scn.length ? '<div class="cscene" data-where="cover" aria-hidden="true">' + arrange(cfg, 'cover', scn.map(function (l) {
+      return { src: safeUrl(base + l.src), role: String(l.role || '').replace(/[^a-z0-9-]/g, '') };
+    })).map(function (p, i) { return piece('cs', p, i); }).join('') + '</div>' : '';
+    if (scene) top = '';
+    var gl = top || scene ? '' : garland();
+    return '<section class="cover cover--text' + (gl ? ' cover--garland' : '') + (top ? ' cover--top' : '') + (scene ? ' cover--scene' : '') + '" id="cover" aria-label="Sampul undangan">' +
       '<div class="cover__bg"' + (bg ? ' style="background-image:' + cssUrl(bg) + '"' : '') + '></div>' +
-      '<div class="cover__shade"></div>' + gl + top + corners(top ? 'bl br' : 'tl br') +
+      '<div class="cover__shade"></div>' + scene + fauna(cfg, 'cover') + gl + top + (scene ? '' : corners(top ? 'bl br' : 'tl br')) +
       '<div class="cover__inner"><div class="cover__top">' +
       '<p class="eyebrow">' + esc(t('coverEyebrow')) + '</p>' +
       '<h1 class="cover__names script"><span class="cover__n">' + esc(get(cfg, 'couple.groom.nickname', 'XXX')) + '</span><span class="amp">&amp;</span><span class="cover__n">' + esc(get(cfg, 'couple.bride.nickname', 'XXX')) + '</span></h1>' +
@@ -366,7 +427,7 @@
     if (layers.length) {
       var hb = get(cfg, 'media.bg.hero');
       hb = hb === '-' ? '' : safeUrl(hb || illustration(cfg));
-      return '<section class="hero hero--layers" id="home"><div class="hero__bg"></div>' + bgMedia(hb) + renderLayers(layers) +
+      return '<section class="hero hero--layers" id="home"><div class="hero__bg"></div>' + bgMedia(hb) + renderLayers(layers, cfg) + fauna(cfg, 'hero') +
         '<div class="hero__inner"><p class="eyebrow">' + esc(t('heroEyebrow')) + '</p>' +
         '<h2 class="hero__names script">' + esc(get(cfg, 'couple.groom.nickname', 'XXX')) + '<span class="amp">&amp;</span>' + esc(get(cfg, 'couple.bride.nickname', 'XXX')) + '</h2>' +
         '<p class="hero__date">' + esc(fmtDay(ev, cfg)) + '</p></div><span class="scroll-hint" aria-hidden="true"></span></section>';
@@ -1143,7 +1204,12 @@
     var ownOrn = safeUrl(get(cfg, 'media.ornament'));
     var autoOrn = !(cfg.style && cfg.style.ornament) || cfg.style.ornament === 'auto';
     state.ornImg = state.orn ? (ownOrn || (autoOrn ? safeUrl(themeArt(cfg, 'ornament')) : '')) : '';
+    state.ornImgB = state.orn && !ownOrn && autoOrn ? safeUrl(themeArt(cfg, 'ornamentBottom')) : '';
     root.setAttribute('data-orn-img', state.ornImg ? '1' : '0');
+    // Bingkai garis tema untuk kartu kotak (art.frame), dipakai lewat CSS border-image.
+    var frm = state.orn ? safeUrl(themeArt(cfg, 'frame')) : '';
+    root.setAttribute('data-frame', frm ? '1' : '0');
+    if (frm) root.style.setProperty('--frame-img', cssUrl(frm)); else root.style.removeProperty('--frame-img');
     var meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.content = S.colors.dark;
   }

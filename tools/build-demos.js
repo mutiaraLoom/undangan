@@ -19,7 +19,8 @@ var couples = [
   ['Arya', 'Raden Arya Wicaksana, S.T.', 'Laras', 'Larasati Ayu Pramesti, S.Pd.'],
   ['Galih', 'Galih Pratama, S.Hut.', 'Ratna', 'Ratna Sari Dewi, S.P.'],
   ['Bima', 'Bima Adiputra', 'Nadia', 'Nadia Kirana Putri'],
-  ['Reza', 'Muhammad Reza Pahlevi, M.M.', 'Alya', 'Alya Rahmadani, S.H.']
+  ['Reza', 'Muhammad Reza Pahlevi, M.M.', 'Alya', 'Alya Rahmadani, S.H.'],
+  ['Dimas', 'Dimas Arya Nugraha, S.Kom.', 'Sekar', 'Sekar Ayu Kinanti, S.Ds.']
 ];
 var covers = ['couple-1.webp', 'couple-2.webp', 'couple-3.webp'];
 
@@ -109,6 +110,11 @@ THEMES.list.forEach(function (theme, i) {
     cfg.media.bg = { couple: A + 'backdrop.webp', events: cfg.media.sceneBg, gift: A + 'backdrop.webp' };
     cfg.couple.groom.photo = A + 'groom.webp';
     cfg.couple.bride.photo = A + 'bride.webp';
+  }
+  // Tema berlatar lukisan: latar bagian memakai lukisan tema agar warnanya tetap cerah.
+  if (theme.art && theme.art.fauna) {
+    var L = '../../media/' + theme.art.backdrop;
+    cfg.media.bg = { quote: L, couple: L, events: L, gift: L };
   }
   write('demo/' + theme.id + '/config.js', Page.buildConfigFile(cfg));
   write('demo/' + theme.id + '/index.html', Page.buildInvitationPage(cfg, { themes: THEMES, folder: 'demo' }));

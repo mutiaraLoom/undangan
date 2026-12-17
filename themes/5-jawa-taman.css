@@ -1,0 +1,130 @@
+/* Tema 5 — Jawa Taman Sari: lukisan pegunungan, joglo di taman, sage-rose-emas, kupu-kupu setelah dibuka. */
+:root {
+  --rose: #b85a6c;
+  --rose-deep: #8c3a50;
+  --blush: #f6dfe0;
+  --sage: #45603f;
+  --c-outer: #2f412e;
+  --c-heading: var(--sage);
+  --c-accent-deep: var(--rose);
+  --c-card: rgba(255, 251, 246, .8);
+  --c-line: color-mix(in srgb, var(--p-accent) 60%, transparent);
+  --c-btn: var(--rose);
+  --c-btn-ink: #fff;
+  --c-muted: #5f6a5b;
+  --stage-tint: rgba(250, 246, 238, .28);
+  --shadow: 0 22px 44px -26px rgba(60, 80, 55, .55);
+  --cover-overlay: none;
+}
+.script, .ttl__s { line-height: 1.2; }
+.ttl__s { font-size: clamp(36px, 10.5vw, 46px); background: linear-gradient(180deg, #cf7d8c, var(--rose) 55%, var(--rose-deep)); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .15em; }
+.sec-head .ttl__s, .stage--polos ~ main .sec-head .ttl__s { color: transparent; filter: drop-shadow(0 1px 1px rgba(255, 255, 255, .9)) drop-shadow(0 0 14px rgba(255, 250, 244, .9)); text-shadow: none; }
+.sec-head .ttl__m, .sec-head .eyebrow { color: var(--sage); text-shadow: 0 0 14px rgba(255, 252, 246, .95), 0 0 3px #fff; }
+.ttl__m { letter-spacing: .14em; }
+.eyebrow { color: var(--sage); }
+.btn--glow { background: linear-gradient(135deg, #cc7686, var(--rose) 55%, var(--rose-deep)); border-color: transparent; color: #fff; }
+.panel { border: 1px solid rgba(255, 255, 255, .7); }
+/* kartu kotak sudah berbingkai emas: bunga sudut disimpan supaya tidak ramai */
+.panel > .orn { display: none; }
+.person__name, .couple__amp, .hero__names, .hero--layers .hero__names { color: var(--rose); }
+.sbg__veil { background: linear-gradient(180deg, rgba(250, 246, 238, .5), rgba(250, 246, 238, .62)); }
+.sec--bg .lead, .sec--bg .story__text { color: #3c4a39; }
+
+/* ================= SAMPUL: adegan taman + teks saja ================= */
+.cover--text .cover__bg { background-color: #dfe7d5; background-position: 50% 62%; }
+.cover--text .cover__shade { background: linear-gradient(180deg, rgba(252, 249, 242, .5) 0%, rgba(252, 249, 242, .72) 22%, rgba(252, 249, 242, .55) 42%, rgba(252, 249, 242, 0) 60%); }
+.cover--scene .cover__inner, [data-orn-img="1"] .cover--scene .cover__inner { justify-content: space-between; gap: 0; padding: clamp(56px, 9svh, 84px) 28px clamp(92px, 13svh, 124px); z-index: 3; }
+.cover--text .eyebrow { color: var(--sage); text-shadow: 0 0 10px #fff; font-weight: 600; letter-spacing: .38em; }
+.cover--text .cover__names { font-size: clamp(56px, 16vw, 76px); line-height: 1.02; }
+.cover__n { background: linear-gradient(180deg, #c76f80 0%, var(--rose) 45%, var(--rose-deep) 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .95)) drop-shadow(0 0 14px rgba(255, 255, 255, .8)); padding: .06em .2em; }
+.cover--text .cover__names .amp { color: #a8833f; text-shadow: 0 0 10px #fff; font-family: var(--f-display); font-style: italic; font-size: .46em; letter-spacing: 0; margin: -2px 0 0; }
+.cover__rule i { background: linear-gradient(90deg, transparent, #a8833f); }
+.cover__rule b { border-color: #a8833f; background: var(--blush); }
+.cover--text .cover__date { color: var(--sage); text-shadow: 0 0 10px #fff, 0 0 2px #fff; font-weight: 600; }
+/* tamu: hanya nama, tanpa kotak & tanpa "Kepada Yth." */
+.cover--scene .cover__guest { padding: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: 0 0 10px #fff, 0 0 4px #fff, 0 0 2px #fff; }
+.cover--scene .cover__guest span, .cover--scene .cover__guest small { display: none; }
+.cover--scene .cover__guest strong { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 20px; font-weight: 600; letter-spacing: .02em; color: var(--rose-deep); }
+.cover--scene .cover__bottom { gap: 10px; }
+.btn--open { box-shadow: 0 8px 20px -8px rgba(140, 58, 80, .8); }
+/* adegan dipotong rata di dalam bingkai, jadi bunga menempel bingkai */
+.cscene { inset: 12px; }
+.cs--frame { inset: 0; z-index: 9; border: 22px solid transparent; border-image: var(--src) 90 round; opacity: .95; }
+.cs--frame img { display: none; }
+/* posisi keping (persen dari kotak di dalam bingkai) */
+.cs--palm-a { left: 31%; bottom: 43%; width: 11%; opacity: .7; }
+.cs--palm-b { right: 27%; bottom: 42.5%; width: 9%; opacity: .65; }
+.cs--tree-far-l { left: -2%; bottom: 27%; width: 30%; }
+.cs--tree-far-r { right: 2%; bottom: 29%; width: 24%; }
+.cs--tree-r { right: -3%; bottom: 21%; width: 42%; }
+.cs--house { left: 23%; bottom: 21%; width: 54%; }
+.cs--tree-l { left: 6%; bottom: 14%; width: 32%; }
+.cs--side-l { left: 0; bottom: 0; width: 26%; z-index: 4; }
+.cs--side-r { right: 0; bottom: 0; width: 26%; z-index: 4; }
+.cs--meadow { left: 0; bottom: 0; width: 100%; z-index: 5; }
+.cs--tree-far-l, .cs--tree-far-r { filter: saturate(.8) brightness(1.06) contrast(.9); opacity: .85; }
+.cs--tree-far-l img, .cs--tree-far-r img, .cs--tree-r img, .cs--tree-l img, .cs--palm-a img, .cs--palm-b img { transform-origin: 50% 100%; animation: cs-sway 6.5s ease-in-out infinite alternate; }
+.cs--tree-r img { animation-duration: 8s; }
+.cs--side-l img { transform-origin: 0 100%; animation: cs-lean 7s ease-in-out infinite alternate; }
+.cs--side-r img { transform: scaleX(-1); transform-origin: 50% 100%; animation: cs-lean-r 7s ease-in-out infinite alternate; }
+.cs--meadow img { transform-origin: 50% 100%; animation: cs-breathe 5s ease-in-out infinite alternate; }
+@keyframes cs-sway { from { transform: rotate(-1deg); } to { transform: rotate(1.1deg); } }
+@keyframes cs-lean { from { transform: rotate(0); } to { transform: rotate(1.4deg); } }
+@keyframes cs-lean-r { from { transform: scaleX(-1) rotate(0); } to { transform: scaleX(-1) rotate(1.4deg); } }
+@keyframes cs-breathe { from { transform: scale(1); } to { transform: scale(1.02); } }
+.cover--scene .cover__inner, [data-orn-img="1"] .cover--scene .cover__inner { padding-bottom: clamp(70px, 10svh, 96px); }
+
+/* ================= HALAMAN AWAL: adegan sama dengan sampul, penuh layar + gerak ================= */
+.hero--layers .layers { display: block; }
+.hero--layers .layers__box { position: absolute; inset: 12px; width: auto; height: auto; aspect-ratio: auto; overflow: hidden; }
+.hero--layers .hero__inner { inset: 12px; width: auto; height: auto; aspect-ratio: auto; transform: none; }
+.hero--layers.is-wait .hero__inner { transform: translateY(14px); }
+.hero--layers.is-text .hero__inner { transform: none; }
+.hero--layers .sbg__veil { background: linear-gradient(180deg, rgba(252, 249, 242, .5) 0%, rgba(252, 249, 242, .7) 22%, rgba(252, 249, 242, .45) 42%, rgba(252, 249, 242, 0) 60%); }
+.hero--layers .sbg__m img { animation: tm-kb 28s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+@keyframes tm-kb { from { transform: scale(1); } to { transform: scale(1.1) translate(-1.5%, 1%); } }
+.ly--frame { inset: 0; z-index: 20; border: 22px solid transparent; border-image: var(--src) 90 round; --enter: ly-fade; --z: 0; }
+.ly--frame img { display: none; }
+.ly--house, .ly--tree-far-l, .ly--tree-far-r, .ly--tree-l, .ly--tree-r, .ly--palm-a, .ly--palm-b, .ly--palm-c, .ly--side-l, .ly--side-r, .ly--meadow { top: auto; }
+.ly--house { left: 23%; bottom: 21%; width: 54%; z-index: 4; --z: 6; }
+.ly--house img { filter: drop-shadow(0 8px 10px rgba(40, 50, 30, .25)); opacity: 1; }
+.ly--house::after { display: none; }
+.ly--palm-a, .ly--palm-b, .ly--palm-c { z-index: 1; --z: 1; transform-origin: 50% 100%; --enter: ly-palm; --sway: ly-tree; --sw-t: 5s; }
+.ly--palm-a { left: 31%; bottom: 43%; width: 11%; }
+.ly--palm-b { right: 27%; bottom: 42.5%; width: 9%; }
+.ly--palm-c { left: 58%; bottom: 41.5%; width: 10%; }
+@keyframes ly-palm { from { opacity: 0; transform: translateY(30%); } to { opacity: .75; transform: none; } }
+.layers.is-still .ly--palm-a, .layers.is-still .ly--palm-b, .layers.is-still .ly--palm-c { opacity: .75; }
+.ly--tree-far-l, .ly--tree-far-r, .ly--tree-l, .ly--tree-r { transform-origin: 50% 100%; --enter: ly-rise; --sway: ly-tree; --sw-t: 6.5s; }
+.ly--tree-far-l { left: -2%; bottom: 27%; width: 30%; z-index: 2; --z: 3; }
+.ly--tree-far-r { right: 2%; bottom: 29%; width: 24%; z-index: 2; --z: 3; }
+.ly--tree-r { right: -3%; bottom: 21%; width: 42%; z-index: 3; --z: 8; --sw-t: 8s; }
+.ly--tree-l { left: 6%; bottom: 14%; width: 32%; z-index: 5; --z: 12; }
+.ly--side-l, .ly--side-r { bottom: 0; width: 26%; z-index: 7; --z: 18; --sway: ly-lean; --sw-t: 6s; }
+.ly--side-l { left: 0; transform-origin: 0 100%; --enter: ly-bloom-l; }
+.ly--side-r { right: 0; transform-origin: 100% 100%; --enter: ly-bloom-r; }
+.ly--side-l img { transform-origin: 0 100%; }
+.ly--side-r img { scale: -1 1; transform-origin: 50% 100%; }
+.ly--meadow { left: 0; bottom: 0; width: 100%; z-index: 8; --z: 22; transform-origin: 50% 100%; --enter: ly-rise; --sway: ly-breathe; --sw-t: 4.5s; }
+.ly--flourish { left: 27%; top: 41.5%; width: 46%; z-index: 6; --z: 2; --enter: ly-line; }
+@keyframes ly-tree { from { transform: rotate(-1deg); } to { transform: rotate(1.1deg); } }
+@keyframes ly-lean { from { transform: rotate(0); } to { transform: rotate(1.6deg); } }
+.hero--layers .hero__inner > * { left: 6%; right: 6%; }
+.hero--layers .eyebrow { top: 8%; font-size: 10px; color: var(--sage); opacity: 1; font-weight: 600; text-shadow: 0 0 8px #fff; }
+.hero--layers .hero__names { top: 11%; left: 2%; right: 2%; font-size: clamp(46px, 13.5vw, 62px); text-shadow: 0 0 12px #fff, 0 1px 0 #fff; }
+.hero--layers .hero__names .amp { color: #a8833f; }
+.hero--layers .hero__date { top: 36.5%; font-size: 11px; color: var(--sage); font-weight: 600; text-shadow: 0 0 8px #fff; }
+.hero--layers .scroll-hint { bottom: 18px; z-index: 6; }
+/* gerak suasana: kabut bergeser, cahaya matahari berdenyut, kilau melayang */
+.fauna--hero { inset: 12px; }
+.fa-mist { position: absolute; left: 0; right: 0; top: 37%; height: 22%; background: var(--src) repeat-x 0 0 / 900px 100%; opacity: .75; animation: tm-mist 70s linear infinite; }
+.fa-mist--2 { top: 47%; height: 16%; opacity: .45; animation-duration: 95s; animation-direction: reverse; }
+@keyframes tm-mist { from { background-position-x: 0; } to { background-position-x: -900px; } }
+.fauna--hero::before { content: ''; position: absolute; right: -20%; top: -12%; width: 90%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255, 236, 190, .55) 0%, rgba(255, 236, 190, .18) 35%, transparent 65%); animation: tm-sun 7s ease-in-out infinite alternate; }
+@keyframes tm-sun { from { opacity: .55; transform: scale(.95); } to { opacity: 1; transform: scale(1.06); } }
+.fa-spark { position: absolute; bottom: 14%; left: calc(var(--k) * 6.8% + 2%); width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle, #fffbe8 0%, #f3d58c 45%, transparent 70%); box-shadow: 0 0 8px 2px rgba(255, 226, 150, .7); opacity: 0; animation: tm-spark calc(7s + var(--k) * .37s) ease-in-out infinite; animation-delay: calc(var(--k) * -.83s); }
+.fa-spark:nth-child(3n) { width: 3px; height: 3px; }
+@keyframes tm-spark { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 50% { transform: translate(12px, -26vh); } 80% { opacity: .8; } 100% { opacity: 0; transform: translate(-8px, -48vh); } }
+@media (prefers-reduced-motion: reduce) { .fa-mist, .fauna--hero::before, .hero--layers .sbg__m img { animation: none !important; } .fa-spark { display: none; } }
+.fa-fly { width: 40px; }
+.ctop img, .orn--img { filter: drop-shadow(0 6px 10px rgba(60, 40, 45, .22)); }
